@@ -1,17 +1,23 @@
+import { existsSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { createRequestHandler } from "./src/server-app.mjs";
 
-const root = path.dirname(fileURLToPath(import.meta.url));
-const port = Number(process.env.PORT || 4174);
-const host = process.env.HOST || "127.0.0.1";
-const handleRequest = createRequestHandler(root);
+const baseDir = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.join(baseDir, "dist");
+const rootDir = existsSync(path.join(distDir, "index.html"))
+  ? distDir
+  : baseDir;
 
+const host = process.env.HOST || "127.0.0.1";
+const port = Number.parseInt(process.env.PORT || "4174", 10);
+
+const handler = createRequestHandler(rootDir);
 const server = http.createServer((req, res) => {
-  Promise.resolve(handleRequest(req, res)).catch((error) => {
-    console.error("Unhandled request error:", error?.message || "unknown");
+  Promise.resolve(handler(req, res)).catch((err) => {
+    console.error("Properworks server error:", err?.message || err);
     if (!res.headersSent) {
       res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
     }
@@ -19,6 +25,21 @@ const server = http.createServer((req, res) => {
   });
 });
 
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+server.requestTimeout = 30_000;
+
+function shutdown(signal) {
+  console.log(`Received ${signal}, shutting down Properworks server...`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 5000).unref();
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+
 server.listen(port, host, () => {
-  console.log(`Properworks capsule running at http://${host}:${port}`);
+  console.log(
+    `Properworks capsule server listening on http://${host}:${port} (root: ${rootDir})`,
+  );
 });

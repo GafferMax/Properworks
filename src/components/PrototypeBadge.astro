@@ -1,0 +1,14 @@
+---
+import { SITE } from "../content/properworks";
+---
+
+<div
+  class="pw-proto-badge"
+  data-pw-prototype-badge=""
+  aria-label={`${SITE.prototypeBadge.tag} ${SITE.prototypeBadge.byline}`}
+>
+  <span class="pw-proto-badge__dot" aria-hidden="true"></span>
+  <span class="pw-proto-badge__tag">{SITE.prototypeBadge.tag}</span>
+  <span class="pw-proto-badge__sep" aria-hidden="true">|</span>
+  <span>{SITE.prototypeBadge.byline}</span>
+</div>

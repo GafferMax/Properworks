@@ -1,0 +1,110 @@
+---
+import CtaBanner from "../../components/CtaBanner.astro";
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import { ABOUT_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={ABOUT_CONTENT.title}
+  description={ABOUT_CONTENT.description}
+  canonicalPath={SITE.routes.about}
+  ogImage={ABOUT_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="01 · Studio Detailing · Kediri"
+    heading={ABOUT_CONTENT.heading}
+    lead={ABOUT_CONTENT.lead}
+    heroImage={ABOUT_CONTENT.heroImage}
+  >
+    <section data-reveal-block="" class="grid gap-8">
+      <div class="max-w-[60ch]">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white md:text-[3.4rem]">
+          {ABOUT_CONTENT.craftSection.heading}
+        </h2>
+        <p data-reveal-item="" class="mt-3 mb-0 text-[1.5rem] leading-relaxed text-white/75">
+          {ABOUT_CONTENT.craftSection.body}
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {ABOUT_CONTENT.craftSection.images.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10 bg-black/40">
+            <img
+              src={img.src}
+              srcset={img.srcset}
+              sizes={img.srcset ? "(min-width: 48rem) 28vw, 92vw" : undefined}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[4/3] h-full w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section
+      data-reveal-block=""
+      class="grid items-center gap-8 rounded-[var(--radius-md)] border border-white/12 bg-black/45 p-7 md:p-10 lg:grid-cols-12"
+    >
+      <div class="flex flex-col gap-3 lg:col-span-6">
+        <span data-reveal-item="" class="pw-index">Filosofi Kerja</span>
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {ABOUT_CONTENT.philosophy.heading}
+        </h2>
+        <h3 data-reveal-item="" class="m-0 text-[1.6rem] font-semibold text-yellow">
+          {ABOUT_CONTENT.philosophy.subheading}
+        </h3>
+        <p data-reveal-item="" class="m-0 text-[1.5rem] leading-relaxed text-white/80">
+          {ABOUT_CONTENT.philosophy.body}
+        </p>
+      </div>
+      <div class="overflow-hidden rounded-[var(--radius-md)] lg:col-span-6">
+        <img
+          src={ABOUT_CONTENT.philosophy.image.src}
+          srcset={ABOUT_CONTENT.philosophy.image.srcset}
+          sizes={ABOUT_CONTENT.philosophy.image.srcset ? "(min-width: 64rem) 42vw, 92vw" : undefined}
+          alt={ABOUT_CONTENT.philosophy.image.alt}
+          loading="lazy"
+          decoding="async"
+          data-reveal-media=""
+          class="aspect-[16/10] w-full object-cover"
+        />
+      </div>
+    </section>
+
+    <section
+      data-reveal-block=""
+      class="grid items-center gap-8 rounded-[var(--radius-md)] border border-white/12 bg-black/45 p-7 md:p-10 lg:grid-cols-12"
+    >
+      <div class="order-2 overflow-hidden rounded-[var(--radius-md)] lg:order-1 lg:col-span-6">
+        <img
+          src={ABOUT_CONTENT.standards.image.src}
+          alt={ABOUT_CONTENT.standards.image.alt}
+          loading="lazy"
+          decoding="async"
+          data-reveal-media=""
+          class="aspect-[16/10] w-full object-cover"
+        />
+      </div>
+      <div class="order-1 flex flex-col gap-3 lg:order-2 lg:col-span-6">
+        <span data-reveal-item="" class="pw-index">Quality Control</span>
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {ABOUT_CONTENT.standards.heading}
+        </h2>
+        <p data-reveal-item="" class="m-0 text-[1.5rem] leading-relaxed text-white/80">
+          {ABOUT_CONTENT.standards.body}
+        </p>
+      </div>
+    </section>
+
+    <CtaBanner
+      heading={ABOUT_CONTENT.cta.heading}
+      buttonLabel={ABOUT_CONTENT.cta.buttonLabel}
+      href={ABOUT_CONTENT.cta.href}
+      image={ABOUT_CONTENT.cta.image}
+    />
+  </InnerPageShell>
+</BaseLayout>

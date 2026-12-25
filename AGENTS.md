@@ -15,31 +15,30 @@ but no lifecycle command or standalone proof depends on them.
 ## Always
 
 - Stay inside this capsule directory unless Gaffer explicitly expands scope.
-- Treat this capsule as a fully standalone project that may be copied into its own repository.
-- Preserve the 1:1 baseline template visual composition (8 HTML routes, `_astro/` bundles,
-  `logo.BK1cuTto.css` tokens, `fonts/`, `videos/`, and `api/` fixtures) until Gaffer explicitly
-  initiates the customization/rebrand phase.
-- Use the capsule-owned Node.js 24 scripts and server (`server.js` + `src/server-app.mjs`).
-  This dependency-free baseline intentionally has no npm dependencies, lockfile, Turbo, or Biome config.
+- Treat this capsule as a fully standalone project that may be copied into its own repository
+  (owns its own `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`,
+  `tsconfig.json`, and `biome.jsonc`).
+- Maintain the source-first **Astro 5 + TypeScript + Tailwind CSS v4 + React 19 + Swup 4 + GSAP 3 + Lenis 1.3** architecture under `src/`, keeping content centralized in `src/content/properworks.ts` (50/50 unique studio images under `public/images/`).
+- Preserve SPDS v2.5 truthfulness: never fabricate street address, WhatsApp/phone number, pricing, warranty years, scratch-proof claims, or unverified star ratings before G2 sign-off.
+- Preserve semantic Indonesian canonical routes (`/`, `/dashboard/`, `/tentang/`, `/layanan/`, `/standar-proses/`, `/paket/`, `/reservasi/`, `/edukasi/`) and `301` legacy slug redirects (`/about/`, `/vehicle-amenities/`, `/social-amenities/`, `/membership/`, `/rent-the-space/`, `/upcoming-events/`).
 - State CURRENT vs TARGET clearly. Do not claim a live production URL or external backend that is not verified.
 
 ## Ask First
 
 - Shared-package, lockfile, CI, or root-rule edits (`R2`).
-- Replacing the preserved static Astro/React build with a new framework source rewrite.
-- Adding npm dependencies or joining a workspace.
+- Adding new npm dependencies or joining an enclosing monorepo workspace.
 - Production deploys, DNS changes, or connecting live third-party form/CRM/analytics endpoints (`R3`).
 
 ## Never
 
 - Import or reference monorepo root `packages/`, `tools/`, `scripts/`, or another capsule.
 - Commit secrets, `.env` files, real customer PII, or credentials into the capsule.
-- Redesign colors, typography, layout, or section order before Gaffer approves moving past the 1:1 baseline.
-- Weaken tests or an enclosing repository's contribution gates.
+- Export internal `docs/spds/`, `sources/`, `dist/`, `.astro/`, or `node_modules/` to public repositories.
+- Weaken tests, Biome lint rules, `astro check` type safety, or an enclosing repository's contribution gates.
 
 ## Owned scope
 
-- Project: Properworks corporate web capsule (currently 1:1 preserved template baseline).
+- Project: Properworks Autodetailing Kediri corporate web capsule (source-first v2 Astro 5 architecture).
 - Human owner: **Gaffer** (dr. Ferdi Iskandar). Default risk: **R1**.
 - Capsule path: `projects/corporate/properworks/**`.
 - Consumed from monorepo root: none.
@@ -51,17 +50,15 @@ Run from this capsule root (`projects/corporate/properworks`):
 
 ```bash
 node scripts/install.mjs
-node --test tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs
+node scripts/pnpm.mjs run typecheck
+node scripts/pnpm.mjs run lint
 node scripts/build.mjs
+node scripts/pnpm.mjs run test
 node scripts/deploy-dry-run.mjs
 node server.js
 ```
 
-CURRENT: Node.js 24, dependency-free capsule server on `http://127.0.0.1:4174` serving the 8
-pre-rendered Astro/React/Swup/GSAP/Lenis routes, 3 `GET /api/*` JSON fixtures, and 2 local
-validated `POST /api/*` form endpoints. `lint` and `typecheck` are explicitly not applicable in
-`project.contract.json`; `install`, `test`, `build`, `run`, and `deployDryRun` are executable
-capsule-owned commands.
+CURRENT: Node.js 24 + pnpm standalone Astro 5 capsule (`dist/` built from `src/` + `public/`) served locally on `http://127.0.0.1:4174` via `server.js` + `src/server-app.mjs` (8 Indonesian routes, 6 `301` legacy redirects, `sitemap.xml`, `robots.txt`, 3 `GET /api/*` JSON fixtures, 2 local validated & rate-limited `POST /api/*` endpoints). All 7 `project.contract.json` lifecycle commands (`install`, `lint`, `typecheck`, `test`, `build`, `run`, `deployDryRun`) are executable capsule-owned commands.
 
 ## Read by task
 

@@ -1,0 +1,151 @@
+---
+import CtaBanner from "../../components/CtaBanner.astro";
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import BookingForm from "../../components/islands/BookingForm";
+import { BOOKING_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={BOOKING_CONTENT.title}
+  description={BOOKING_CONTENT.description}
+  canonicalPath={SITE.routes.booking}
+  ogImage={BOOKING_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="06 · Reservasi Tanpa Akun"
+    heading={BOOKING_CONTENT.heading}
+    lead={BOOKING_CONTENT.lead}
+    heroImage={BOOKING_CONTENT.heroImage}
+    ctaLabel="Isi Formulir Reservasi"
+    ctaHref="#space-rental-form"
+  >
+    <section data-reveal-block="" class="grid gap-6">
+      <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+        {BOOKING_CONTENT.flowHeading}
+      </h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        {BOOKING_CONTENT.flowImages.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section
+      data-reveal-block=""
+      class="grid items-center gap-8 rounded-[var(--radius-md)] border border-white/12 bg-black/45 p-7 md:p-10 lg:grid-cols-12"
+    >
+      <div class="flex flex-col gap-4 lg:col-span-6">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {BOOKING_CONTENT.rules.heading}
+        </h2>
+        <p data-reveal-item="" class="m-0 text-[1.5rem] text-white/80">
+          {BOOKING_CONTENT.rules.body}
+        </p>
+        <ul data-reveal-item="" class="m-0 grid gap-2.5 pl-5 text-[1.45rem] text-white/85">
+          {BOOKING_CONTENT.rules.items.map((item) => <li>{item}</li>)}
+        </ul>
+        <div data-reveal-item="" class="pt-2">
+          <a href="#space-rental-form" class="pw-btn pw-btn--yellow">
+            Isi Formulir Reservasi
+          </a>
+        </div>
+      </div>
+      <div class="overflow-hidden rounded-[var(--radius-md)] lg:col-span-6">
+        <img
+          src={BOOKING_CONTENT.rules.image.src}
+          alt={BOOKING_CONTENT.rules.image.alt}
+          loading="lazy"
+          decoding="async"
+          data-reveal-media=""
+          class="aspect-[16/10] w-full object-cover"
+        />
+      </div>
+    </section>
+
+    <section class="grid gap-6">
+      {BOOKING_CONTENT.serviceOptions.map((opt, idx) => (
+        <article
+          data-reveal-block=""
+          class="grid items-center gap-6 overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50 p-6 md:p-8 lg:grid-cols-12"
+        >
+          <div class={`flex flex-col gap-3 lg:col-span-6 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
+            <span data-reveal-item="" class="pw-index">{opt.subtitle}</span>
+            <h2 data-reveal-item="" class="m-0 text-[2.6rem] font-semibold text-white">
+              {opt.title}
+            </h2>
+            <span data-reveal-item="" class="pw-tag w-fit">{opt.duration}</span>
+            <p data-reveal-item="" class="m-0 text-[1.5rem] text-white/80">{opt.body}</p>
+            <ul data-reveal-item="" class="m-0 grid gap-1.5 pl-5 text-[1.4rem] text-white/75">
+              {opt.bullets.map((b) => <li>{b}</li>)}
+            </ul>
+          </div>
+          <div class={`overflow-hidden rounded-[var(--radius-md)] lg:col-span-6 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
+            <img
+              src={opt.image.src}
+              alt={opt.image.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section data-reveal-block="" class="grid gap-6">
+      <div class="max-w-[60ch]">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {BOOKING_CONTENT.transparency.heading}
+        </h2>
+        <p data-reveal-item="" class="mt-2 mb-0 text-[1.5rem] text-white/80">
+          {BOOKING_CONTENT.transparency.body}
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {BOOKING_CONTENT.transparency.images.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section id="space-rental-form" data-reveal-block="" class="grid gap-5">
+      <div class="max-w-[60ch]">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {BOOKING_CONTENT.formHeading}
+        </h2>
+        <p data-reveal-item="" class="mt-2 mb-0 text-[1.5rem] text-white/75">
+          {BOOKING_CONTENT.formIntro}
+        </p>
+      </div>
+      <BookingForm client:load />
+    </section>
+
+    <CtaBanner
+      heading={BOOKING_CONTENT.cta.heading}
+      buttonLabel={BOOKING_CONTENT.cta.buttonLabel}
+      href={BOOKING_CONTENT.cta.href}
+      image={BOOKING_CONTENT.cta.image}
+    />
+  </InnerPageShell>
+</BaseLayout>

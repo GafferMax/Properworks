@@ -8,37 +8,41 @@
     "version": "24"
   },
   "packageManager": {
-    "name": "none",
-    "version": null,
-    "lockfile": null
+    "name": "pnpm",
+    "version": "12.30.1",
+    "lockfile": "pnpm-lock.yaml"
   },
   "commands": {
     "install": {
       "program": "node",
-      "args": ["scripts/install.mjs"]
+      "args": ["scripts/install.mjs"],
+      "timeoutSeconds": 600
     },
     "lint": {
-      "program": null,
-      "args": [],
-      "notApplicableReason": "The capsule preserves pre-built Astro/React static markup and minified runtime bundles 1:1; no capsule-local linter is configured."
+      "program": "node",
+      "args": ["scripts/pnpm.mjs", "run", "lint"],
+      "timeoutSeconds": 180
     },
     "typecheck": {
-      "program": null,
-      "args": [],
-      "notApplicableReason": "The dependency-free Node.js server and pre-built browser bundles are plain JavaScript with no capsule-local type-checking toolchain."
+      "program": "node",
+      "args": ["scripts/pnpm.mjs", "run", "typecheck"],
+      "timeoutSeconds": 180
     },
     "test": {
       "program": "node",
       "args": [
         "--test",
+        "--test-concurrency=1",
         "tests/capsule-paths.test.mjs",
         "tests/server-routes.test.mjs",
         "tests/standalone-contract.test.mjs"
-      ]
+      ],
+      "timeoutSeconds": 180
     },
     "build": {
       "program": "node",
-      "args": ["scripts/build.mjs"]
+      "args": ["scripts/build.mjs"],
+      "timeoutSeconds": 300
     },
     "run": {
       "program": "node",
@@ -46,7 +50,8 @@
     },
     "deployDryRun": {
       "program": "node",
-      "args": ["scripts/deploy-dry-run.mjs"]
+      "args": ["scripts/deploy-dry-run.mjs"],
+      "timeoutSeconds": 120
     }
   },
   "smoke": {
@@ -60,6 +65,12 @@
   "artifacts": ["dist"],
   "externalDependencies": [
     {
+      "kind": "registry",
+      "name": "npm registry",
+      "locator": "https://registry.npmjs.org",
+      "required": true
+    },
+    {
       "kind": "service",
       "name": "Properworks Instagram official profile",
       "locator": "https://www.instagram.com/properworks.id",
@@ -72,5 +83,5 @@
       "required": false
     }
   ],
-  "mutableStatePaths": []
+  "mutableStatePaths": ["node_modules", ".astro"]
 }

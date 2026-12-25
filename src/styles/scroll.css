@@ -1,0 +1,60 @@
+/* Properworks Smooth Scrolling, Anchor Offset, GPU Hygiene & Reduced Motion */
+
+section[id],
+[data-block][id],
+#membership-tiers,
+#membership-form,
+#space-rental-form,
+#pw-studio-info {
+  scroll-margin-top: clamp(4.5rem, 7vh, 7.5rem);
+}
+
+[data-scroll-wrapper],
+[data-module="dashboard"] .pw-dash-scroll {
+  scroll-behavior: auto;
+  overscroll-behavior-y: contain;
+}
+
+html:not(.is-animating):not(.is-leaving):not(.is-rendering)
+  [data-module="panel"] {
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  [data-scroll-wrapper],
+  [data-module="dashboard"] .pw-dash-scroll {
+    scroll-behavior: auto !important;
+  }
+
+  .pw-kinetic-slide {
+    animation: none !important;
+    opacity: 0 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .pw-kinetic-slide--1 {
+    opacity: 1 !important;
+  }
+
+  .pw-kinetic-bar > i {
+    animation: none !important;
+  }
+
+  .pw-kinetic-bar--1 > i {
+    transform: scaleX(1) !important;
+  }
+
+  .pw-map-pulse {
+    animation: none !important;
+  }
+
+  .pw-panel-surface,
+  .pw-r2-tile,
+  .pw-arrow-swap svg,
+  .pw-btn {
+    transition-duration: 0.01ms !important;
+  }
+}

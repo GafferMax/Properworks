@@ -1,0 +1,36 @@
+---
+import CtaBanner from "../../components/CtaBanner.astro";
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import EventsList from "../../components/islands/EventsList";
+import { EVENTS_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={EVENTS_CONTENT.title}
+  description={EVENTS_CONTENT.description}
+  canonicalPath={SITE.routes.events}
+  ogImage={EVENTS_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="05 · Edukasi & Agenda Workshop"
+    heading={EVENTS_CONTENT.heading}
+    lead={EVENTS_CONTENT.lead}
+    heroImage={EVENTS_CONTENT.heroImage}
+  >
+    <section data-reveal-block="" class="grid gap-5">
+      <h2 data-reveal-item="" class="m-0 text-[2.6rem] font-semibold text-white">
+        {EVENTS_CONTENT.listHeading}
+      </h2>
+      <EventsList client:load />
+    </section>
+
+    <CtaBanner
+      heading={EVENTS_CONTENT.cta.heading}
+      buttonLabel={EVENTS_CONTENT.cta.buttonLabel}
+      href={EVENTS_CONTENT.cta.href}
+      image={EVENTS_CONTENT.cta.image}
+    />
+  </InnerPageShell>
+</BaseLayout>

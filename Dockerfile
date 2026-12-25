@@ -1,5 +1,6 @@
 FROM node:24-alpine3.22@sha256:191c9f0080fcbbc6547a85dc0ff7988072214a355aabdc1d2ec55a7dae5eea8a AS build
 WORKDIR /workspace
+RUN ["corepack", "enable"]
 COPY . .
 RUN ["node", "scripts/install.mjs"]
 RUN ["node", "scripts/build.mjs"]

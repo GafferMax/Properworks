@@ -1,0 +1,49 @@
+---
+import { SITE } from "../content/properworks";
+import Icons from "./Icons.astro";
+
+interface Props {
+  initialState?: "explore" | "close" | "back";
+}
+
+const { initialState = "explore" } = Astro.props;
+const initialHref =
+  initialState === "close" ? SITE.routes.home : SITE.routes.dashboard;
+---
+
+<nav
+  aria-label="Navigasi utama"
+  class="fixed bottom-0 left-0 z-50 flex h-[var(--action-buttons-height)] w-full items-center justify-center bg-black/85 backdrop-blur-md lg:relative lg:bg-transparent lg:backdrop-blur-none"
+  data-action-buttons=""
+>
+  <div class="relative flex h-full w-full items-center justify-center px-0 lg:px-[var(--viewport-gutter)]">
+    <a
+      href={initialHref}
+      data-module="button-action"
+      data-state={initialState}
+      class="group flex h-full w-full items-center justify-center bg-yellow px-6 text-[1.6rem] font-semibold text-black transition-colors duration-300 hover:bg-[#f4ff5c] lg:h-[5rem] lg:w-auto lg:min-w-[24rem] lg:rounded-[0.45rem]"
+    >
+      <span class="inline-flex w-full items-center justify-between gap-4 group-data-[state=explore]:inline-flex group-data-[state=close]:hidden group-data-[state=back]:hidden">
+        <span>Jelajahi</span>
+        <Icons name="menu" />
+      </span>
+      <span class="hidden w-full items-center justify-between gap-4 group-data-[state=close]:inline-flex">
+        <span>Tutup</span>
+        <Icons name="close" />
+      </span>
+      <span class="hidden w-full items-center justify-between gap-4 group-data-[state=back]:inline-flex">
+        <Icons name="arrow-inward" />
+        <span>Kembali ke Menu</span>
+      </span>
+    </a>
+
+    <a
+      href={SITE.social.instagram}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="absolute right-[var(--viewport-gutter)] hidden text-[1.4rem] text-white transition-colors duration-300 hover:text-yellow lg:inline-block"
+    >
+      {SITE.social.instagramHandle}
+    </a>
+  </div>
+</nav>

@@ -1,0 +1,104 @@
+---
+import CtaBanner from "../../components/CtaBanner.astro";
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import { SERVICES_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={SERVICES_CONTENT.title}
+  description={SERVICES_CONTENT.description}
+  canonicalPath={SITE.routes.services}
+  ogImage={SERVICES_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="03 · 4 Layanan Inti Properworks"
+    heading={SERVICES_CONTENT.heading}
+    lead={SERVICES_CONTENT.lead}
+    heroImage={SERVICES_CONTENT.heroImage}
+    ctaLabel="Ajukan Reservasi"
+    ctaHref={SITE.routes.booking}
+  >
+    <section
+      data-reveal-block=""
+      class="grid items-center gap-8 rounded-[var(--radius-md)] border border-white/12 bg-black/45 p-7 md:p-10 lg:grid-cols-12"
+    >
+      <div class="flex flex-col gap-4 lg:col-span-6">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {SERVICES_CONTENT.whySection.heading}
+        </h2>
+        <p data-reveal-item="" class="m-0 text-[1.5rem] text-white/80">
+          {SERVICES_CONTENT.whySection.intro}
+        </p>
+        <ul data-reveal-item="" class="m-0 grid gap-2.5 pl-5 text-[1.4rem] text-white/85">
+          {SERVICES_CONTENT.whySection.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+        <p data-reveal-item="" class="m-0 text-[1.35rem] text-white/65">
+          {SERVICES_CONTENT.whySection.footnote}
+        </p>
+      </div>
+      <div class="overflow-hidden rounded-[var(--radius-md)] lg:col-span-6">
+        <img
+          src={SERVICES_CONTENT.whySection.image.src}
+          alt={SERVICES_CONTENT.whySection.image.alt}
+          loading="lazy"
+          decoding="async"
+          data-reveal-media=""
+          class="aspect-[16/10] w-full object-cover"
+        />
+      </div>
+    </section>
+
+    <section data-reveal-block="" class="grid gap-4 border-t border-white/15 pt-8">
+      <h2 data-reveal-item="" class="m-0 text-[3rem] font-semibold text-white">
+        {SERVICES_CONTENT.coreIntro.heading}
+      </h2>
+      <p data-reveal-item="" class="m-0 text-[1.7rem] font-semibold text-yellow">
+        {SERVICES_CONTENT.coreIntro.tagline}
+      </p>
+      <div class="grid max-w-[66ch] gap-3 text-[1.5rem] text-white/80">
+        {SERVICES_CONTENT.coreIntro.paragraphs.map((p) => (
+          <p data-reveal-item="" class="m-0">{p}</p>
+        ))}
+      </div>
+    </section>
+
+    <section class="grid gap-6">
+      {SERVICES_CONTENT.cards.map((card, idx) => (
+        <article
+          data-reveal-block=""
+          class="grid items-center gap-6 overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50 p-6 md:p-8 lg:grid-cols-12"
+        >
+          <div class={`flex flex-col gap-3 lg:col-span-6 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
+            <span data-reveal-item="" class="pw-index">Layanan {card.index}</span>
+            <h2 data-reveal-item="" class="m-0 text-[2.6rem] font-semibold text-white">
+              {card.title}
+            </h2>
+            <p data-reveal-item="" class="m-0 text-[1.5rem] leading-relaxed text-white/80">
+              {card.body}
+            </p>
+          </div>
+          <div class={`overflow-hidden rounded-[var(--radius-md)] lg:col-span-6 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
+            <img
+              src={card.image.src}
+              alt={card.image.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <CtaBanner
+      heading={SERVICES_CONTENT.cta.heading}
+      note={SERVICES_CONTENT.cta.note}
+      buttonLabel={SERVICES_CONTENT.cta.buttonLabel}
+      href={SERVICES_CONTENT.cta.href}
+      image={SERVICES_CONTENT.cta.image}
+    />
+  </InnerPageShell>
+</BaseLayout>

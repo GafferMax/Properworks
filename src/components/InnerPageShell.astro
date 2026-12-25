@@ -1,0 +1,80 @@
+---
+import { type MediaAsset, SITE } from "../content/properworks";
+import Icons from "./Icons.astro";
+
+interface Props {
+  eyebrow: string;
+  heading: string;
+  lead: string;
+  heroImage: MediaAsset;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
+---
+
+<div class="pw-page-frame relative">
+  <div class="mb-4 flex items-center gap-3 lg:absolute lg:top-0 lg:left-0 lg:z-30 lg:mb-0">
+    <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
+      <a href={SITE.routes.home} class="flex h-[6.4rem] w-[6.4rem] items-center justify-center lg:h-[8rem] lg:w-[8rem]">
+        <Icons name="logo" />
+        <span class="sr-only">Properworks Autodetailing Kediri</span>
+      </a>
+    </div>
+  </div>
+
+  <div
+    data-module="panel"
+    class="pw-panel-surface relative h-full w-full overflow-hidden rounded-[var(--radius-md)]"
+  >
+    <div
+      data-scroll-wrapper=""
+      data-scroll-use-window-events="true"
+      class="scrollbar-thin w-full text-white lg:absolute lg:inset-0 lg:h-full lg:overflow-y-auto lg:overflow-x-hidden"
+    >
+      <div data-scroll-content="" class="flex flex-col gap-12 p-6 md:p-10 lg:p-14 lg:pl-[11rem]">
+        <section
+          class="relative overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50"
+        >
+          <div class="grid items-center gap-8 lg:grid-cols-12">
+            <div class="z-10 flex flex-col gap-4 p-7 md:p-10 lg:col-span-6">
+              <span class="pw-index">
+                <span class="pw-dot"></span>
+                {eyebrow}
+              </span>
+              <h1 class="m-0 text-[3.4rem] leading-[1.04] font-semibold tracking-tight text-white md:text-[4.8rem]">
+                {heading}
+              </h1>
+              <p class="m-0 max-w-[46ch] text-[1.5rem] leading-relaxed text-white/80">
+                {lead}
+              </p>
+              {ctaLabel && ctaHref && (
+                <div class="pt-2">
+                  <a href={ctaHref} class="pw-btn pw-btn--yellow group">
+                    <span>{ctaLabel}</span>
+                    <Icons name="arrow-outward" />
+                  </a>
+                </div>
+              )}
+            </div>
+            <div class="relative aspect-[16/10] w-full overflow-hidden lg:col-span-6 lg:aspect-auto lg:h-full lg:min-h-[34rem]">
+              <img
+                src={heroImage.src}
+                srcset={heroImage.srcset}
+                sizes={heroImage.srcset ? "(min-width: 64rem) 45vw, 92vw" : undefined}
+                alt={heroImage.alt}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+        </section>
+
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>

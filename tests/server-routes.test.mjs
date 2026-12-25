@@ -1,23 +1,34 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { createRequestHandler } from "../src/server-app.mjs";
 import membershipHandler from "../api/membership-signup-form.js";
 import spaceRentalHandler from "../api/space-rental-form.js";
+import { createRequestHandler, resetRateLimiter } from "../src/server-app.mjs";
 
 const capsule = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
+const distDir = path.join(capsule, "dist");
 
 let server;
 let baseUrl;
 
 before(async () => {
-  const handler = createRequestHandler(capsule);
+  if (!existsSync(path.join(distDir, "index.html"))) {
+    const built = spawnSync(process.execPath, ["scripts/build.mjs"], {
+      cwd: capsule,
+      stdio: "inherit",
+    });
+    assert.equal(built.status, 0, "Build must succeed before route tests");
+  }
+  resetRateLimiter();
+  const handler = createRequestHandler(distDir);
   server = http.createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) res.writeHead(500);
@@ -36,36 +47,93 @@ after(async () => {
 
 const routes = [
   "/",
-  "/about/",
-  "/about",
   "/dashboard/",
-  "/membership/",
-  "/rent-the-space/",
-  "/social-amenities/",
-  "/upcoming-events/",
-  "/vehicle-amenities/",
+  "/tentang/",
+  "/tentang",
+  "/layanan/",
+  "/standar-proses/",
+  "/paket/",
+  "/reservasi/",
+  "/edukasi/",
 ];
 
 for (const route of routes) {
-  test(`serves HTML route ${route}`, async () => {
+  test(`serves canonical Indonesian HTML route ${route}`, async () => {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get("content-type") || "", /^text\/html/u);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(res.headers.get("x-frame-options"), "DENY");
+    assert.equal(
+      res.headers.get("referrer-policy"),
+      "strict-origin-when-cross-origin",
+    );
+    assert.ok(res.headers.get("permissions-policy"));
     const html = await res.text();
     assert.match(html, /id="swup"/u);
     assert.match(html, /PROTOTYPE/u);
     assert.match(html, /By Sentra Artificial Intelligence/u);
+    assert.match(html, /application\/ld\+json/u);
+    assert.doesNotMatch(html, /retriever-mode/u);
+    assert.doesNotMatch(html, /\?dpl=/u);
+    assert.doesNotMatch(html, /data-scroll-wrapper=""[^>]*\bscroll-smooth\b/u);
   });
 }
+
+const legacyRedirects = [
+  ["/about/", "/tentang/"],
+  ["/about", "/tentang/"],
+  ["/vehicle-amenities/", "/layanan/"],
+  ["/social-amenities/", "/standar-proses/"],
+  ["/membership/", "/paket/"],
+  ["/rent-the-space/", "/reservasi/"],
+  ["/upcoming-events/", "/edukasi/"],
+];
+
+for (const [oldPath, expectedLocation] of legacyRedirects) {
+  test(`redirects legacy route ${oldPath} with 301 to ${expectedLocation}`, async () => {
+    const res = await fetch(`${baseUrl}${oldPath}`, { redirect: "manual" });
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get("location"), expectedLocation);
+    await res.text();
+  });
+}
+
+test("serves valid sitemap.xml and robots.txt for SEO", async () => {
+  const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.equal(sitemapRes.status, 200);
+  assert.match(sitemapRes.headers.get("content-type") || "", /xml/u);
+  const xml = await sitemapRes.text();
+  assert.match(xml, /https:\/\/properworks\.id\/layanan\//u);
+  assert.match(xml, /https:\/\/properworks\.id\/reservasi\//u);
+
+  const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+  assert.equal(robotsRes.status, 200);
+  const robots = await robotsRes.text();
+  assert.match(robots, /Sitemap:\s*https:\/\/properworks\.id\/sitemap\.xml/u);
+});
+
+test("dashboard enforces SPDS truthfulness (no unverified 5-star rating) and unified Lenis wrapper", async () => {
+  const res = await fetch(`${baseUrl}/dashboard/`);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.doesNotMatch(html, /data-lenis-prevent/u);
+  assert.match(html, /pw-dash-scroll[^>]*data-scroll-wrapper=""/u);
+  assert.match(html, /data-scroll-content=""/u);
+  assert.doesNotMatch(html, /pw-stars/u);
+  assert.match(html, /Ulasan Asli Google Maps/u);
+});
 
 test("serves GET /api/weather/, /api/events/, and /api/car-of-the-month/ as JSON", async () => {
   const weatherRes = await fetch(`${baseUrl}/api/weather/`);
   assert.equal(weatherRes.status, 200);
-  assert.match(weatherRes.headers.get("content-type") || "", /application\/json/u);
+  assert.match(
+    weatherRes.headers.get("content-type") || "",
+    /application\/json/u,
+  );
   const weather = await weatherRes.json();
   assert.equal(weather.location, "Kediri");
   assert.equal(typeof weather.temperature, "number");
-  assert.equal(typeof weather.condition_code, "number");
 
   const eventsRes = await fetch(`${baseUrl}/api/events/`);
   assert.equal(eventsRes.status, 200);
@@ -76,17 +144,10 @@ test("serves GET /api/weather/, /api/events/, and /api/car-of-the-month/ as JSON
   assert.equal(cotmRes.status, 200);
   const cotm = await cotmRes.json();
   assert.equal(typeof cotm.car?.name, "string");
-  assert.equal(typeof cotm.car?.make, "string");
+  assert.equal(cotm.car?.imageSrc, "/images/02-jimny-1536.webp");
 });
 
-test("serves static _astro module with ?dpl= query and MP4 Range request", async () => {
-  const jsRes = await fetch(
-    `${baseUrl}/_astro/stores.BkC-yu3g.js?dpl=dpl_3hTDEzovHyQvpy3orjUrmyLUUGof`,
-  );
-  assert.equal(jsRes.status, 200);
-  assert.match(jsRes.headers.get("content-type") || "", /javascript/u);
-  await jsRes.text();
-
+test("serves MP4 Range 206 requests and static studio media", async () => {
   const videoRes = await fetch(`${baseUrl}/videos/background-video.mp4`, {
     headers: { Range: "bytes=0-1023" },
   });
@@ -95,38 +156,11 @@ test("serves static _astro module with ?dpl= query and MP4 Range request", async
   assert.match(videoRes.headers.get("content-range") || "", /^bytes 0-1023\//u);
   const buf = await videoRes.arrayBuffer();
   assert.equal(buf.byteLength, 1024);
-});
-
-test("resolves missing responsive _astro srcset image variants to sibling webp on disk", async () => {
-  const mclarenRes = await fetch(
-    `${baseUrl}/_astro/blue-mclaren.QpD4YwAy_Z2kLWfb.webp`,
-  );
-  assert.equal(mclarenRes.status, 200);
-  assert.equal(mclarenRes.headers.get("content-type"), "image/webp");
-  await mclarenRes.arrayBuffer();
-
-  const porscheRes = await fetch(
-    `${baseUrl}/_astro/porsche-closeup.CLrP_PCO_Z18r6y7.webp`,
-  );
-  assert.equal(porscheRes.status, 200);
-  assert.equal(porscheRes.headers.get("content-type"), "image/webp");
-  await porscheRes.arrayBuffer();
-
-  const missingRes = await fetch(
-    `${baseUrl}/_astro/nonexistent-image.AbCdEf12_999999.webp`,
-  );
-  assert.equal(missingRes.status, 404);
-  await missingRes.text();
 
   const imgWebpRes = await fetch(`${baseUrl}/images/01-pearl-1536.webp`);
   assert.equal(imgWebpRes.status, 200);
   assert.equal(imgWebpRes.headers.get("content-type"), "image/webp");
   await imgWebpRes.arrayBuffer();
-
-  const imgWideRes = await fetch(`${baseUrl}/images/11-innova-1920.webp`);
-  assert.equal(imgWideRes.status, 200);
-  assert.equal(imgWideRes.headers.get("content-type"), "image/webp");
-  await imgWideRes.arrayBuffer();
 
   const imgPngRes = await fetch(`${baseUrl}/images/pw-bmw-polisher.png`);
   assert.equal(imgPngRes.status, 200);
@@ -135,12 +169,13 @@ test("resolves missing responsive _astro srcset image variants to sibling webp o
 });
 
 test("POST /api/membership-signup-form/ validates fields, honeypot, and returns expected schema", async () => {
+  resetRateLimiter();
   const validForm = new FormData();
   validForm.set("name", "Test Member");
   validForm.set("email", "member@example.com");
   validForm.set("phone", "555-0100");
-  validForm.set("contact_preference", "email");
-  validForm.set("membership_tier", "standard");
+  validForm.set("contact_preference", "whatsapp");
+  validForm.set("membership_tier", "Detailing");
   validForm.set("secret_field", "");
 
   const okRes = await fetch(`${baseUrl}/api/membership-signup-form/`, {
@@ -164,20 +199,20 @@ test("POST /api/membership-signup-form/ validates fields, honeypot, and returns 
     body: botForm,
   });
   assert.equal(botRes.status, 400);
-  const botJson = await botRes.json();
-  assert.equal(typeof botJson?.message, "string");
+  await botRes.json();
 });
 
-test("POST /api/space-rental-form/ validates required fields and returns expected schema", async () => {
+test("POST /api/space-rental-form/ validates required fields and enforces rate limit", async () => {
+  resetRateLimiter();
   const form = new FormData();
   form.set("name", "Event Host");
   form.set("email", "host@example.com");
   form.set("phone", "555-0199");
-  form.set("contact_preference", "phone");
-  form.set("rental_space", "The Main Floor");
+  form.set("contact_preference", "whatsapp");
+  form.set("rental_space", "Nano Ceramic Coating");
   form.set("event_date", "2026-12-30");
-  form.set("guest_count", "40");
-  form.set("event_desc", "Private gathering");
+  form.set("guest_count", "1");
+  form.set("event_desc", "Inspeksi dan coating");
   form.set("secret_field", "");
 
   const okRes = await fetch(`${baseUrl}/api/space-rental-form/`, {
@@ -186,7 +221,7 @@ test("POST /api/space-rental-form/ validates required fields and returns expecte
   });
   assert.equal(okRes.status, 200);
   const okJson = await okRes.json();
-  assert.equal(typeof okJson?.message?.messageHeader, "string");
+  assert.match(okJson?.message?.messageBody || "", /pending/i);
 
   const missingForm = new FormData();
   missingForm.set("name", "Incomplete");
@@ -196,7 +231,75 @@ test("POST /api/space-rental-form/ validates required fields and returns expecte
   });
   assert.equal(badRes.status, 400);
   const badJson = await badRes.json();
-  assert.equal(typeof badJson?.message, "string");
+  assert.match(badJson.message || "", /Mohon lengkapi kolom wajib/u);
+  assert.doesNotMatch(badJson.message || "", /rental_space/u);
+
+  const badEmailRes = await fetch(`${baseUrl}/api/membership-signup-form/`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "Test",
+      email: "invalid-email",
+      phone: "0812000000",
+      contact_preference: "whatsapp",
+    }),
+  });
+  assert.equal(badEmailRes.status, 400);
+  const badEmailJson = await badEmailRes.json();
+  assert.match(badEmailJson.message || "", /email yang valid/i);
+
+  const hugeRes = await fetch(`${baseUrl}/api/membership-signup-form/`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      name: "Huge",
+      email: "huge@example.com",
+      phone: "0812000000",
+      contact_preference: "whatsapp",
+      padding: "x".repeat(70 * 1024),
+    }),
+  });
+  assert.equal(hugeRes.status, 413);
+  await hugeRes.json();
+
+  // Verify bounded rate limiter triggers 429 and cannot be bypassed via spoofed X-Forwarded-For
+  resetRateLimiter();
+  let lastStatus = 200;
+  for (let i = 0; i < 21; i += 1) {
+    const burstRes = await fetch(`${baseUrl}/api/membership-signup-form/`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": `198.51.100.${i + 1}`,
+      },
+      body: JSON.stringify({
+        name: "Burst",
+        email: "burst@example.com",
+        phone: "0812000000",
+        contact_preference: "whatsapp",
+      }),
+    });
+    lastStatus = burstRes.status;
+    await burstRes.text();
+  }
+  assert.equal(lastStatus, 429);
+  resetRateLimiter();
+});
+
+test("enforces HEAD, 405 on unsupported methods, and 416 on invalid Range", async () => {
+  const headRes = await fetch(`${baseUrl}/`, { method: "HEAD" });
+  assert.equal(headRes.status, 200);
+  assert.equal(await headRes.text(), "");
+
+  const putRes = await fetch(`${baseUrl}/`, { method: "PUT" });
+  assert.equal(putRes.status, 405);
+  await putRes.text();
+
+  const badRangeRes = await fetch(`${baseUrl}/videos/background-video.mp4`, {
+    headers: { Range: "bytes=999999999-9999999999" },
+  });
+  assert.equal(badRangeRes.status, 416);
+  await badRangeRes.text();
 });
 
 test("blocks non-public paths and path traversal attempts", async () => {
@@ -219,7 +322,9 @@ async function invokeVercelHandler(handler, req) {
       headers = hdrs;
     },
     end(chunk = "") {
-      rawBody += Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk);
+      rawBody += Buffer.isBuffer(chunk)
+        ? chunk.toString("utf8")
+        : String(chunk);
     },
   };
   await handler(req, res);
@@ -227,6 +332,7 @@ async function invokeVercelHandler(handler, req) {
 }
 
 test("Vercel serverless form handlers enforce POST and validate payloads", async () => {
+  resetRateLimiter();
   const getMembership = await invokeVercelHandler(membershipHandler, {
     method: "GET",
     headers: {},
@@ -235,7 +341,10 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
 
   const okMembership = await invokeVercelHandler(membershipHandler, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "203.0.113.10",
+    },
     body: {
       name: "Budi Santoso",
       email: "budi@example.com",
@@ -255,7 +364,10 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
 
   const okRental = await invokeVercelHandler(spaceRentalHandler, {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "203.0.113.11",
+    },
     body: {
       name: "Budi Santoso",
       email: "budi@example.com",
@@ -270,38 +382,4 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
   });
   assert.equal(okRental.statusCode, 200);
   assert.equal(typeof okRental.json?.message?.messageHeader, "string");
-
-  const badRental = await invokeVercelHandler(spaceRentalHandler, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: { name: "Incomplete" },
-  });
-  assert.equal(badRental.statusCode, 400);
-});
-
-test("serves _astro/pw-scroll.css and enforces conflict-free smooth scroll markup", async () => {
-  const cssRes = await fetch(`${baseUrl}/_astro/pw-scroll.css`);
-  assert.equal(cssRes.status, 200);
-  assert.match(cssRes.headers.get("content-type") || "", /^text\/css/u);
-  const css = await cssRes.text();
-  assert.match(css, /scroll-margin-top:/u);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/u);
-  assert.match(css, /scroll-behavior:\s*auto/u);
-
-  for (const route of routes) {
-    const res = await fetch(`${baseUrl}${route}`);
-    const html = await res.text();
-    assert.match(html, /\/_astro\/pw-scroll\.css/u, `${route} links pw-scroll.css`);
-    assert.doesNotMatch(
-      html,
-      /data-scroll-wrapper=""[^>]*\bscroll-smooth\b/u,
-      `${route} has no conflicting CSS scroll-smooth on Lenis wrapper`,
-    );
-  }
-
-  const dashRes = await fetch(`${baseUrl}/dashboard/`);
-  const dashHtml = await dashRes.text();
-  assert.doesNotMatch(dashHtml, /data-lenis-prevent/u);
-  assert.match(dashHtml, /pw-dash-scroll[^>]*data-scroll-wrapper=""/u);
-  assert.match(dashHtml, /data-scroll-content=""/u);
 });

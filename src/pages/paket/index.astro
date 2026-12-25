@@ -1,0 +1,110 @@
+---
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import BenefitsTable from "../../components/islands/BenefitsTable";
+import ConsultationForm from "../../components/islands/ConsultationForm";
+import { PACKAGES_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={PACKAGES_CONTENT.title}
+  description={PACKAGES_CONTENT.description}
+  canonicalPath={SITE.routes.packages}
+  ogImage={PACKAGES_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="04 · Paket & Konsultasi"
+    heading={PACKAGES_CONTENT.heading}
+    lead={PACKAGES_CONTENT.lead}
+    heroImage={PACKAGES_CONTENT.heroImage}
+    ctaLabel="Bandingkan Layanan"
+    ctaHref="#membership-tiers"
+  >
+    <section data-reveal-block="" class="grid gap-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {PACKAGES_CONTENT.introHeading}
+        </h2>
+        <a href="#membership-form" class="text-[1.45rem] font-semibold text-yellow underline">
+          Langsung ke Formulir Konsultasi →
+        </a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        {PACKAGES_CONTENT.introImages.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              srcset={img.srcset}
+              sizes={img.srcset ? "(min-width: 48rem) 44vw, 92vw" : undefined}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section id="membership-tiers" data-reveal-block="" class="grid gap-5">
+      <div class="max-w-[60ch]">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {PACKAGES_CONTENT.comparisonHeading}
+        </h2>
+        <p data-reveal-item="" class="mt-2 mb-0 text-[1.5rem] text-white/75">
+          {PACKAGES_CONTENT.comparisonIntro}
+        </p>
+      </div>
+      <BenefitsTable
+        client:load
+        features={PACKAGES_CONTENT.features}
+        tiers={PACKAGES_CONTENT.tiers}
+        footnote={PACKAGES_CONTENT.comparisonFootnote}
+      />
+    </section>
+
+    <section id="membership-form" data-reveal-block="" class="grid gap-5">
+      <div class="max-w-[60ch]">
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {PACKAGES_CONTENT.formHeading}
+        </h2>
+        <p data-reveal-item="" class="mt-2 mb-0 text-[1.5rem] text-white/75">
+          {PACKAGES_CONTENT.formIntro}
+        </p>
+      </div>
+      <ConsultationForm client:load />
+    </section>
+
+    <section data-reveal-block="" class="grid gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 data-reveal-item="" class="m-0 text-[2.4rem] font-semibold text-white">
+          {PACKAGES_CONTENT.portfolioHeading}
+        </h2>
+        <a
+          href={SITE.social.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pw-btn pw-btn--ghost"
+        >
+          {SITE.social.instagramHandle}
+        </a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {PACKAGES_CONTENT.portfolioImages.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+  </InnerPageShell>
+</BaseLayout>

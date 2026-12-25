@@ -2,17 +2,42 @@
   "name": "properworks",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
-  "description": "Properworks corporate web capsule — 1:1 preserved Astro/React/Swup/GSAP/Lenis baseline template.",
+  "version": "2.0.0",
+  "description": "Properworks Autodetailing Kediri — standalone Astro, TypeScript, Tailwind v4, React 19, Swup, GSAP & Lenis web capsule.",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
-    "install": "node scripts/install.mjs",
+    "dev": "astro dev --host 127.0.0.1 --port 4174",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs",
+    "preview": "node server.js",
     "start": "node server.js",
-    "dev": "node server.js",
+    "lint": "biome check src scripts tests api server.js astro.config.mjs",
+    "typecheck": "astro check",
+    "test": "node --test --test-concurrency=1 tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs",
     "deploy:dry-run": "node scripts/deploy-dry-run.mjs"
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.2.1",
+    "@swup/body-class-plugin": "^3.0.1",
+    "@swup/head-plugin": "^2.3.1",
+    "@swup/js-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.1.3",
+    "astro": "^5.7.4",
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "swup": "^4.8.2",
+    "tailwindcss": "^4.1.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
   }
 }

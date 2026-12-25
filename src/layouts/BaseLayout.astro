@@ -1,0 +1,121 @@
+---
+import ActionBar from "../components/ActionBar.astro";
+import PrototypeBadge from "../components/PrototypeBadge.astro";
+import { SITE } from "../content/properworks";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import "../styles/scroll.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  actionState?: "explore" | "close" | "back";
+  ogImage?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  actionState = "back",
+  ogImage = SITE.defaultOgImage,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.canonicalOrigin).toString();
+const absoluteOgImage = new URL(ogImage, SITE.canonicalOrigin).toString();
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "AutoRepair",
+  name: SITE.brand,
+  description,
+  url: SITE.canonicalOrigin,
+  image: absoluteOgImage,
+  areaServed: {
+    "@type": "City",
+    name: SITE.city,
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: SITE.city,
+    addressRegion: SITE.province,
+    addressCountry: SITE.country,
+  },
+  sameAs: [SITE.social.instagram, SITE.social.facebook, SITE.social.tiktok],
+  knowsAbout: [
+    "Premium Wash",
+    "Autodetailing",
+    "Paint Correction",
+    "Nano Ceramic Coating",
+    "Paint Protection Film (PPF)",
+  ],
+};
+---
+
+<!doctype html>
+<html lang="id" class="scrollbar-thin">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absoluteOgImage} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalUrl} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a
+      href="#swup"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[300] focus:rounded-[0.4rem] focus:bg-yellow focus:px-4 focus:py-2 focus:text-[1.4rem] focus:font-semibold focus:text-black"
+    >
+      Lewati ke konten utama
+    </a>
+    <main class="relative min-h-dvh w-full">
+      <PrototypeBadge />
+
+      <div class="relative z-10 mx-auto flex min-h-dvh w-full flex-col lg:h-dvh">
+        <div id="swup" class="flex-1">
+          <slot />
+        </div>
+        <ActionBar initialState={actionState} />
+      </div>
+
+      <div
+        class="pointer-events-none fixed inset-0 -z-10 bg-dark-grey opacity-0"
+        aria-hidden="true"
+        data-background-video-wrapper=""
+      >
+        <div class="absolute inset-0 z-10 bg-black/55"></div>
+        <video
+          class="h-full w-full object-cover"
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          data-background-video=""
+        >
+          <source src="/videos/background-video.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </main>
+
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>

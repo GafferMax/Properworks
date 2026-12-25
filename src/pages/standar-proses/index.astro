@@ -1,0 +1,130 @@
+---
+import CtaBanner from "../../components/CtaBanner.astro";
+import InnerPageShell from "../../components/InnerPageShell.astro";
+import { PROCESS_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={PROCESS_CONTENT.title}
+  description={PROCESS_CONTENT.description}
+  canonicalPath={SITE.routes.process}
+  ogImage={PROCESS_CONTENT.heroImage.src}
+  actionState="back"
+>
+  <InnerPageShell
+    eyebrow="02 · Standar Workshop"
+    heading={PROCESS_CONTENT.heading}
+    lead={PROCESS_CONTENT.lead}
+    heroImage={PROCESS_CONTENT.heroImage}
+  >
+    <section data-reveal-block="" class="grid gap-6">
+      <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+        {PROCESS_CONTENT.introGalleryHeading}
+      </h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        {PROCESS_CONTENT.introGallery.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="grid gap-6">
+      {PROCESS_CONTENT.stages.map((stage, idx) => (
+        <article
+          data-reveal-block=""
+          class="grid items-center gap-6 overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50 p-6 md:p-8 lg:grid-cols-12"
+        >
+          <div class={`flex flex-col gap-3 lg:col-span-6 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
+            <span data-reveal-item="" class="pw-index">{stage.step}</span>
+            <h2 data-reveal-item="" class="m-0 text-[2.6rem] font-semibold text-white">
+              {stage.title}
+            </h2>
+            <p data-reveal-item="" class="m-0 text-[1.5rem] leading-relaxed text-white/80">
+              {stage.body}
+            </p>
+          </div>
+          <div class={`overflow-hidden rounded-[var(--radius-md)] lg:col-span-6 ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
+            <img
+              src={stage.image.src}
+              alt={stage.image.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section data-reveal-block="" class="grid gap-6 rounded-[var(--radius-md)] border border-white/12 bg-black/45 p-7 md:p-10">
+      <div>
+        <h2 data-reveal-item="" class="m-0 text-[2.8rem] font-semibold text-white">
+          {PROCESS_CONTENT.education.heading}
+        </h2>
+        <p data-reveal-item="" class="mt-2 mb-0 text-[1.5rem] text-white/75">
+          {PROCESS_CONTENT.education.subtitle}
+        </p>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {PROCESS_CONTENT.education.pillars.map((pillar) => (
+          <article
+            data-reveal-item=""
+            class="rounded-[0.45rem] border border-white/10 bg-white/[0.03] p-5"
+          >
+            <h3 class="m-0 text-[1.75rem] font-semibold text-yellow">{pillar.title}</h3>
+            <p class="mt-2 mb-0 text-[1.4rem] text-white/80">{pillar.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section data-reveal-block="" class="grid gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 data-reveal-item="" class="m-0 text-[2.4rem] font-semibold text-white">
+          {PROCESS_CONTENT.portfolioHeading}
+        </h2>
+        <a
+          href={SITE.social.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pw-btn pw-btn--ghost"
+        >
+          {SITE.social.instagramHandle}
+        </a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {PROCESS_CONTENT.portfolioImages.map((img) => (
+          <figure class="m-0 overflow-hidden rounded-[var(--radius-md)] border border-white/10">
+            <img
+              src={img.src}
+              alt={img.alt}
+              loading="lazy"
+              decoding="async"
+              data-reveal-media=""
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <CtaBanner
+      heading={PROCESS_CONTENT.cta.heading}
+      note={PROCESS_CONTENT.cta.note}
+      buttonLabel={PROCESS_CONTENT.cta.buttonLabel}
+      href={PROCESS_CONTENT.cta.href}
+      image={PROCESS_CONTENT.cta.image}
+    />
+  </InnerPageShell>
+</BaseLayout>

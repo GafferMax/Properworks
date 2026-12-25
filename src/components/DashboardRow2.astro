@@ -1,0 +1,98 @@
+---
+import { DASHBOARD_CONTENT } from "../content/properworks";
+import Icons from "./Icons.astro";
+import TacticalKediriMap from "./TacticalKediriMap.astro";
+
+const { kediri, garageMap, googleReviews, studioFlow } = DASHBOARD_CONTENT.row2;
+---
+
+<section
+  id="pw-studio-info"
+  class="pw-dash-row2"
+  aria-label="Informasi Kediri, Peta Garage, Review Google, dan Alur Studio Properworks"
+>
+  <article class="pw-r2-tile pw-r2-kediri group">
+    <a href={kediri.href}>
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-index"><span class="pw-dot"></span>{kediri.index}</span>
+        <span class="pw-icon-badge"><Icons name="pin" /></span>
+      </div>
+      <div class="mt-4 flex flex-col gap-2">
+        <h2 class="m-0 text-[2.4rem] leading-none font-semibold transition-colors duration-300 group-hover:text-yellow">
+          {kediri.heading}
+        </h2>
+        <p class="m-0 text-[1.3rem] leading-snug text-white/75">{kediri.description}</p>
+        <div class="pw-tags">
+          {kediri.tags.map((tag) => <span class="pw-tag">{tag}</span>)}
+        </div>
+        <div class="mt-1 text-[1.4rem] transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r2-tile pw-r2-map group">
+    <TacticalKediriMap />
+    <a href={garageMap.href} target="_blank" rel="noopener noreferrer">
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-index">{garageMap.index}</span>
+        <span class="pw-icon-badge"><Icons name="map-pointer" /></span>
+      </div>
+      <div class="mt-4 flex max-w-[22ch] flex-col gap-2">
+        <h2 class="m-0 text-[2.4rem] leading-none font-semibold transition-colors duration-300 group-hover:text-yellow">
+          {garageMap.heading}
+        </h2>
+        <p class="m-0 text-[1.3rem] leading-snug text-white/80">{garageMap.description}</p>
+        <div class="mt-1 flex items-center gap-2 text-[1.35rem] font-semibold transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+          <span>{garageMap.ctaLabel}</span>
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r2-tile pw-r2-review group">
+    <a href={googleReviews.href} target="_blank" rel="noopener noreferrer">
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-index">{googleReviews.index}</span>
+        <span class="pw-icon-badge"><Icons name="verified" /></span>
+      </div>
+      <div class="mt-4 flex flex-col gap-2">
+        <span class="pw-tag w-fit border-yellow/40 text-yellow">{googleReviews.badgeText}</span>
+        <h2 class="m-0 text-[2.4rem] leading-none font-semibold transition-colors duration-300 group-hover:text-yellow">
+          {googleReviews.heading}
+        </h2>
+        <p class="m-0 text-[1.3rem] leading-snug text-white/75">{googleReviews.description}</p>
+        <div class="mt-1 text-[1.4rem] transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r2-tile pw-r2-pulse group">
+    <a href={studioFlow.href}>
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-index">{studioFlow.index}</span>
+        <span class="pw-icon-badge"><Icons name="car" /></span>
+      </div>
+      <div class="mt-4 flex flex-col gap-2">
+        <h2 class="m-0 text-[1.7rem] leading-tight font-semibold transition-colors duration-300 group-hover:text-yellow">
+          {studioFlow.heading}
+        </h2>
+        <ul class="pw-steps-mini">
+          {studioFlow.steps.map((step) => (
+            <li>
+              <span>{step.num}</span>
+              {step.label}
+            </li>
+          ))}
+        </ul>
+        <div class="mt-1 text-[1.4rem] transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+</section>

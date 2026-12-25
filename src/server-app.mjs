@@ -1,9 +1,31 @@
 import { createReadStream } from "node:fs";
-import { lstat, readdir, readFile } from "node:fs/promises";
+import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const MAX_BODY_BYTES = 64 * 1024;
-const ASTRO_IMAGE_EXTS = new Set([".webp", ".jpg", ".jpeg", ".png"]);
+const MAX_FIELD_CHARS = 2000;
+const STREAM_THRESHOLD_BYTES = 1024 * 1024;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const RATE_LIMIT_MAX_BUCKETS = 1000;
+
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+};
+
+const FIELD_LABELS = {
+  name: "Nama Lengkap",
+  email: "Email",
+  phone: "Nomor WhatsApp / Telepon",
+  contact_preference: "Kontak Pilihan",
+  rental_space: "Pilihan Layanan",
+  event_date: "Preferensi Tanggal",
+  guest_count: "Jumlah Kendaraan",
+  event_desc: "Tipe Mobil & Catatan Kondisi",
+};
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -11,6 +33,8 @@ const MIME_TYPES = {
   ".mjs": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -31,14 +55,79 @@ const GET_API_FIXTURES = new Map([
 
 const PAGE_ROUTES = new Map([
   ["/", "index.html"],
-  ["/about", "about/index.html"],
   ["/dashboard", "dashboard/index.html"],
-  ["/membership", "membership/index.html"],
-  ["/rent-the-space", "rent-the-space/index.html"],
-  ["/social-amenities", "social-amenities/index.html"],
-  ["/upcoming-events", "upcoming-events/index.html"],
-  ["/vehicle-amenities", "vehicle-amenities/index.html"],
+  ["/tentang", "tentang/index.html"],
+  ["/layanan", "layanan/index.html"],
+  ["/standar-proses", "standar-proses/index.html"],
+  ["/paket", "paket/index.html"],
+  ["/reservasi", "reservasi/index.html"],
+  ["/edukasi", "edukasi/index.html"],
 ]);
+
+const LEGACY_REDIRECTS = new Map([
+  ["/about", "/tentang/"],
+  ["/vehicle-amenities", "/layanan/"],
+  ["/social-amenities", "/standar-proses/"],
+  ["/membership", "/paket/"],
+  ["/rent-the-space", "/reservasi/"],
+  ["/upcoming-events", "/edukasi/"],
+]);
+
+const rateBuckets = new Map();
+
+export function resetRateLimiter() {
+  rateBuckets.clear();
+}
+
+function shouldTrustProxy() {
+  return process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1";
+}
+
+function getClientKey(req) {
+  if (shouldTrustProxy()) {
+    const vercelForwarded = req.headers?.["x-vercel-forwarded-for"];
+    if (typeof vercelForwarded === "string" && vercelForwarded.trim()) {
+      return vercelForwarded.split(",")[0].trim();
+    }
+    const forwarded = req.headers?.["x-forwarded-for"];
+    if (typeof forwarded === "string" && forwarded.trim()) {
+      return forwarded.split(",")[0].trim();
+    }
+  }
+  return req.socket?.remoteAddress || "unknown";
+}
+
+function checkRateLimit(req) {
+  const now = Date.now();
+  const key = getClientKey(req);
+  const current = rateBuckets.get(key);
+
+  if (current && now <= current.resetAt) {
+    if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
+      const retryAfterSec = Math.max(
+        1,
+        Math.ceil((current.resetAt - now) / 1000),
+      );
+      return { allowed: false, retryAfterSec };
+    }
+    current.count += 1;
+    return { allowed: true, retryAfterSec: 0 };
+  }
+
+  if (rateBuckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+    for (const [bucketKey, entry] of rateBuckets) {
+      if (now > entry.resetAt) rateBuckets.delete(bucketKey);
+    }
+    while (rateBuckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+      const oldestKey = rateBuckets.keys().next().value;
+      if (oldestKey === undefined) break;
+      rateBuckets.delete(oldestKey);
+    }
+  }
+
+  rateBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  return { allowed: true, retryAfterSec: 0 };
+}
 
 function normalizePathname(rawUrl) {
   let pathname;
@@ -62,14 +151,24 @@ function resolveInsideRoot(rootDir, relativePath) {
   return candidate;
 }
 
-function sendJson(res, statusCode, payload) {
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
+    ...SECURITY_HEADERS,
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "Content-Length": Buffer.byteLength(body),
+    ...extraHeaders,
   });
   res.end(body);
+}
+
+function sendText(res, statusCode, message) {
+  res.writeHead(statusCode, {
+    ...SECURITY_HEADERS,
+    "Content-Type": "text/plain; charset=utf-8",
+  });
+  res.end(message);
 }
 
 async function readBodyBuffer(req) {
@@ -88,6 +187,11 @@ async function readBodyBuffer(req) {
 }
 
 function parseFormFields(buffer, contentType) {
+  if (buffer.length > MAX_BODY_BYTES) {
+    const error = new Error("Payload too large.");
+    error.statusCode = 413;
+    throw error;
+  }
   const ct = (contentType || "").toLowerCase();
   if (ct.includes("application/json")) {
     const parsed = JSON.parse(buffer.toString("utf8") || "{}");
@@ -123,20 +227,37 @@ function parseFormFields(buffer, contentType) {
 function validateRequired(fields, requiredKeys) {
   for (const key of requiredKeys) {
     const value = fields[key];
+    const label = FIELD_LABELS[key] || key;
     if (typeof value !== "string" || value.trim().length === 0) {
-      return `Missing required field: ${key}.`;
+      return `Mohon lengkapi kolom wajib: ${label}.`;
+    }
+    if (value.length > MAX_FIELD_CHARS) {
+      return `Isian terlalu panjang pada kolom: ${label}.`;
     }
   }
   if (
     typeof fields.email === "string" &&
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(fields.email.trim())
   ) {
-    return "Please enter a valid email address.";
+    return "Mohon masukkan alamat email yang valid.";
   }
   return null;
 }
 
 export async function handleFormPost(req, res, pathname) {
+  const limit = checkRateLimit(req);
+  if (!limit.allowed) {
+    return sendJson(
+      res,
+      429,
+      {
+        message:
+          "Terlalu banyak permintaan. Silakan coba kembali sebentar lagi.",
+      },
+      { "Retry-After": String(limit.retryAfterSec) },
+    );
+  }
+
   let fields;
   try {
     if (
@@ -145,27 +266,40 @@ export async function handleFormPost(req, res, pathname) {
       typeof req.body === "object" &&
       !Buffer.isBuffer(req.body)
     ) {
+      const approxBytes = Buffer.byteLength(JSON.stringify(req.body), "utf8");
+      if (approxBytes > MAX_BODY_BYTES) {
+        const error = new Error("Payload too large.");
+        error.statusCode = 413;
+        throw error;
+      }
       fields = req.body;
     } else if (Buffer.isBuffer(req.body)) {
-      fields = parseFormFields(req.body, req.headers["content-type"]);
+      fields = parseFormFields(req.body, req.headers?.["content-type"]);
     } else if (typeof req.body === "string") {
       fields = parseFormFields(
         Buffer.from(req.body, "utf8"),
-        req.headers["content-type"],
+        req.headers?.["content-type"],
       );
     } else {
       const body = await readBodyBuffer(req);
-      fields = parseFormFields(body, req.headers["content-type"]);
+      fields = parseFormFields(body, req.headers?.["content-type"]);
     }
   } catch (error) {
     if (error && error.statusCode === 413) {
-      return sendJson(res, 413, { message: "Submission payload is too large." });
+      return sendJson(res, 413, {
+        message: "Ukuran data formulir melebihi batas maksimum.",
+      });
     }
-    return sendJson(res, 400, { message: "Invalid form submission payload." });
+    return sendJson(res, 400, {
+      message: "Format data formulir tidak valid.",
+    });
   }
 
-  if (typeof fields.secret_field === "string" && fields.secret_field.trim() !== "") {
-    return sendJson(res, 400, { message: "Submission rejected." });
+  if (
+    typeof fields.secret_field === "string" &&
+    fields.secret_field.trim() !== ""
+  ) {
+    return sendJson(res, 400, { message: "Pengiriman ditolak." });
   }
 
   if (pathname === "/api/membership-signup-form") {
@@ -206,7 +340,21 @@ export async function handleFormPost(req, res, pathname) {
     });
   }
 
-  return sendJson(res, 404, { message: "Endpoint not found." });
+  return sendJson(res, 404, { message: "Endpoint tidak ditemukan." });
+}
+
+function pipeStreamSafely(stream, res) {
+  stream.on("error", () => {
+    if (!res.headersSent) {
+      sendText(res, 500, "Internal Server Error");
+    } else {
+      res.destroy();
+    }
+  });
+  res.on("close", () => {
+    if (!stream.destroyed) stream.destroy();
+  });
+  stream.pipe(res);
 }
 
 async function serveFile(req, res, filePath, overrideContentType = null) {
@@ -214,13 +362,11 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
   try {
     info = await lstat(filePath);
   } catch {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not Found");
+    sendText(res, 404, "Not Found");
     return;
   }
   if (!info.isFile() || info.isSymbolicLink()) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not Found");
+    sendText(res, 404, "Not Found");
     return;
   }
 
@@ -230,11 +376,9 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
   const noCache =
     overrideContentType === "application/json; charset=utf-8" ||
     ext === ".html" ||
-    ext === ".js" ||
-    ext === ".css";
-  const cacheControl = noCache
-    ? "no-cache"
-    : "public, max-age=3600";
+    ext === ".xml" ||
+    ext === ".txt";
+  const cacheControl = noCache ? "no-cache" : "public, max-age=3600";
 
   if (ext === ".mp4" && req.headers.range) {
     const match = /^bytes=(\d*)-(\d*)$/u.exec(req.headers.range);
@@ -244,11 +388,15 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
         ? Math.min(Number.parseInt(match[2], 10), info.size - 1)
         : info.size - 1;
       if (start >= info.size || start > end) {
-        res.writeHead(416, { "Content-Range": `bytes */${info.size}` });
+        res.writeHead(416, {
+          ...SECURITY_HEADERS,
+          "Content-Range": `bytes */${info.size}`,
+        });
         res.end();
         return;
       }
       res.writeHead(206, {
+        ...SECURITY_HEADERS,
         "Content-Type": contentType,
         "Accept-Ranges": "bytes",
         "Content-Range": `bytes ${start}-${end}/${info.size}`,
@@ -259,12 +407,13 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
         res.end();
         return;
       }
-      createReadStream(filePath, { start, end }).pipe(res);
+      pipeStreamSafely(createReadStream(filePath, { start, end }), res);
       return;
     }
   }
 
   const headers = {
+    ...SECURITY_HEADERS,
     "Content-Type": contentType,
     "Content-Length": info.size,
     "Cache-Control": cacheControl,
@@ -276,65 +425,20 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
     res.end();
     return;
   }
+  if (info.size >= STREAM_THRESHOLD_BYTES || ext === ".mp4") {
+    pipeStreamSafely(createReadStream(filePath), res);
+    return;
+  }
   const data = await readFile(filePath);
   res.end(data);
 }
 
-function astroImageVariantKey(filename) {
-  const ext = path.extname(filename).toLowerCase();
-  if (!ASTRO_IMAGE_EXTS.has(ext)) return null;
-  const stem = filename.slice(0, -ext.length);
-  const splitIdx = stem.lastIndexOf("_");
-  if (splitIdx <= 0) return null;
-  return `${stem.slice(0, splitIdx)}|${ext}`;
-}
-
-async function buildAstroImageFallbackMap(rootDir) {
-  const astroDir = resolveInsideRoot(rootDir, "_astro");
-  const bestByKey = new Map();
-  if (!astroDir) return bestByKey;
-  let entries;
-  try {
-    entries = await readdir(astroDir, { withFileTypes: true });
-  } catch {
-    return bestByKey;
-  }
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    const key = astroImageVariantKey(entry.name);
-    if (!key) continue;
-    const fullPath = path.join(astroDir, entry.name);
-    let info;
-    try {
-      info = await lstat(fullPath);
-    } catch {
-      continue;
-    }
-    if (!info.isFile() || info.isSymbolicLink()) continue;
-    const current = bestByKey.get(key);
-    if (!current || info.size > current.size) {
-      bestByKey.set(key, { path: fullPath, size: info.size });
-    }
-  }
-  return bestByKey;
-}
-
 export function createRequestHandler(rootDir) {
-  let astroImageFallbacksPromise = null;
-
-  function getAstroImageFallbacks() {
-    if (!astroImageFallbacksPromise) {
-      astroImageFallbacksPromise = buildAstroImageFallbackMap(rootDir);
-    }
-    return astroImageFallbacksPromise;
-  }
-
   return async function handleRequest(req, res) {
     const method = (req.method || "GET").toUpperCase();
     const pathname = normalizePathname(req.url || "/");
     if (!pathname) {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Bad Request");
+      sendText(res, 400, "Bad Request");
       return;
     }
 
@@ -348,8 +452,18 @@ export function createRequestHandler(rootDir) {
     }
 
     if (method !== "GET" && method !== "HEAD") {
-      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Method Not Allowed");
+      sendText(res, 405, "Method Not Allowed");
+      return;
+    }
+
+    const legacyTarget = LEGACY_REDIRECTS.get(pathname);
+    if (legacyTarget) {
+      res.writeHead(301, {
+        ...SECURITY_HEADERS,
+        Location: legacyTarget,
+        "Cache-Control": "public, max-age=86400",
+      });
+      res.end();
       return;
     }
 
@@ -357,8 +471,7 @@ export function createRequestHandler(rootDir) {
     if (apiFixture) {
       const target = resolveInsideRoot(rootDir, apiFixture);
       if (!target) {
-        res.writeHead(403);
-        res.end("Forbidden");
+        sendText(res, 403, "Forbidden");
         return;
       }
       await serveFile(req, res, target, "application/json; charset=utf-8");
@@ -369,8 +482,7 @@ export function createRequestHandler(rootDir) {
     if (pageRelative) {
       const target = resolveInsideRoot(rootDir, pageRelative);
       if (!target) {
-        res.writeHead(403);
-        res.end("Forbidden");
+        sendText(res, 403, "Forbidden");
         return;
       }
       await serveFile(req, res, target, "text/html; charset=utf-8");
@@ -380,46 +492,23 @@ export function createRequestHandler(rootDir) {
     const rel = pathname.replace(/^\/+/u, "");
     const allowedStaticPrefix =
       rel === "favicon.svg" ||
+      rel === "robots.txt" ||
+      rel === "sitemap.xml" ||
       rel.startsWith("_astro/") ||
       rel.startsWith("fonts/") ||
       rel.startsWith("images/") ||
       rel.startsWith("videos/");
     if (!allowedStaticPrefix) {
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Not Found");
+      sendText(res, 404, "Not Found");
       return;
     }
 
     const target = resolveInsideRoot(rootDir, rel);
     if (!target) {
-      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("Forbidden");
+      sendText(res, 403, "Forbidden");
       return;
     }
 
-    try {
-      const info = await lstat(target);
-      if (info.isFile() && !info.isSymbolicLink()) {
-        await serveFile(req, res, target);
-        return;
-      }
-    } catch {
-      // Exact file absent; fall through to responsive _astro image variant lookup if eligible.
-    }
-
-    if (rel.startsWith("_astro/") && !rel.slice("_astro/".length).includes("/")) {
-      const key = astroImageVariantKey(rel.slice("_astro/".length));
-      if (key) {
-        const fallbacks = await getAstroImageFallbacks();
-        const match = fallbacks.get(key);
-        if (match) {
-          await serveFile(req, res, match.path);
-          return;
-        }
-      }
-    }
-
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not Found");
+    await serveFile(req, res, target);
   };
 }

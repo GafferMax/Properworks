@@ -1,0 +1,36 @@
+---
+import Icons from "../components/Icons.astro";
+import KineticHero from "../components/KineticHero.astro";
+import WeatherDisplay from "../components/islands/WeatherDisplay";
+import { HOME_CONTENT, SITE } from "../content/properworks";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={HOME_CONTENT.title}
+  description={HOME_CONTENT.description}
+  canonicalPath={SITE.routes.home}
+  actionState="explore"
+>
+  <div data-module="intro" class="flex min-h-[calc(100dvh-var(--action-buttons-height))] flex-col">
+    <header class="mx-auto mt-[var(--viewport-gutter)] flex w-[calc(100%-(var(--viewport-gutter)*2))] items-stretch justify-between gap-2">
+      <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
+        <a href={SITE.routes.home} class="flex h-[7.2rem] w-[7.2rem] items-center justify-center lg:h-[8rem] lg:w-[8rem]">
+          <Icons name="logo" />
+          <span class="sr-only">Properworks Autodetailing Kediri</span>
+        </a>
+      </div>
+
+      <div data-module="panel" data-panel="weather" class="w-full max-w-[28rem] lg:max-w-[32rem]">
+        <WeatherDisplay client:load />
+      </div>
+    </header>
+
+    <div
+      data-module="text-intro"
+      class="flex flex-1 items-center justify-center px-[var(--viewport-gutter)] py-10"
+    >
+      <KineticHero />
+    </div>
+  </div>
+</BaseLayout>

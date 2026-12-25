@@ -1,0 +1,246 @@
+---
+import DashboardRow2 from "../../components/DashboardRow2.astro";
+import Icons from "../../components/Icons.astro";
+import WeatherDisplay from "../../components/islands/WeatherDisplay";
+import { DASHBOARD_CONTENT, SITE } from "../../content/properworks";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const { heroAbout, processTile, servicesTile, quickTiles } = DASHBOARD_CONTENT;
+---
+
+<BaseLayout
+  title={DASHBOARD_CONTENT.title}
+  description={DASHBOARD_CONTENT.description}
+  canonicalPath={SITE.routes.dashboard}
+  actionState="close"
+>
+  <div data-module="dashboard">
+    <h1 class="sr-only">Dashboard Navigasi Properworks Autodetailing Kediri</h1>
+    <div
+      class="pw-dash-scroll scrollbar-thin"
+      data-scroll-wrapper=""
+      data-scroll-use-window-events="true"
+    >
+      <div data-scroll-content="">
+        <div
+          data-module="grid-main"
+          class="relative mx-auto grid w-[calc(100%-(var(--viewport-gutter)*2))] grid-cols-1 gap-2 lg:h-[calc(100dvh-var(--action-buttons-height)-(var(--viewport-gutter)*2))] lg:min-h-[54rem] lg:grid-cols-12 lg:grid-rows-12"
+        >
+          <!-- PW Monogram Logo -->
+          <div class="mb-1 flex items-center lg:absolute lg:top-0 lg:left-0 lg:z-30 lg:mb-0">
+            <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
+              <a href={SITE.routes.home} class="flex h-[7.2rem] w-[7.2rem] items-center justify-center lg:h-[8rem] lg:w-[8rem]">
+                <Icons name="logo" />
+                <span class="sr-only">Properworks Autodetailing Kediri</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 01 About Hero Bento Card -->
+          <div
+            data-module="panel"
+            data-panel="about"
+            data-parallax-card=""
+            class="pw-panel-surface pw-panel-interactive group relative min-h-[30rem] overflow-hidden rounded-[var(--radius-md)] lg:col-span-8 lg:row-span-7 lg:min-h-0"
+          >
+            <img
+              src={heroAbout.image.src}
+              srcset={heroAbout.image.srcset}
+              sizes="(min-width: 64rem) 62vw, 92vw"
+              alt={heroAbout.image.alt}
+              loading="eager"
+              decoding="async"
+              data-parallax-image=""
+              class="mask-fade-l absolute inset-0 h-full w-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent"></div>
+            <a
+              href={heroAbout.href}
+              class="relative z-10 flex h-full w-full flex-col justify-between p-6 md:p-8 lg:pl-[10rem]"
+            >
+              <div class="flex justify-end">
+                <span class="pw-icon-badge"><Icons name="car" /></span>
+              </div>
+              <div class="flex max-w-[46ch] flex-col gap-2">
+                <span class="pw-index"><span class="pw-dot"></span>{heroAbout.index}</span>
+                <h2 class="m-0 text-[3.2rem] leading-none font-semibold text-white md:text-[3.8rem]">
+                  {heroAbout.heading}
+                </h2>
+                <p class="m-0 text-[1.35rem] leading-snug text-white/80">{heroAbout.summary}</p>
+                <div class="mt-1 text-[1.5rem] text-white transition-colors duration-300 group-hover:text-yellow">
+                  <Icons name="arrow-outward" />
+                </div>
+              </div>
+            </a>
+          </div>
+
+          <!-- Top-Right Social + Weather Bar -->
+          <div class="flex gap-2 lg:col-span-4 lg:row-span-2">
+            <a
+              href={SITE.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Kunjungi Instagram Properworks"
+              class="pw-panel-surface pw-panel-interactive flex aspect-square h-[7.2rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white transition-colors hover:text-yellow lg:h-full"
+            >
+              <Icons name="instagram" />
+            </a>
+            <a
+              href={SITE.social.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Kunjungi Facebook Properworks"
+              class="pw-panel-surface pw-panel-interactive flex aspect-square h-[7.2rem] shrink-0 items-center justify-center rounded-[var(--radius-md)] text-white transition-colors hover:text-yellow lg:h-full"
+            >
+              <Icons name="facebook" />
+            </a>
+            <div class="min-w-0 flex-1">
+              <WeatherDisplay client:load />
+            </div>
+          </div>
+
+          <!-- Workshop Spotlight / Events Panel -->
+          <div
+            data-module="panel"
+            data-panel="event-cotm"
+            class="pw-panel-surface relative min-h-[26rem] overflow-hidden rounded-[var(--radius-md)] lg:col-span-4 lg:row-span-6 lg:min-h-0"
+          >
+            <div data-event-panel="" data-hide="true" class="hidden h-full w-full flex-col justify-between p-6 data-[hide=false]:flex">
+              <div>
+                <div class="mb-2 flex items-center justify-between text-[1.2rem] text-white/80">
+                  <span>Jadwal Workshop</span>
+                  <Icons name="calendar" />
+                </div>
+                <h2 data-event-title="" class="m-0 text-[2.2rem] font-semibold text-white"></h2>
+                <p data-event-description="" class="mt-2 mb-0 text-[1.35rem] text-white/75"></p>
+              </div>
+            </div>
+
+            <div data-cotm-panel="" data-hide="false" class="relative flex h-full w-full flex-col">
+              <img
+                src="/images/02-jimny-1536.webp"
+                srcset="/images/02-jimny-768.webp 768w, /images/02-jimny-1536.webp 1536w, /images/02-jimny-2304.webp 2304w"
+                sizes="(min-width: 64rem) 31vw, 92vw"
+                alt="Sorotan Properworks: Suzuki Jimny Detailing & Proteksi Cat"
+                loading="lazy"
+                decoding="async"
+                data-cotm-image=""
+                class="mask-fade-t absolute inset-0 h-full w-full object-cover"
+              />
+              <div class="relative z-10 bg-gradient-to-b from-black/85 via-black/45 to-transparent p-6 pb-10">
+                <div class="mb-1 flex items-center justify-between text-[1.2rem] text-white/80">
+                  <span class="pw-index">Sorotan Workshop</span>
+                  <Icons name="star" class="text-yellow" />
+                </div>
+                <h3 data-cotm-name="" class="m-0 text-[2rem] font-semibold text-white">
+                  Detailing &amp; Proteksi Cat
+                </h3>
+                <span data-cotm-make="" class="block text-[1.3rem] text-white/75">
+                  Sorotan Properworks
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 Process + 03 Core Services -->
+          <div class="grid gap-2 md:grid-cols-2 lg:col-span-8 lg:row-span-5">
+            <div
+              data-module="panel"
+              data-parallax-card=""
+              class="pw-panel-surface pw-panel-interactive group relative min-h-[21rem] overflow-hidden rounded-[var(--radius-md)] lg:min-h-0"
+            >
+              <img
+                src={processTile.image.src}
+                srcset={processTile.image.srcset}
+                sizes="(min-width: 64rem) 31vw, (min-width: 48rem) 46vw, 92vw"
+                alt={processTile.image.alt}
+                loading="lazy"
+                decoding="async"
+                data-parallax-image=""
+                class="mask-fade-l absolute inset-0 h-full w-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+              <a href={processTile.href} class="relative z-10 flex h-full w-full justify-between p-6">
+                <div class="flex flex-col justify-between">
+                  <span class="pw-index">{processTile.index}</span>
+                  <div>
+                    <h2 class="m-0 max-w-[11ch] text-[2.6rem] leading-none font-semibold text-white">
+                      {processTile.heading}
+                    </h2>
+                    <div class="mt-2 text-[1.45rem] text-white transition-colors group-hover:text-yellow">
+                      <Icons name="arrow-outward" />
+                    </div>
+                  </div>
+                </div>
+                <span class="pw-icon-badge"><Icons name="social" /></span>
+              </a>
+            </div>
+
+            <div
+              data-module="panel"
+              data-parallax-card=""
+              class="pw-panel-surface pw-panel-interactive group relative min-h-[21rem] overflow-hidden rounded-[var(--radius-md)] lg:min-h-0"
+            >
+              <img
+                src={servicesTile.image.src}
+                srcset={servicesTile.image.srcset}
+                sizes="(min-width: 64rem) 31vw, (min-width: 48rem) 46vw, 92vw"
+                alt={servicesTile.image.alt}
+                loading="lazy"
+                decoding="async"
+                data-parallax-image=""
+                class="mask-fade-l absolute inset-0 h-full w-full object-cover"
+              />
+              <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"></div>
+              <a href={servicesTile.href} class="relative z-10 flex h-full w-full justify-between p-6">
+                <div class="flex flex-col justify-between">
+                  <span class="pw-index">{servicesTile.index}</span>
+                  <div>
+                    <h2 class="m-0 max-w-[11ch] text-[2.6rem] leading-none font-semibold text-white">
+                      {servicesTile.heading}
+                    </h2>
+                    <div class="pw-tags">
+                      {servicesTile.tags.map((tag) => <span class="pw-tag">{tag}</span>)}
+                    </div>
+                    <div class="mt-2 text-[1.45rem] text-white transition-colors group-hover:text-yellow">
+                      <Icons name="arrow-outward" />
+                    </div>
+                  </div>
+                </div>
+                <span class="pw-icon-badge"><Icons name="car" /></span>
+              </a>
+            </div>
+          </div>
+
+          <!-- 04 Packages, 05 Events, 06 Primary Booking CTA -->
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:col-span-4 lg:row-span-4">
+            {quickTiles.map((tile) => (
+              <a
+                href={tile.href}
+                data-pw-cta-booking={tile.primary ? "" : undefined}
+                class={`group flex min-h-[14rem] flex-col justify-between rounded-[var(--radius-md)] p-5 transition-colors lg:min-h-0 ${
+                  tile.primary
+                    ? "pw-cta-booking"
+                    : "pw-panel-surface pw-panel-interactive text-white hover:text-yellow"
+                }`}
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <span class="pw-index">{tile.index}</span>
+                  <span class="pw-icon-badge"><Icons name={tile.icon} /></span>
+                </div>
+                <div class="mt-4">
+                  <span class="mb-2 block max-w-[10ch] text-[1.6rem] leading-tight font-semibold">
+                    {tile.label}
+                  </span>
+                  <Icons name="arrow-outward" class="text-[1.35rem]" />
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <DashboardRow2 />
+      </div>
+    </div>
+  </div>
+</BaseLayout>

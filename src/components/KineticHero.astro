@@ -1,0 +1,33 @@
+---
+import { HOME_CONTENT } from "../content/properworks";
+---
+
+<div class="text-center text-white">
+  <p class="m-0 text-[1.3rem] font-semibold tracking-[0.25em] text-white/85 uppercase">
+    {HOME_CONTENT.eyebrow}
+  </p>
+
+  <div class="pw-kinetic-wrap" aria-live="off">
+    <h1 class="pw-kinetic-stage m-0">
+      {HOME_CONTENT.kineticHeadlines.map((line, index) => (
+        <span
+          class={`pw-kinetic-slide pw-kinetic-slide--${index + 1}`}
+          aria-hidden={index > 0 ? "true" : undefined}
+        >
+          {line}
+        </span>
+      ))}
+    </h1>
+    <div class="pw-kinetic-progress" aria-hidden="true">
+      {HOME_CONTENT.kineticHeadlines.map((_, index) => (
+        <span class={`pw-kinetic-bar pw-kinetic-bar--${index + 1}`}>
+          <i />
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <p class="mx-auto max-w-[44ch] text-[1.45rem] text-white/80">
+    {HOME_CONTENT.subtitle}
+  </p>
+</div>

@@ -11,11 +11,12 @@
 ## Local Form Endpoints (Non-Persistent)
 
 Both endpoints accept `multipart/form-data` (plus URL-encoded/JSON for testing), enforce a 64 KB
-body limit, reject non-empty `secret_field` honeypots, and return JSON matching
-`_astro/use-form-submit.qtFj_tGi.js`:
+body limit (`413`), 2,000-character per-field length cap, bounded in-memory rate limiting (`429`,
+20 requests/minute/client, max 1,000 buckets), and reject non-empty `secret_field` honeypots.
+Responses match `src/components/islands/ConsultationForm.tsx` and `BookingForm.tsx`:
 
 - **Success (`200`):** `{ "message": { "messageHeader": string, "messageBody": string } }`
-- **Error (`400` / `413`):** `{ "message": string }`
+- **Error (`400` / `413` / `429`):** `{ "message": string }` (localized Bahasa Indonesia messages)
 
 ### Required Fields
 - `POST /api/membership-signup-form/`: `name`, `email`, `phone`, `contact_preference` (optional: `membership_tier`)
@@ -23,6 +24,5 @@ body limit, reject non-empty `secret_field` honeypots, and return JSON matching
 
 ## Client Storage & Privacy
 
-- `sessionStorage["weather"]`: caches the weather response for 10 minutes after `last_updated`.
-- `window.__STORES__`: in-memory pub/sub map holding `dashboard: { open: boolean }`.
+- `sessionStorage["pw_weather_v2"]`: caches the weather response for 10 minutes in `WeatherDisplay.tsx`.
 - No database, no cookies, no server-side PII storage, and no secrets exist in this capsule.

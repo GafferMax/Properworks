@@ -1,5 +1,8 @@
 .git
+.astro
+node_modules
 dist
 docs
+sources
 tests
 *.md

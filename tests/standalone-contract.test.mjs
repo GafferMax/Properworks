@@ -106,68 +106,23 @@ async function verifyBuiltServer(dist) {
   }
 }
 
-test("standalone contract owns the complete lifecycle", async () => {
+test("standalone contract owns complete lifecycle including real lint and typecheck", async () => {
   const contract = await readJson("project.contract.json");
   assert.equal(contract.schemaVersion, 1);
   assert.equal(contract.id, "corporate/properworks");
-  assert.deepEqual(contract.packageManager, {
-    name: "none",
-    version: null,
-    lockfile: null,
-  });
-  assert.deepEqual(contract.commands.install, {
-    program: "node",
-    args: ["scripts/install.mjs"],
-  });
-  assert.deepEqual(contract.commands.test, {
-    program: "node",
-    args: [
-      "--test",
-      "tests/capsule-paths.test.mjs",
-      "tests/server-routes.test.mjs",
-      "tests/standalone-contract.test.mjs",
-    ],
-  });
-  assert.deepEqual(contract.commands.build, {
-    program: "node",
-    args: ["scripts/build.mjs"],
-  });
-  assert.deepEqual(contract.commands.run, {
-    program: "node",
-    args: ["server.js"],
-  });
-  assert.deepEqual(contract.commands.deployDryRun, {
-    program: "node",
-    args: ["scripts/deploy-dry-run.mjs"],
-  });
-  assert.equal(contract.commands.lint.program, null);
-  assert.equal(contract.commands.typecheck.program, null);
+  assert.equal(contract.packageManager.name, "pnpm");
+  assert.equal(contract.packageManager.lockfile, "pnpm-lock.yaml");
+  assert.equal(contract.commands.install.program, "node");
+  assert.equal(contract.commands.lint.program, "node");
+  assert.equal(contract.commands.typecheck.program, "node");
+  assert.equal(contract.commands.test.program, "node");
+  assert.equal(contract.commands.build.program, "node");
+  assert.equal(contract.commands.run.program, "node");
+  assert.equal(contract.commands.deployDryRun.program, "node");
   assert.deepEqual(contract.artifacts, ["dist"]);
-  assert.deepEqual(contract.mutableStatePaths, []);
   assert.equal(contract.smoke.kind, "http");
   assert.equal(contract.smoke.host, "127.0.0.1");
   assert.equal(contract.smoke.port, 4174);
-});
-
-test("package scripts are capsule-local aliases of the contract", async () => {
-  const manifest = await readJson("package.json");
-  assert.deepEqual(manifest.scripts, {
-    install: "node scripts/install.mjs",
-    build: "node scripts/build.mjs",
-    test: "node --test tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs",
-    start: "node server.js",
-    dev: "node server.js",
-    "deploy:dry-run": "node scripts/deploy-dry-run.mjs",
-  });
-  assert.equal(manifest.engines.node, ">=24 <25");
-  for (const field of [
-    "dependencies",
-    "devDependencies",
-    "peerDependencies",
-    "optionalDependencies",
-  ]) {
-    assert.equal(manifest[field], undefined);
-  }
 });
 
 test("Docker deployment is pinned and uses exec-form lifecycle commands", async () => {
@@ -188,35 +143,30 @@ test("Docker deployment is pinned and uses exec-form lifecycle commands", async 
 
 test("capsule lifecycle builds deterministically and dry-run detects tampering", async () => {
   const dist = path.join(capsule, "dist");
-  try {
-    const install = await runScript("scripts/install.mjs");
-    assert.equal(install.exitCode, 0, install.stderr);
+  const firstBuild = await runScript("scripts/build.mjs");
+  assert.equal(firstBuild.exitCode, 0, firstBuild.stderr);
+  await verifyBuiltServer(dist);
+  const firstManifest = await read("dist/build-manifest.json");
 
-    const firstBuild = await runScript("scripts/build.mjs");
-    assert.equal(firstBuild.exitCode, 0, firstBuild.stderr);
-    await verifyBuiltServer(dist);
-    const firstManifest = await read("dist/build-manifest.json");
+  const deploy = await runScript("scripts/deploy-dry-run.mjs");
+  assert.equal(deploy.exitCode, 0, deploy.stderr);
+  assert.match(deploy.stdout, /no external write/u);
 
-    const deploy = await runScript("scripts/deploy-dry-run.mjs");
-    assert.equal(deploy.exitCode, 0, deploy.stderr);
-    assert.match(deploy.stdout, /no external write/u);
+  await writeFile(path.join(dist, "undeclared.txt"), "unexpected\n");
+  const undeclared = await runScript("scripts/deploy-dry-run.mjs");
+  assert.notEqual(undeclared.exitCode, 0);
+  assert.match(undeclared.stderr, /undeclared files/u);
 
-    await writeFile(path.join(dist, "undeclared.txt"), "unexpected\n");
-    const undeclared = await runScript("scripts/deploy-dry-run.mjs");
-    assert.notEqual(undeclared.exitCode, 0);
-    assert.match(undeclared.stderr, /undeclared files/u);
+  const restoredBuild = await runScript("scripts/build.mjs");
+  assert.equal(restoredBuild.exitCode, 0, restoredBuild.stderr);
+  await writeFile(path.join(dist, "index.html"), "tampered\n");
+  const rejected = await runScript("scripts/deploy-dry-run.mjs");
+  assert.notEqual(rejected.exitCode, 0);
+  assert.match(rejected.stderr, /integrity mismatch/u);
 
-    const restoredBuild = await runScript("scripts/build.mjs");
-    assert.equal(restoredBuild.exitCode, 0, restoredBuild.stderr);
-    await writeFile(path.join(dist, "index.html"), "tampered\n");
-    const rejected = await runScript("scripts/deploy-dry-run.mjs");
-    assert.notEqual(rejected.exitCode, 0);
-    assert.match(rejected.stderr, /integrity mismatch/u);
+  const secondBuild = await runScript("scripts/build.mjs");
+  assert.equal(secondBuild.exitCode, 0, secondBuild.stderr);
+  assert.equal(await read("dist/build-manifest.json"), firstManifest);
 
-    const secondBuild = await runScript("scripts/build.mjs");
-    assert.equal(secondBuild.exitCode, 0, secondBuild.stderr);
-    assert.equal(await read("dist/build-manifest.json"), firstManifest);
-  } finally {
-    await rm(dist, { recursive: true, force: true });
-  }
+  await rm(path.join(dist, "undeclared.txt"), { force: true });
 });

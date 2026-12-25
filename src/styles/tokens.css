@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Neue Plak";
+  src: url("/fonts/NeuePlak-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Plak";
+  src: url("/fonts/NeuePlak-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Neue Plak";
+  src: url("/fonts/NeuePlak-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Neue Plak", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-yellow: #eaff00;
+  --color-yellow-dark: #bbcc03;
+  --color-dark-grey: #121212;
+  --color-obsidian: #080808;
+  --radius-sm: 0.35rem;
+  --radius-md: 0.6rem;
+}
+
+:root {
+  color-scheme: dark;
+  --color-bg: #050505;
+  --color-ink: #ffffff;
+  --color-ink-muted: rgba(255, 255, 255, 0.74);
+  --color-accent: #eaff00;
+  --color-surface: rgba(0, 0, 0, 0.56);
+  --color-surface-border: rgba(255, 255, 255, 0.12);
+  --viewport-gutter: 2rem;
+  --action-buttons-height: 7.4rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --viewport-gutter: 5rem;
+    --action-buttons-height: 8rem;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 62.5%;
+  scrollbar-gutter: stable;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 1.5rem;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+html.is-rendering body {
+  overflow: hidden;
+}

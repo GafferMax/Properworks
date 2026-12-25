@@ -2,30 +2,40 @@
 
 ## Current State
 
-- `projects/corporate/properworks` is active and verified as standalone SAFRS capsule `corporate/properworks` (risk `R1`, registered in `projects/corporate/AGENTS.md` and `projects/corporate/README.md`).
-- Front-end rebrand to **Properworks Autodetailing Kediri** (Bahasa Indonesia, aligned with `docs/spds` v2.5) with **50/50 100% unique zero-redundancy studio visuals** across all 8 routes + `api/car-of-the-month`:
-  - **12 real Properworks studio shoots** (29 responsive `.webp`/`.png` files) + **7 dark-luxury AI studio photos** (`pw-ai-*.webp` + tack-sharp SUV studio bay for `Alur Reservasi Tanpa Akun`) + **watermark-free angles extracted from the original Properworks studio video** (`pw-vid-*.webp`, AI-upscaled 4x via Real-ESRGAN `realesrgan-x4plus` on AMD Radeon RX 6750 XT) + **editorial macro/reframed studio perspectives** (`pw-mac-*.webp`, AI-upscaled on GPU) = **50 unique assets for 50 image slots (0 duplicates site-wide, 0 motion blur)** with unified dark-luxury studio color grading.
-  - **AI-upscaled Full HD `1920x1080` widescreen Properworks background video** (`videos/background-video.mp4`, 14.17s, 24fps cinema, H.264 High, CRF 15, `10.66 Mbps`, `bt709`, muted, `+faststart`, 18.02 MB): pre-deblocked & debanded, upscaled 2x via **Real-ESRGAN Vulkan (`realesr-animevideov3`)** on AMD Radeon RX 6750 XT to `2160x1216`, then supersampled to `1920x1080` with anti-banding micro-grain.
-- **Dashboard subtle signature differentiation (`dashboard/index.html`):** scoped `<style data-pw-dashboard="">` adding frosted glass hairline borders with `#eaff00` hover glow, monospace `01`–`06` technical index tags + live Kediri dot, 4-service pills (`Wash`, `Detailing`, `Coating`, `PPF`), top gradient scrim on `Sorotan Workshop`, inverted acid-lime primary CTA card on `Reservasi Jadwal` (`06`), plus a scrollable Row 2 (`07 Kota Kediri`, `08 Lokasi Garage` dark tactical map with mobile callout collision guard, `09 Review Google`, `10 Alur Studio`) matching the exact Row 1 bento glass-card language.
-- **Home kinetic sliding hero (`index.html`):** 4 rotating headlines (`Presisi untuk Setiap Detail`, `Kilap Terukur, Proteksi Nyata`, `Standar Studio untuk Mobil Anda`, `Dirawat Teliti, Terjaga Lama`) with zero-gap 2026 kinetic vertical mask-slide + optical blur-to-sharp CSS animation and synchronized acid-lime progress bars.
-- **Global top-left prototype badge:** persistent `PROTOTYPE | By Sentra Artificial Intelligence` badge placed in the top-left gutter outside `#swup` across all 8 HTML routes (verified 4px clearance above `PW` logo on `390x844` mobile and clean gutter fit on desktop).
-- **Smooth scrolling refactor (`_astro/pw-scroll.css`, `_astro/text-shine.DS7ETHJz.js`, `_astro/layout...RsnrELP9.js`):** replaced 60–120Hz `getBoundingClientRect()` rAF polling with `IntersectionObserver`, unified Single Active Lenis Arbiter (`scrollHeight > clientHeight + 1` guard + `.pw-dash-scroll` `overflow-x: clip`), removed conflicting CSS `scroll-smooth` / `scroll-behavior: smooth`, routed Swup anchors through Lenis with `scroll-margin-top`, fixed `Ft()` Swup hook leak, switched `oi`/`yi`/`si` reveals to pure transforms, and added global `prefers-reduced-motion` support (while keeping `_astro/logo.BK1cuTto.css` untouched).
-- **Vercel auto-publish & public preview live:**
-  - Standalone repository: `https://github.com/GafferMax/Properworks` (`main` squashed to clean single commit `c147ff5`, author `GafferMäx`, `Co-Authored-By: Gravity`), excluding `dist/`, `sources/`, `_ext/`, and internal `docs/spds/`.
-  - Vercel project `properworks` (`prj_p4GsHrZBwIGxRm2MoYmRYbMB2DoA`, team `Sentra Artificial Intelligence`) linked to `GafferMax/Properworks` (`main`), `ssoProtection` disabled (`enabled: false`) per Gaffer's approval for public client preview.
-  - Latest production deployment `dpl_2cXv7VfBbcyS4S5fvHgGGmiUWZzE` = `READY` at `https://properworks.vercel.app` (verified public anonymous HTTP `200` on `/`, `/dashboard/`, and explicit `Content-Type: application/json; charset=utf-8` on `/api/weather/`, `/api/car-of-the-month/`, `/api/events/`).
+- `projects/corporate/properworks` has been modernized on branch `feat/properworks-modernize-v2` into a clean, source-first standalone SAFRS capsule (`corporate/properworks`, risk `R1`) powered by **Astro 5 + TypeScript + Tailwind CSS v4 + React 19 + Swup 4 + GSAP 3 + Lenis 1.3 + Biome 1.9.4**.
+- **Single Source of Truth & Media Hygiene:**
+  - Typed content & media registry at `src/content/properworks.ts` preserving all **50/50 unique studio visuals** (`public/images/`, 0 duplicates, 0 orphaned files, responsive `srcset` + `sizes`) + Real-ESRGAN Full HD `1920x1080` studio loop (`public/videos/background-video.mp4`) + `Neue Plak` webfonts (`public/fonts/`).
+  - Purged 141 orphaned legacy 363sudbury `_astro/*.webp` files, `_ext/`, captured HTML directories, and 1 unused image (**-15.1 MB+**, `dist/` shrank from `252` files to `97` deterministic files).
+- **Semantic Indonesian Routes, SEO & Truthfulness:**
+  - Canonical routes: `/`, `/dashboard/`, `/tentang/`, `/layanan/`, `/standar-proses/`, `/paket/`, `/reservasi/`, `/edukasi/` with `301` redirects from legacy slugs (`/about/`, `/vehicle-amenities/`, `/social-amenities/`, `/membership/`, `/rent-the-space/`, `/upcoming-events/`) configured in both `src/server-app.mjs` and `vercel.json`.
+  - Added `/sitemap.xml` (`src/pages/sitemap.xml.ts`), `/robots.txt`, per-page OG/Twitter metadata, single `<h1>` per route, skip-to-content link, `<nav aria-label="Navigasi utama">`, and `AutoRepair` JSON-LD in `BaseLayout.astro`.
+  - SPDS v2.5 truthfulness enforced: Card `09 Review Google` displays neutral `Ulasan Asli Google Maps` badge (zero unverified 5-star ratings), consistent `~4 tahun` / `sekitar 4 tahun` phrasing, zero fabricated street address, WA number, prices, warranty years, or scratch-proof claims.
+- **Interactive React 19 Islands & Typed Motion Engine:**
+  - Islands: `WeatherDisplay.tsx`, `BenefitsTable.tsx` (complete WAI-ARIA `tablist`/`tabpanel` + arrow/Home/End keyboard nav), `ConsultationForm.tsx`, `BookingForm.tsx` (client + server Bahasa Indonesia validation, `aria-invalid`, `color-scheme: dark`, preserved `:focus-visible` outlines), `EventsList.tsx`.
+  - Typed motion modules (`src/scripts/{main,scroll-engine,reveals,dashboard,motion-prefs}.ts`): Swup 4 `astro:after-swap` React root unmount + `bootstrapAstroIslands()` for seamless hydration from island-free routes, Single Active Lenis Arbiter with stopped rAF under `prefers-reduced-motion: reduce`, `IntersectionObserver` pure-transform reveals with GSAP timeline cleanup, instant-LCP top heroes (`InnerPageShell.astro`), and reduced-motion video pause.
+- **Server & Container Hardening:**
+  - `src/server-app.mjs`: baseline HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), bounded LRU-evicting `429` POST rate limiter (proxy headers trusted only when `VERCEL=1` or `TRUST_PROXY=1`), 64 KB payload cap (`413`), 2,000-char field cap, safe streaming for `.mp4` / `>=1 MB` assets, and localized Bahasa Indonesia error messages.
+  - `server.js`: graceful `SIGTERM`/`SIGINT` shutdown and HTTP timeouts.
+  - `.dockerignore`: excludes `.git`, `.astro`, `node_modules`, `dist`, `docs`, `sources`, `tests`, `*.md`.
+- **Browser QA Polish Applied:**
+  - Instant LCP hero paint on inner pages (`opacity: 1` on frame 1).
+  - Desktop `1280x800` Card `08 Lokasi Garage` tactical map callout repositioned (`translate(260,68)`) with `0` overlap against left copy (`max-w-[22ch]`) and top-right icon badge.
+  - Mobile `390x844` Dashboard `.pw-dash-scroll` bottom padding increased (`calc(var(--action-buttons-height) + 3.4rem)`) giving Card `10 Alur Studio` (`04 Aftercare`) `33.75px` clean clearance above the fixed `Tutup` bar.
 
 ## Verification Evidence
 
-- `node scripts/install.mjs`: PASS (Node 24.18.0, 26 runtime files).
-- `node --test tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs`: PASS (90/90, including Vercel Serverless Function wrapper tests and `_astro/pw-scroll.css` conflict-free smooth scroll assertions).
-- `node scripts/build.mjs`: PASS (`dist/`, 252 deterministic files).
-- `node scripts/deploy-dry-run.mjs`: PASS (252 verified artifact files, no external write).
-- Desktop `1280x800` & Mobile `390x844` Browser QA on `http://127.0.0.1:4174`: PASS (0 console errors, 0 failed network requests, smooth Dashboard Row 2 scroll on desktop & mobile, anchor landings `#membership-tiers`/`#membership-form`/`#space-rental-form` verified with ~56px desktop / ~45px mobile clearance).
-- Live public Vercel production verification (`dpl_2cXv7VfBbcyS4S5fvHgGGmiUWZzE`, `READY` at `https://properworks.vercel.app`): PASS (anonymous HTTP `200` on `/`, `/dashboard/`, `/api/weather/`, `/api/car-of-the-month/`, `/api/events/` with `application/json; charset=utf-8`).
+- `node scripts/install.mjs`: PASS (Node 24.18.0, 28 source files, frozen lockfile).
+- `node scripts/pnpm.mjs run typecheck` (`astro check`): PASS (`0` errors, `0` warnings, `0` hints across 32 files).
+- `node scripts/pnpm.mjs run lint` (`biome check`): PASS (44 files, `0` errors).
+- `node scripts/build.mjs`: PASS (`dist/`, `97` deterministic files built in ~1.7s).
+- `node scripts/pnpm.mjs run test`: PASS (`88/88` tests passing, `0` fail — including security headers, `413`/`416`/`405`/`429` anti-spoofing, Indonesian error localization, 50/50 unique images, 0 orphaned images, and tamper-detection dry run).
+- `node scripts/deploy-dry-run.mjs`: PASS (`97` verified artifact files, no external write).
+- **Isolated Extraction Proof** (copied outside monorepo to temp directory without `node_modules`/`dist`/`.astro`): PASS across all 6 lifecycle commands (`install`, `typecheck`, `lint`, `build`, `test`, `deploy-dry-run`).
+- **Desktop `1280x800` & Mobile `390x844` Browser QA + Swup Island Hydration E2E:** PASS (`0` console errors, `0` failed HTTP requests; verified direct `/about/` → `/tentang/`, Swup click flow `/tentang/` → `/dashboard/` → `/reservasi/` → `/paket/` → `/edukasi/` hydrating all 5 React islands, Card `08` zero overlap, Mobile Card `10` `33.75px` clearance, `0` horizontal overflow).
+- **Independent Read-Only Re-Review:** **PASS (`9.10 / 10` Big-8 average, all 8 pillars `>= 9.0 / 10`, `0` Critical / `0` Major / `0` blocking Minor).**
 
 ## Remaining Notes / Next Action
 
-- Ready to share `https://properworks.vercel.app` directly with the Properworks Kediri client for review.
+- Live production (`https://properworks.vercel.app`) still serves v1 until Gaffer authorizes pushing v2 to `GafferMax/Properworks` / Vercel production (`R3`).
 - Real workshop address, WhatsApp number, verified pricing/warranty terms remain pending G2 (`docs/spds/01-discovery/CLIENT_REQUIREMENTS_VALIDATION_v2.5.md`).
-- Phase 2 backend / Properworks OS integration (connecting `POST /api/*` to persistent booking storage & WhatsApp notification workflow) awaits G2/G3 sign-off.
+- Note for monorepo merge: root `main` in `e:\Devops\monorepo` is currently checked out in a separate active worktree (`E:/Devops/Monorepo.worktrees/sentrapedia-paket-3`); keep `feat/properworks-modernize-v2` isolated until that worktree resolves.

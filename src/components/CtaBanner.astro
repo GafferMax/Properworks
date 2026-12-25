@@ -1,0 +1,45 @@
+---
+import type { MediaAsset } from "../content/properworks";
+import Icons from "./Icons.astro";
+
+interface Props {
+  heading: string;
+  note?: string;
+  buttonLabel: string;
+  href: string;
+  image: MediaAsset;
+}
+
+const { heading, note, buttonLabel, href, image } = Astro.props;
+---
+
+<section
+  data-reveal-block=""
+  class="relative overflow-hidden rounded-[var(--radius-md)] border border-white/15 bg-black/70"
+>
+  <img
+    src={image.src}
+    srcset={image.srcset}
+    sizes={image.srcset ? "92vw" : undefined}
+    alt={image.alt}
+    loading="lazy"
+    decoding="async"
+    class="absolute inset-0 h-full w-full object-cover opacity-35"
+  />
+  <div class="relative z-10 flex flex-col gap-5 bg-gradient-to-r from-black/90 via-black/70 to-black/30 p-8 md:p-12">
+    <h2 data-reveal-item="" class="m-0 max-w-[28ch] text-[2.8rem] leading-tight font-semibold text-white md:text-[3.6rem]">
+      {heading}
+    </h2>
+    {note && (
+      <p data-reveal-item="" class="m-0 max-w-[54ch] text-[1.4rem] text-white/75">
+        {note}
+      </p>
+    )}
+    <div data-reveal-item="">
+      <a href={href} class="pw-btn pw-btn--yellow group">
+        <span>{buttonLabel}</span>
+        <Icons name="arrow-outward" />
+      </a>
+    </div>
+  </div>
+</section>
