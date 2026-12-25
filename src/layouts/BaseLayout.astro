@@ -98,17 +98,18 @@ const structuredData = {
       </div>
 
       <div
-        class="pointer-events-none fixed inset-0 -z-10 bg-dark-grey opacity-0"
+        class="pointer-events-none fixed inset-0 z-0 bg-dark-grey"
         aria-hidden="true"
         data-background-video-wrapper=""
       >
-        <div class="absolute inset-0 z-10 bg-black/55"></div>
+        <div class="absolute inset-0 z-10 bg-black/45"></div>
         <video
           class="h-full w-full object-cover"
           loop
           muted
           playsinline
-          preload="metadata"
+          preload="auto"
+          poster="/images/pw-vid-finish-front3q.webp"
           data-background-video=""
         >
           <source src="/videos/background-video.mp4" type="video/mp4" />

@@ -42,6 +42,21 @@ function syncActionButton(targetPath?: string): void {
   btn.href = state === "close" ? "/" : "/dashboard/";
 }
 
+function playMutedVideo(video: HTMLVideoElement): void {
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  const attempt = () => {
+    void video.play().catch(() => {});
+  };
+  if (video.readyState >= 2) {
+    attempt();
+  } else {
+    attempt();
+    video.addEventListener("canplay", attempt, { once: true });
+  }
+}
+
 function syncBackgroundVideo(pathname: string): void {
   const wrapper = document.querySelector<HTMLElement>(
     "[data-background-video-wrapper]",
@@ -66,7 +81,7 @@ function syncBackgroundVideo(pathname: string): void {
         if (reduced) {
           video.pause();
         } else {
-          void video.play().catch(() => {});
+          playMutedVideo(video);
         }
       },
     });

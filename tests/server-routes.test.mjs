@@ -77,6 +77,11 @@ for (const route of routes) {
     assert.doesNotMatch(html, /retriever-mode/u);
     assert.doesNotMatch(html, /\?dpl=/u);
     assert.doesNotMatch(html, /data-scroll-wrapper=""[^>]*\bscroll-smooth\b/u);
+    assert.doesNotMatch(
+      html,
+      /-z-10[^>]*data-background-video-wrapper/u,
+      "Background video wrapper must not use negative z-index behind opaque body background",
+    );
   });
 }
 
