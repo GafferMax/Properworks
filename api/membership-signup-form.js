@@ -1,4 +1,4 @@
-import { handleFormPost } from "../src/server-app.mjs";
+import { SECURITY_HEADERS, handleFormPost } from "../src/server-app.mjs";
 
 export const config = {
   api: {
@@ -8,7 +8,12 @@ export const config = {
 
 export default async function handler(req, res) {
   if ((req.method || "GET").toUpperCase() !== "POST") {
-    res.writeHead(405, { "Content-Type": "application/json; charset=utf-8" });
+    res.writeHead(405, {
+      ...SECURITY_HEADERS,
+      Allow: "POST",
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    });
     res.end(JSON.stringify({ message: "Method Not Allowed" }));
     return;
   }

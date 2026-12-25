@@ -70,7 +70,7 @@ for (const route of routes) {
     );
     assert.ok(res.headers.get("permissions-policy"));
     const html = await res.text();
-    assert.match(html, /id="swup"/u);
+    assert.match(html, /id="swup"[^>]*tabindex="-1"/u);
     assert.match(html, /PROTOTYPE/u);
     assert.match(html, /By Sentra Artificial Intelligence/u);
     assert.match(html, /application\/ld\+json/u);
@@ -343,6 +343,15 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
     headers: {},
   });
   assert.equal(getMembership.statusCode, 405);
+  assert.equal(getMembership.headers.Allow, "POST");
+  assert.equal(getMembership.headers["Cache-Control"], "no-store");
+  assert.equal(getMembership.headers["X-Content-Type-Options"], "nosniff");
+  assert.equal(getMembership.headers["X-Frame-Options"], "DENY");
+  assert.equal(
+    getMembership.headers["Referrer-Policy"],
+    "strict-origin-when-cross-origin",
+  );
+  assert.ok(getMembership.headers["Permissions-Policy"]);
 
   const okMembership = await invokeVercelHandler(membershipHandler, {
     method: "POST",
@@ -366,6 +375,15 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
     headers: {},
   });
   assert.equal(getRental.statusCode, 405);
+  assert.equal(getRental.headers.Allow, "POST");
+  assert.equal(getRental.headers["Cache-Control"], "no-store");
+  assert.equal(getRental.headers["X-Content-Type-Options"], "nosniff");
+  assert.equal(getRental.headers["X-Frame-Options"], "DENY");
+  assert.equal(
+    getRental.headers["Referrer-Policy"],
+    "strict-origin-when-cross-origin",
+  );
+  assert.ok(getRental.headers["Permissions-Policy"]);
 
   const okRental = await invokeVercelHandler(spaceRentalHandler, {
     method: "POST",
