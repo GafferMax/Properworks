@@ -278,3 +278,30 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
   });
   assert.equal(badRental.statusCode, 400);
 });
+
+test("serves _astro/pw-scroll.css and enforces conflict-free smooth scroll markup", async () => {
+  const cssRes = await fetch(`${baseUrl}/_astro/pw-scroll.css`);
+  assert.equal(cssRes.status, 200);
+  assert.match(cssRes.headers.get("content-type") || "", /^text\/css/u);
+  const css = await cssRes.text();
+  assert.match(css, /scroll-margin-top:/u);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/u);
+  assert.match(css, /scroll-behavior:\s*auto/u);
+
+  for (const route of routes) {
+    const res = await fetch(`${baseUrl}${route}`);
+    const html = await res.text();
+    assert.match(html, /\/_astro\/pw-scroll\.css/u, `${route} links pw-scroll.css`);
+    assert.doesNotMatch(
+      html,
+      /data-scroll-wrapper=""[^>]*\bscroll-smooth\b/u,
+      `${route} has no conflicting CSS scroll-smooth on Lenis wrapper`,
+    );
+  }
+
+  const dashRes = await fetch(`${baseUrl}/dashboard/`);
+  const dashHtml = await dashRes.text();
+  assert.doesNotMatch(dashHtml, /data-lenis-prevent/u);
+  assert.match(dashHtml, /pw-dash-scroll[^>]*data-scroll-wrapper=""/u);
+  assert.match(dashHtml, /data-scroll-content=""/u);
+});

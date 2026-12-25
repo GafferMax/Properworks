@@ -74,6 +74,7 @@ const required = [
   "images/pw-tech-polishing.png",
   "images/pw-hand-coating.png",
   "_astro/logo.BK1cuTto.css",
+  "_astro/pw-scroll.css",
   "_astro/layout.astro_astro_type_script_index_0_lang.RsnrELP9.js",
 ];
 
