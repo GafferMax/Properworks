@@ -1,0 +1,1 @@
+const c="Asia/Jakarta";function i(t){const[e,n,a]=t.split("-").map(Number);return{year:e,month:n,day:a}}function s(t,{locale:e="id-ID",options:n={}}={}){const{year:a,month:o,day:r}=i(t),m=new Date(Date.UTC(a,o-1,r,12));return new Intl.DateTimeFormat(e,{timeZone:c,month:"long",day:"numeric",year:"numeric",...n}).format(m)}export{s as f};

@@ -1,0 +1,1 @@
+import{r}from"./index.B7uaMGyq.js?dpl=dpl_3hTDEzovHyQvpy3orjUrmyLUUGof";const n=()=>{window.dispatchEvent(new CustomEvent("lenis:refresh"))},o=(i=[])=>{r.useEffect(()=>{let e=null,t=null;return e!==null&&cancelAnimationFrame(e),e=requestAnimationFrame(()=>{n(),t=window.setTimeout(n,50)}),()=>{e!==null&&cancelAnimationFrame(e),t!==null&&clearTimeout(t)}},i)};export{o as u};

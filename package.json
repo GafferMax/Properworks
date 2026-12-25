@@ -1,0 +1,18 @@
+{
+  "name": "properworks",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Properworks corporate web capsule — 1:1 preserved Astro/React/Swup/GSAP/Lenis baseline template.",
+  "scripts": {
+    "install": "node scripts/install.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/capsule-paths.test.mjs tests/server-routes.test.mjs tests/standalone-contract.test.mjs",
+    "start": "node server.js",
+    "dev": "node server.js",
+    "deploy:dry-run": "node scripts/deploy-dry-run.mjs"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}
