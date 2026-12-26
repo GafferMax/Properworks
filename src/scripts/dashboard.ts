@@ -1,10 +1,21 @@
 import gsap from "gsap";
-import { debounce, isReducedMotion } from "./motion-prefs";
+import type { ServiceDemoKey } from "../content/properworks";
+import { mountDashboardInteractions } from "./dashboard/dashboard-interactions";
+import { mountDashboardMotion } from "./dashboard/dashboard-motion";
+import { debounce, isReducedMotion, reducedMotionQuery } from "./motion-prefs";
 import { syncLenisMode } from "./scroll-engine";
+import type { AutomotiveSceneHandle } from "./webgl/automotive-scene";
 
 let pageCleanups: Array<() => void> = [];
+let activeScene: AutomotiveSceneHandle | null = null;
+let mountGeneration = 0;
 
 export function teardownPageEffects(): void {
+  mountGeneration += 1;
+  if (activeScene) {
+    activeScene.dispose();
+    activeScene = null;
+  }
   for (const fn of pageCleanups) {
     fn();
   }
@@ -107,17 +118,17 @@ function mountLogoHover(signal: AbortSignal): void {
           .fromTo(
             shapes,
             { y: 0 },
-            { y: -12, duration: 0.25, stagger: 0.05, ease: "power3.in" },
+            { y: -10, duration: 0.22, stagger: 0.04, ease: "power3.in" },
           )
           .fromTo(
             shapes,
-            { y: 12 },
-            { y: 0, duration: 0.28, stagger: 0.05, ease: "power3.out" },
+            { y: 10 },
+            { y: 0, duration: 0.25, stagger: 0.04, ease: "power3.out" },
           );
       }
       gsap.to(shapes, {
         fill: "#eaff00",
-        duration: isReducedMotion() ? 0.01 : 0.22,
+        duration: isReducedMotion() ? 0.01 : 0.2,
         overwrite: "auto",
       });
     },
@@ -129,7 +140,7 @@ function mountLogoHover(signal: AbortSignal): void {
     () => {
       gsap.to(shapes, {
         fill: "#ffffff",
-        duration: isReducedMotion() ? 0.01 : 0.22,
+        duration: isReducedMotion() ? 0.01 : 0.2,
         overwrite: "auto",
       });
     },
@@ -137,50 +148,145 @@ function mountLogoHover(signal: AbortSignal): void {
   );
 }
 
-function mountParallaxHover(signal: AbortSignal): void {
-  const cards = document.querySelectorAll<HTMLElement>("[data-parallax-card]");
-  for (const card of cards) {
-    const img = card.querySelector<HTMLElement>("[data-parallax-image]");
-    if (!img) continue;
+function mountServiceDemoControls(
+  heroRoot: HTMLElement,
+  signal: AbortSignal,
+): { getSelectedMode(): ServiceDemoKey } {
+  const buttons = Array.from(
+    heroRoot.querySelectorAll<HTMLButtonElement>("[data-service-demo]"),
+  );
+  const captionEl = heroRoot.querySelector<HTMLElement>(
+    "[data-service-demo-caption]",
+  );
+  let selectedMode: ServiceDemoKey = "detailing";
 
-    card.addEventListener(
-      "mouseenter",
+  for (const btn of buttons) {
+    btn.addEventListener(
+      "click",
       () => {
-        if (isReducedMotion()) return;
-        gsap.to(img, {
-          scale: 1.05,
-          x: -10,
-          duration: 0.5,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
+        const mode = btn.dataset.serviceDemo as ServiceDemoKey | undefined;
+        if (!mode) return;
+        selectedMode = mode;
+
+        for (const other of buttons) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        }
+        if (captionEl && btn.dataset.serviceCaption) {
+          captionEl.textContent = btn.dataset.serviceCaption;
+          if (!isReducedMotion()) {
+            gsap.fromTo(
+              captionEl,
+              { opacity: 0.35, y: 4 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.28,
+                ease: "power3.out",
+                overwrite: "auto",
+              },
+            );
+          }
+        }
+        activeScene?.setServiceMode(mode);
       },
       { signal },
     );
-    card.addEventListener(
-      "mouseleave",
-      () => {
-        if (isReducedMotion()) return;
-        gsap.to(img, {
-          scale: 1,
-          x: 0,
-          duration: 0.5,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      },
-      { signal },
-    );
+  }
+
+  return {
+    getSelectedMode() {
+      return selectedMode;
+    },
+  };
+}
+
+async function mountDashboardWebGL(
+  heroRoot: HTMLElement,
+  generation: number,
+  signal: AbortSignal,
+  getSelectedMode: () => ServiceDemoKey,
+): Promise<void> {
+  if (isReducedMotion()) return;
+
+  try {
+    const mod = await import("./webgl/automotive-scene");
+    // Guard against stale async mount after navigation or teardown
+    if (
+      signal.aborted ||
+      generation !== mountGeneration ||
+      !heroRoot.isConnected
+    ) {
+      return;
+    }
+
+    if (activeScene) {
+      activeScene.dispose();
+      activeScene = null;
+    }
+
+    const handle = mod.mountAutomotiveScene(heroRoot, signal);
+    if (!handle) return;
+
+    if (
+      signal.aborted ||
+      generation !== mountGeneration ||
+      !heroRoot.isConnected
+    ) {
+      handle.dispose();
+      return;
+    }
+
+    activeScene = handle;
+    const mode = getSelectedMode();
+    if (mode !== "detailing") {
+      activeScene.setServiceMode(mode);
+    }
+  } catch {
+    // Graceful degradation: photographic studio fallback remains active.
   }
 }
 
 export function mountPageEffects(): void {
   teardownPageEffects();
+  const currentGeneration = mountGeneration;
   const controller = new AbortController();
   pageCleanups.push(() => controller.abort());
 
   mountLogoHover(controller.signal);
-  mountParallaxHover(controller.signal);
+
+  const dashboardRoot = document.querySelector<HTMLElement>(
+    '[data-module="dashboard"]',
+  );
+  if (dashboardRoot) {
+    pageCleanups.push(mountDashboardMotion(dashboardRoot));
+    pageCleanups.push(
+      mountDashboardInteractions(dashboardRoot, controller.signal),
+    );
+
+    const heroRoot = dashboardRoot.querySelector<HTMLElement>(
+      "[data-automotive-hero]",
+    );
+    if (heroRoot) {
+      const demoState = mountServiceDemoControls(heroRoot, controller.signal);
+      void mountDashboardWebGL(
+        heroRoot,
+        currentGeneration,
+        controller.signal,
+        demoState.getSelectedMode,
+      );
+
+      const onMotionChange = () => {
+        if (isReducedMotion() && activeScene) {
+          activeScene.dispose();
+          activeScene = null;
+        }
+      };
+      reducedMotionQuery?.addEventListener("change", onMotionChange);
+      pageCleanups.push(() => {
+        reducedMotionQuery?.removeEventListener("change", onMotionChange);
+      });
+    }
+  }
 
   const onResize = debounce(() => {
     syncLenisMode();

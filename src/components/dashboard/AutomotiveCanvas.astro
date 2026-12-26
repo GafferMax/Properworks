@@ -1,0 +1,33 @@
+---
+import type { MediaAsset } from "../../content/properworks";
+
+interface Props {
+  fallbackImage: MediaAsset;
+}
+
+const { fallbackImage } = Astro.props;
+---
+
+<div
+  class="pw-canvas-layer"
+  data-automotive-canvas-stage=""
+  data-webgl-ready="false"
+  aria-hidden="true"
+>
+  <img
+    src={fallbackImage.src}
+    srcset={fallbackImage.srcset}
+    sizes="(min-width: 64rem) 62vw, 94vw"
+    alt={fallbackImage.alt}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    class="pw-canvas-fallback"
+    data-automotive-fallback=""
+  />
+  <canvas
+    class="pw-canvas-webgl"
+    data-automotive-canvas=""
+    aria-hidden="true"
+  ></canvas>
+</div>

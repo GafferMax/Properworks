@@ -33,7 +33,10 @@ flowchart LR
 - `src/scripts/motion-prefs.ts` — Centralized `prefers-reduced-motion` detection & listener.
 - `src/scripts/scroll-engine.ts` — Single Active Lenis Arbiter (`scrollHeight > clientHeight + 1` guard), unified Swup anchor/top scrolling with `scroll-margin-top`, debounced `ResizeObserver`, and clean `window.dispatchEvent(new CustomEvent("lenis:refresh"))` integration.
 - `src/scripts/reveals.ts` — `IntersectionObserver`-driven pure-transform GSAP reveals (zero rAF `getBoundingClientRect` polling; top hero frames excluded for instant LCP).
-- `src/scripts/dashboard.ts` — Live highlight panel loader (`GET /api/events/` → fallback `GET /api/car-of-the-month/`).
+- `src/scripts/motion/motion-tokens.ts` — Shared physical motion durations & easing curves.
+- `src/scripts/dashboard/{dashboard-motion,dashboard-interactions,dashboard-transitions}.ts` — Staggered panel entry, pointer-reactive photographic hover, yellow CTA light sweep, and Swup 4 transition choreography.
+- `src/scripts/webgl/{capabilities,automotive-geometry,automotive-shader,service-states,renderer-controller,automotive-scene}.ts` — Dynamically imported native Three.js r188 sculpted automotive clearcoat hood scene (`1` draw call, `0` extra GPU textures, `AgXToneMapping`, analytical dark studio ceiling reflection GLSL shader, 4 interactive optical material simulations: high-CRI 50/50 swirl inspection, trickling wet rinse streams, 3-scale hydrophobic ceramic water pearls, and 8-mil optical PPF bevel edge; DPR cap `1.5` desktop / `1.25` mobile, visibility/viewport pause, context-loss handling, and full GPU disposal on navigation).
+- `src/scripts/dashboard.ts` — Live highlight panel loader (`GET /api/events/` → fallback `GET /api/car-of-the-month/`) plus `mountPageEffects()` / `teardownPageEffects()` lifecycle orchestration with stale async mount cancellation.
 - `src/scripts/main.ts` — Single Swup 4 router initialization (`SwupHeadPlugin`, `SwupBodyClassPlugin`, `SwupJsPlugin`) coordinating `ActionBar`, blurred background video transitions, and lifecycle teardown/mount.
 
 ## Deterministic Build & Packaging

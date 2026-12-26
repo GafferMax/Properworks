@@ -100,12 +100,26 @@ export const HOME_CONTENT = {
     "Premium Wash, Detailing, Nano Ceramic Coating, dan PPF dengan standar pengerjaan terukur di Kota Kediri, Jawa Timur.",
 };
 
+export type ServiceDemoKey = "wash" | "detailing" | "coating" | "ppf";
+
+export interface ServiceDemoOption {
+  id: ServiceDemoKey;
+  label: string;
+  shortLabel: string;
+  caption: string;
+}
+
 export const DASHBOARD_CONTENT = {
   title: "Menu Utama — Properworks Autodetailing Kediri",
   description:
     "Jelajahi layanan autodetailing, standar workshop, paket perawatan, dan reservasi Properworks Kediri.",
   heroAbout: {
     index: "01 · Studio Detailing · Kediri",
+    displayLine1: "Presisi untuk",
+    displayLine2: "Setiap Detail.",
+    supportingText:
+      "Perawatan dan proteksi kendaraan dengan standar pengerjaan studio di Kediri.",
+    ctaLabel: "Tentang Properworks",
     heading: "Tentang Properworks",
     summary:
       "Workshop autodetailing premium di Kota Kediri, Jawa Timur. Sekitar 4 tahun mengutamakan ketelitian proses, transparansi layanan, dan hasil akhir yang terjaga.",
@@ -117,9 +131,37 @@ export const DASHBOARD_CONTENT = {
       alt: "Teknisi Properworks mengerjakan poles panel pintu di studio Kediri",
     } satisfies MediaAsset,
   },
+  serviceDemos: [
+    {
+      id: "detailing",
+      label: "Detailing",
+      shortLabel: "Detailing",
+      caption: "Ilustrasi lampu inspeksi & koreksi kejernihan permukaan cat.",
+    },
+    {
+      id: "wash",
+      label: "Premium Wash",
+      shortLabel: "Wash",
+      caption: "Ilustrasi butiran air terkontrol & bilas aman pada clearcoat.",
+    },
+    {
+      id: "coating",
+      label: "Nano Ceramic Coating",
+      shortLabel: "Coating",
+      caption: "Ilustrasi efek beading & kedalaman refleksi lapisan proteksi.",
+    },
+    {
+      id: "ppf",
+      label: "PPF",
+      shortLabel: "PPF",
+      caption: "Ilustrasi tepi film transparan mengikuti kontur panel bodi.",
+    },
+  ] satisfies ServiceDemoOption[],
   processTile: {
     index: "02 · Workshop",
     heading: "Standar Proses",
+    summary:
+      "Inspeksi 1:1, tahapan kerja transparan, dan pemeriksaan Quality Control akhir.",
     href: SITE.routes.process,
     image: {
       src: "/images/13-mercedes-1920.webp",
@@ -131,6 +173,8 @@ export const DASHBOARD_CONTENT = {
   servicesTile: {
     index: "03 · 4 Layanan Inti",
     heading: "Layanan Detailing",
+    summary:
+      "Cakupan perawatan terukur sesuai karakter cat dan kebutuhan pemakaian kendaraan.",
     tags: ["Wash", "Detailing", "Coating", "PPF"],
     href: SITE.routes.services,
     image: {
@@ -139,6 +183,26 @@ export const DASHBOARD_CONTENT = {
         "/images/12-bumper-1280.webp 1280w, /images/12-bumper-1920.webp 1920w, /images/12-bumper-2560.webp 2560w",
       alt: "Paint correction presisi di area lampu dan bumper hitam mengilap",
     } satisfies MediaAsset,
+  },
+  reservationCta: {
+    index: "06 · Jadwal Studio",
+    heading: "Reservasi Jadwal",
+    summary:
+      "Ajukan preferensi jadwal tanpa akun. Konfirmasi langsung oleh staf Kediri.",
+    href: SITE.routes.booking,
+  },
+  packagesTile: {
+    index: "04 · Konsultasi",
+    heading: "Paket & Konsultasi",
+    summary: "Bandingkan cakupan layanan atau diskusikan kondisi mobil Anda.",
+    href: SITE.routes.packages,
+  },
+  eventsTile: {
+    index: "05 · Jurnal & Sesi",
+    heading: "Edukasi & Acara",
+    summary:
+      "Panduan perawatan berkala, aftercare clearcoat, dan jadwal sesi studio.",
+    href: SITE.routes.events,
   },
   quickTiles: [
     {

@@ -19,7 +19,13 @@ const FALLBACK_WEATHER: WeatherData = {
 const CACHE_KEY = "pw_weather_v2";
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
-export default function WeatherDisplay() {
+interface WeatherDisplayProps {
+  compact?: boolean;
+}
+
+export default function WeatherDisplay({
+  compact = false,
+}: WeatherDisplayProps) {
   const [weather, setWeather] = useState<WeatherData>(FALLBACK_WEATHER);
 
   useEffect(() => {
@@ -59,6 +65,38 @@ export default function WeatherDisplay() {
       cancelled = true;
     };
   }, []);
+
+  if (compact) {
+    return (
+      <div
+        className="inline-flex items-center gap-2.5 rounded-[0.5rem] border border-white/10 bg-[#121212]/80 px-3 py-1.5 text-white/85"
+        aria-label={`Cuaca ${weather.location}, ${weather.region}: ${weather.temperature} derajat Celsius, ${weather.condition}`}
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          className="shrink-0 text-yellow"
+        >
+          <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+          <path
+            d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="font-mono text-[1.15rem] font-semibold tracking-tight text-white">
+          {Math.round(weather.temperature)}°C
+        </span>
+        <span className="hidden font-mono text-[1.05rem] tracking-[0.06em] text-white/60 sm:inline">
+          {weather.condition}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div

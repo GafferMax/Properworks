@@ -151,6 +151,10 @@ export function scrollToAnchor(hash: string, immediate = false): boolean {
   const target = resolveAnchorTarget(hash);
   if (!target) return false;
 
+  if (target.id === "swup" && target.tabIndex < 0) {
+    target.focus({ preventScroll: true });
+  }
+
   const shouldJump = immediate || isReducedMotion();
   const scrollMarginTop =
     Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;

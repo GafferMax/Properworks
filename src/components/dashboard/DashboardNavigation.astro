@@ -1,0 +1,60 @@
+---
+import { SITE } from "../../content/properworks";
+import Icons from "../Icons.astro";
+import WeatherDisplay from "../islands/WeatherDisplay";
+---
+
+<header class="pw-dash-header" data-dash-entry="header">
+  <div class="pw-dash-header__left">
+    <div data-module="panel" data-panel="logo">
+      <a
+        href={SITE.routes.home}
+        class="pw-dash-logo-link"
+        aria-label="Kembali ke Beranda Properworks Autodetailing Kediri"
+      >
+        <Icons name="logo" />
+      </a>
+    </div>
+
+    <div class="pw-dash-brand-meta">
+      <span class="pw-dash-brand-name">{SITE.brand}</span>
+      <span class="pw-dash-brand-loc">
+        {SITE.city}, {SITE.province} · {SITE.coordinates.label}
+      </span>
+    </div>
+  </div>
+
+  <div class="pw-dash-header__right">
+    <div class="pw-dash-proto-inline" aria-label={`${SITE.prototypeBadge.tag} ${SITE.prototypeBadge.byline}`}>
+      <span class="pw-dash-proto-inline__dot" aria-hidden="true"></span>
+      <span class="pw-dash-proto-inline__tag">{SITE.prototypeBadge.tag}</span>
+      <span class="pw-dash-proto-inline__byline opacity-35" aria-hidden="true">|</span>
+      <span class="pw-dash-proto-inline__byline">{SITE.prototypeBadge.byline}</span>
+    </div>
+
+    <div data-module="panel" data-panel="weather">
+      <WeatherDisplay client:load compact={true} />
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <a
+        href={SITE.social.instagram}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Kunjungi Instagram Properworks"
+        class="pw-dash-social-btn"
+      >
+        <Icons name="instagram" />
+      </a>
+      <a
+        href={SITE.social.facebook}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Kunjungi Facebook Properworks"
+        class="pw-dash-social-btn"
+      >
+        <Icons name="facebook" />
+      </a>
+    </div>
+  </div>
+</header>

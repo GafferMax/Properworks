@@ -127,6 +127,25 @@ test("dashboard enforces SPDS truthfulness (no unverified 5-star rating) and uni
   assert.match(html, /data-scroll-content=""/u);
   assert.doesNotMatch(html, /pw-stars/u);
   assert.match(html, /Ulasan Asli Google Maps/u);
+  assert.match(html, /data-automotive-canvas=""/u);
+  assert.match(html, /data-service-demo="wash"/u);
+  assert.match(html, /data-service-demo="detailing"/u);
+  assert.match(html, /data-service-demo="coating"/u);
+  assert.match(html, /data-service-demo="ppf"/u);
+  for (const num of [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+  ]) {
+    assert.match(html, new RegExp(num, "u"), `Missing destination ${num}`);
+  }
 });
 
 test("serves GET /api/weather/, /api/events/, and /api/car-of-the-month/ as JSON", async () => {

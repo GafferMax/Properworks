@@ -4,6 +4,10 @@ import SwupJsPlugin from "@swup/js-plugin";
 import gsap from "gsap";
 import Swup from "swup";
 import { mountPageEffects, teardownPageEffects } from "./dashboard";
+import {
+  animatePageIn,
+  animatePageOut,
+} from "./dashboard/dashboard-transitions";
 import { isReducedMotion, reducedMotionQuery } from "./motion-prefs";
 import { clearRevealObservers, mountRevealBlocks } from "./reveals";
 import {
@@ -128,6 +132,9 @@ function bootstrapAstroIslands(): void {
 
 let pendingHash: string | null = null;
 
+let lastTransitionFrom = "/";
+let lastTransitionTo = "/";
+
 function initApp(): void {
   gsap.config({ nullTargetWarn: false });
   initScrollEngine();
@@ -143,27 +150,16 @@ function initApp(): void {
             from: "(.*)",
             to: "(.*)",
             out: async () => {
-              const container = document.querySelector<HTMLElement>("#swup");
-              if (!container || isReducedMotion()) return;
-              await gsap.to(container, {
-                opacity: 0,
-                y: 10,
-                duration: 0.22,
-                ease: "power2.in",
+              await animatePageOut({
+                fromUrl: lastTransitionFrom,
+                toUrl: lastTransitionTo,
               });
             },
             in: async () => {
-              const container = document.querySelector<HTMLElement>("#swup");
-              if (!container) return;
-              if (isReducedMotion()) {
-                gsap.set(container, { opacity: 1, y: 0 });
-                return;
-              }
-              await gsap.fromTo(
-                container,
-                { opacity: 0, y: 12 },
-                { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" },
-              );
+              await animatePageIn({
+                fromUrl: lastTransitionFrom,
+                toUrl: lastTransitionTo,
+              });
             },
           },
         ],
@@ -173,7 +169,9 @@ function initApp(): void {
 
   window.__SWUP__ = swup;
 
-  swup.hooks.on("visit:start", () => {
+  swup.hooks.on("visit:start", (visit) => {
+    lastTransitionFrom = visit.from.url;
+    lastTransitionTo = visit.to.url;
     clearRevealObservers();
     teardownPageEffects();
   });

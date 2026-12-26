@@ -1,0 +1,123 @@
+---
+import { DASHBOARD_CONTENT } from "../../content/properworks";
+import Icons from "../Icons.astro";
+import TacticalKediriMap from "../TacticalKediriMap.astro";
+
+const { kediri, garageMap, googleReviews, studioFlow } = DASHBOARD_CONTENT.row2;
+---
+
+<section
+  id="pw-studio-info"
+  class="pw-slot-row3 pw-dash-row3"
+  aria-label="Informasi Kediri, Peta Garage, Review Google, dan Alur Studio Properworks"
+>
+  <article class="pw-r3-tile pw-r3-kediri group" data-dash-entry="row3">
+    <a href={kediri.href}>
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-studio-meta">
+          <span class="pw-studio-meta__dot" aria-hidden="true"></span>
+          {kediri.index}
+        </span>
+        <span class="pw-studio-icon" aria-hidden="true">
+          <Icons name="pin" />
+        </span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <h2 class="pw-r3-title transition-colors duration-300 group-hover:text-yellow">
+          {kediri.heading}
+        </h2>
+        <p class="m-0 text-[1.35rem] leading-snug text-[#b8b8b8]">
+          {kediri.description}
+        </p>
+        <div class="pw-dash-tags">
+          {kediri.tags.map((tag) => (
+            <span class="pw-dash-tag">{tag}</span>
+          ))}
+        </div>
+        <div class="mt-1.5 text-[1.4rem] text-white/80 transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r3-tile pw-r3-map group" data-dash-entry="row3">
+    <TacticalKediriMap />
+    <a href={garageMap.href} target="_blank" rel="noopener noreferrer">
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-studio-meta text-white/80">{garageMap.index}</span>
+        <span class="pw-studio-icon" aria-hidden="true">
+          <Icons name="map-pointer" />
+        </span>
+      </div>
+
+      <div class="mt-5 flex max-w-[23ch] flex-col gap-2">
+        <h2 class="pw-r3-title transition-colors duration-300 group-hover:text-yellow">
+          {garageMap.heading}
+        </h2>
+        <p class="m-0 text-[1.35rem] leading-snug text-white/80">
+          {garageMap.description}
+        </p>
+        <div class="mt-1.5 flex items-center gap-2 text-[1.35rem] font-semibold text-white transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+          <span>{garageMap.ctaLabel}</span>
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r3-tile pw-r3-review group" data-dash-entry="row3">
+    <a href={googleReviews.href} target="_blank" rel="noopener noreferrer">
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-studio-meta">{googleReviews.index}</span>
+        <span class="pw-studio-icon" aria-hidden="true">
+          <Icons name="verified" />
+        </span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <span class="pw-dash-tag w-fit border-yellow/40 text-yellow">
+          {googleReviews.badgeText}
+        </span>
+        <h2 class="pw-r3-title transition-colors duration-300 group-hover:text-yellow">
+          {googleReviews.heading}
+        </h2>
+        <p class="m-0 text-[1.35rem] leading-snug text-[#b8b8b8]">
+          {googleReviews.description}
+        </p>
+        <div class="mt-1.5 text-[1.4rem] text-white/80 transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+
+  <article class="pw-r3-tile pw-r3-flow group" data-dash-entry="row3">
+    <a href={studioFlow.href}>
+      <div class="flex w-full items-start justify-between gap-2">
+        <span class="pw-studio-meta">{studioFlow.index}</span>
+        <span class="pw-studio-icon" aria-hidden="true">
+          <Icons name="car" />
+        </span>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-2">
+        <h2 class="m-0 text-[1.9rem] leading-tight font-semibold text-white transition-colors duration-300 group-hover:text-yellow">
+          {studioFlow.heading}
+        </h2>
+        <ul class="pw-steps-mini">
+          {studioFlow.steps.map((step) => (
+            <li>
+              <span>{step.num}</span>
+              {step.label}
+            </li>
+          ))}
+        </ul>
+        <div class="mt-1.5 text-[1.4rem] text-white/80 transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+</section>

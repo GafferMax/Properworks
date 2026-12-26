@@ -1,0 +1,70 @@
+---
+import Icons from "../Icons.astro";
+
+interface Props {
+  fallbackSrc: string;
+  fallbackSrcset: string;
+}
+
+const { fallbackSrc, fallbackSrcset } = Astro.props;
+---
+
+<aside
+  data-module="panel"
+  data-panel="event-cotm"
+  data-dash-entry="spotlight"
+  class="pw-slot-spotlight pw-studio-card pw-spotlight-card group"
+  aria-label="Sorotan Workshop Properworks"
+>
+  <div
+    data-event-panel=""
+    data-hide="true"
+    class="relative z-10 hidden h-full w-full flex-col justify-between p-6 data-[hide=false]:flex"
+  >
+    <div class="flex items-center justify-between gap-2">
+      <span class="pw-studio-meta">
+        <span class="pw-studio-meta__dot" aria-hidden="true"></span>
+        Jadwal Workshop
+      </span>
+      <span class="pw-studio-icon" aria-hidden="true">
+        <Icons name="calendar" />
+      </span>
+    </div>
+    <div class="mt-6">
+      <h2 data-event-title="" class="m-0 text-[2.2rem] leading-tight font-semibold text-white"></h2>
+      <p data-event-description="" class="mt-2 mb-0 text-[1.35rem] leading-snug text-[#b8b8b8]"></p>
+    </div>
+  </div>
+
+  <div data-cotm-panel="" data-hide="false" class="relative flex h-full w-full flex-1 flex-col justify-between">
+    <img
+      src={fallbackSrc}
+      srcset={fallbackSrcset}
+      sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 46vw, 94vw"
+      alt="Sorotan Properworks: Suzuki Jimny Detailing & Proteksi Cat"
+      loading="eager"
+      decoding="async"
+      data-cotm-image=""
+      data-parallax-image=""
+      class="pw-spotlight-media"
+    />
+    <div class="pw-spotlight-scrim" aria-hidden="true"></div>
+
+    <div class="relative z-10 flex items-center justify-between p-5">
+      <span class="pw-studio-meta text-white/85">
+        <span class="pw-studio-meta__dot" aria-hidden="true"></span>
+        Sorotan Workshop
+      </span>
+      <Icons name="star" class="text-[1.4rem] text-yellow" />
+    </div>
+
+    <div class="relative z-10 p-5 pt-10">
+      <h2 data-cotm-name="" class="m-0 text-[2.1rem] leading-tight font-semibold text-white">
+        Detailing &amp; Proteksi Cat
+      </h2>
+      <span data-cotm-make="" class="mt-1 block font-mono text-[1.15rem] tracking-[0.1em] text-[#b8b8b8] uppercase">
+        Sorotan Properworks
+      </span>
+    </div>
+  </div>
+</aside>

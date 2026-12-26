@@ -1,0 +1,112 @@
+---
+import type { IconName, MediaAsset } from "../../content/properworks";
+import Icons from "../Icons.astro";
+
+interface Props {
+  slotClass: string;
+  index: string;
+  heading: string;
+  summary: string;
+  href: string;
+  icon: IconName;
+  image?: MediaAsset;
+  objectPosition?: string;
+  tags?: string[];
+  sizes?: string;
+  transitionKey?: string;
+  entryKey?: string;
+}
+
+const {
+  slotClass,
+  index,
+  heading,
+  summary,
+  href,
+  icon,
+  image,
+  objectPosition = "50% 50%",
+  tags = [],
+  sizes = "(min-width: 64rem) 38vw, (min-width: 48rem) 48vw, 94vw",
+  transitionKey,
+  entryKey = "tile",
+} = Astro.props;
+---
+
+{image ? (
+  <article
+    data-module="panel"
+    data-parallax-card=""
+    data-dash-entry={entryKey}
+    class={`${slotClass} pw-studio-card pw-studio-card--interactive pw-photo-tile group`}
+  >
+    <img
+      src={image.src}
+      srcset={image.srcset}
+      sizes={sizes}
+      alt={image.alt}
+      loading="lazy"
+      decoding="async"
+      style={`object-position: ${objectPosition};`}
+      data-parallax-image=""
+      class="pw-photo-tile__img"
+    />
+    <div class="pw-photo-tile__scrim" aria-hidden="true"></div>
+
+    <a
+      href={href}
+      class="pw-photo-tile__link"
+      data-shared-transition={transitionKey}
+    >
+      <div class="flex w-full items-start justify-between gap-3">
+        <span class="pw-studio-meta text-white/80">{index}</span>
+        <span class="pw-studio-icon" aria-hidden="true">
+          <Icons name={icon} />
+        </span>
+      </div>
+
+      <div class="mt-8">
+        <h2 class="m-0 text-[var(--type-primary-title)] leading-[1.02] font-semibold tracking-[-0.02em] text-white transition-colors duration-300 group-hover:text-yellow">
+          {heading}
+        </h2>
+        <p class="pw-photo-tile__extra">{summary}</p>
+        {tags.length > 0 && (
+          <div class="pw-dash-tags">
+            {tags.map((tag) => (
+              <span class="pw-dash-tag">{tag}</span>
+            ))}
+          </div>
+        )}
+        <div class="mt-3 text-[1.45rem] text-white/85 transition-colors duration-300 group-hover:text-yellow">
+          <Icons name="arrow-outward" />
+        </div>
+      </div>
+    </a>
+  </article>
+) : (
+  <a
+    href={href}
+    data-module="panel"
+    data-dash-entry={entryKey}
+    class={`${slotClass} pw-studio-card pw-studio-card--interactive pw-events-tile group`}
+  >
+    <div class="flex w-full items-start justify-between gap-2">
+      <span class="pw-studio-meta">{index}</span>
+      <span class="pw-studio-icon" aria-hidden="true">
+        <Icons name={icon} />
+      </span>
+    </div>
+
+    <div class="mt-6">
+      <h2 class="m-0 text-[var(--type-secondary-title)] leading-[1.06] font-semibold text-white transition-colors duration-300 group-hover:text-yellow">
+        {heading}
+      </h2>
+      <p class="mt-2 mb-0 hidden text-[1.35rem] leading-snug text-[#b8b8b8] sm:block">
+        {summary}
+      </p>
+      <div class="mt-3 text-[1.45rem] text-white/80 transition-colors duration-300 group-hover:text-yellow">
+        <Icons name="arrow-outward" />
+      </div>
+    </div>
+  </a>
+)}

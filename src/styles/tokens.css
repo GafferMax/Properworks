@@ -31,26 +31,38 @@
   --color-yellow-dark: #bbcc03;
   --color-dark-grey: #121212;
   --color-obsidian: #080808;
+  --color-elevated: #191919;
   --radius-sm: 0.35rem;
-  --radius-md: 0.6rem;
+  --radius-md: 0.8rem;
 }
 
 :root {
   color-scheme: dark;
   --color-bg: #050505;
+  --color-obsidian: #080808;
+  --color-panel: #121212;
+  --color-elevated: #191919;
   --color-ink: #ffffff;
-  --color-ink-muted: rgba(255, 255, 255, 0.74);
+  --color-ink-secondary: #b8b8b8;
+  --color-ink-muted: #909090;
   --color-accent: #eaff00;
-  --color-surface: rgba(0, 0, 0, 0.56);
-  --color-surface-border: rgba(255, 255, 255, 0.12);
-  --viewport-gutter: 2rem;
-  --action-buttons-height: 7.4rem;
+  --color-accent-pressed: #bbcc03;
+  --color-surface: rgba(18, 18, 18, 0.82);
+  --color-surface-border: rgba(255, 255, 255, 0.1);
+  --viewport-gutter: clamp(1.6rem, 3.8vw, 5.2rem);
+  --dash-gap: clamp(0.8rem, 0.75vw, 1.2rem);
+  --dash-radius: 0.8rem;
+  --action-buttons-height: 6.4rem;
+  --type-display: clamp(3.6rem, 4.4vw, 6.8rem);
+  --type-primary-title: clamp(2.4rem, 2.3vw, 4rem);
+  --type-secondary-title: clamp(2rem, 1.6vw, 2.8rem);
+  --type-body: clamp(1.45rem, 1.05vw, 1.7rem);
+  --type-meta: 1.15rem;
 }
 
 @media (min-width: 64rem) {
   :root {
-    --viewport-gutter: 5rem;
-    --action-buttons-height: 8rem;
+    --action-buttons-height: 7.4rem;
   }
 }
 

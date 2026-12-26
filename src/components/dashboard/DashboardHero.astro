@@ -1,0 +1,91 @@
+---
+import { DASHBOARD_CONTENT } from "../../content/properworks";
+import Icons from "../Icons.astro";
+import AutomotiveCanvas from "./AutomotiveCanvas.astro";
+
+const { heroAbout, serviceDemos } = DASHBOARD_CONTENT;
+const defaultDemo = serviceDemos[0];
+---
+
+<section
+  class="pw-slot-hero pw-studio-card pw-studio-card--interactive pw-hero-stage group"
+  data-module="panel"
+  data-panel="about"
+  data-dash-entry="hero"
+  data-automotive-hero=""
+  aria-label="Presentasi Visual Studio Properworks dan Tentang Kami"
+>
+  <AutomotiveCanvas fallbackImage={heroAbout.image} />
+  <div class="pw-hero-scrim" aria-hidden="true"></div>
+
+  <div class="pw-hero-content">
+    <div class="flex items-start justify-between gap-4">
+      <span class="pw-studio-meta">
+        <span class="pw-studio-meta__dot" aria-hidden="true"></span>
+        {heroAbout.index}
+      </span>
+      <span class="pw-studio-icon" aria-hidden="true">
+        <Icons name="car" />
+      </span>
+    </div>
+
+    <div class="my-auto py-4">
+      <h1 class="pw-hero-title">
+        {heroAbout.displayLine1}
+        <br />
+        {heroAbout.displayLine2}
+      </h1>
+      <p class="pw-hero-subtitle">{heroAbout.supportingText}</p>
+    </div>
+
+    <div class="pw-hero-footer">
+      <div class="pw-material-controls">
+        <div class="pw-material-caption">
+          <span class="pw-material-caption__label">
+            <span class="pw-material-caption__pip" aria-hidden="true"></span>
+            Simulasi Permukaan
+          </span>
+          <span class="pw-material-caption__divider" aria-hidden="true"></span>
+          <span
+            class="pw-material-caption__text"
+            data-service-demo-caption=""
+            aria-live="polite"
+          >
+            {defaultDemo.caption}
+          </span>
+        </div>
+
+        <div
+          class="pw-material-tabs"
+          role="group"
+          aria-label="Pilih ilustrasi material layanan detailing"
+        >
+          {serviceDemos.map((demo, idx) => (
+            <button
+              type="button"
+              class="pw-material-btn"
+              data-service-demo={demo.id}
+              data-service-caption={demo.caption}
+              aria-pressed={idx === 0 ? "true" : "false"}
+            >
+              <span class="pw-material-btn__num" aria-hidden="true">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span class="pw-material-btn__label">{demo.shortLabel}</span>
+              <span class="pw-material-btn__beam" aria-hidden="true"></span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <a
+        href={heroAbout.href}
+        class="pw-hero-about-link"
+        data-shared-transition="about"
+      >
+        <span>{heroAbout.ctaLabel}</span>
+        <Icons name="arrow-outward" class="text-[1.4rem] text-yellow" />
+      </a>
+    </div>
+  </div>
+</section>
