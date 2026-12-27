@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ServiceDemoKey } from "../../content/properworks";
+import { isScrollActive, onScrollActivity } from "../scroll-engine";
 import { createAutomotiveHoodGeometry } from "./automotive-geometry";
 import { createAutomotiveOpticalMaterial } from "./automotive-shader";
 import { detectWebGLCapabilities } from "./capabilities";
@@ -15,8 +16,9 @@ export interface AutomotiveSceneHandle {
 /**
  * Mounts the single signature Three.js sculpted black clearcoat studio scene
  * inside the Properworks dashboard hero, driven by an analytical optical GLSL
- * clearcoat shader (1 draw call, zero texture bloat, photorealistic water
- * refraction, high-CRI swirl inspection, and 8-mil PPF edge optics).
+ * clearcoat shader (1 draw call, zero texture bloat). Automatically yields
+ * during active scrolling and drops to 30fps on passive idle so scrolling stays
+ * locked to 60/120fps.
  */
 export function mountAutomotiveScene(
   heroRoot: HTMLElement,
@@ -68,6 +70,14 @@ export function mountAutomotiveScene(
   const targetPointer = { x: 0, y: 0 };
   const currentPointer = { x: 0, y: 0 };
   let elapsed = 0;
+  let boostUntilMs = performance.now() + 2400;
+  let cachedHeroRect: DOMRect | null = null;
+
+  const boostFrameRate = (durationMs = 1200) => {
+    boostUntilMs = Math.max(boostUntilMs, performance.now() + durationMs);
+    controller.setTargetFps(60);
+    controller.markDirty();
+  };
 
   const controller = createRendererController(
     canvas,
@@ -97,7 +107,11 @@ export function mountAutomotiveScene(
       );
       camera.lookAt(lookTarget);
 
-      // Keep smooth realistic optical motion alive while hero is visible (pauses automatically when hidden/offscreen)
+      const pointerSettled = Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002;
+      const isInteractive = !pointerSettled || performance.now() < boostUntilMs;
+      controller.setTargetFps(isInteractive ? 60 : 30);
+
+      // Keep smooth optical motion alive while hero is visible (auto-paused when scrolling or offscreen)
       return true;
     },
     () => {
@@ -109,11 +123,19 @@ export function mountAutomotiveScene(
   );
 
   const services = createServiceStateController(opticalBundle.uniforms, () =>
-    controller.markDirty(),
+    boostFrameRate(1400),
   );
+
+  // Pause WebGL render loop cleanly during active scroll to keep scrolling silky smooth
+  controller.setScrollPaused(isScrollActive());
+  const offScrollActivity = onScrollActivity((active) => {
+    cachedHeroRect = null;
+    controller.setScrollPaused(active);
+  });
 
   // Resize handling
   const updateSize = () => {
+    cachedHeroRect = null;
     const rect = stage.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       controller.resize(rect.width, rect.height);
@@ -138,9 +160,16 @@ export function mountAutomotiveScene(
   }
 
   // Pointer interaction (desktop mouse + deliberate horizontal touch drag without trapping vertical scroll)
+  const onPointerEnter = () => {
+    if (isScrollActive()) return;
+    cachedHeroRect = heroRoot.getBoundingClientRect();
+    boostFrameRate(900);
+  };
+
   const onPointerMove = (ev: PointerEvent) => {
-    if (ev.pointerType === "touch") return;
-    const rect = heroRoot.getBoundingClientRect();
+    if (ev.pointerType === "touch" || isScrollActive()) return;
+    const rect = cachedHeroRect ?? heroRoot.getBoundingClientRect();
+    cachedHeroRect = rect;
     if (rect.width <= 0 || rect.height <= 0) return;
     targetPointer.x = Math.max(
       -1,
@@ -150,13 +179,14 @@ export function mountAutomotiveScene(
       -1,
       Math.min(1, ((ev.clientY - rect.top) / rect.height) * 2 - 1),
     );
-    controller.markDirty();
+    boostFrameRate(900);
   };
 
   const onPointerLeave = () => {
+    cachedHeroRect = null;
     targetPointer.x = 0;
     targetPointer.y = 0;
-    controller.markDirty();
+    boostFrameRate(900);
   };
 
   let touchStartX = 0;
@@ -175,15 +205,19 @@ export function mountAutomotiveScene(
     if (Math.abs(deltaX) > Math.abs(deltaY) * 1.35) {
       const width = Math.max(200, heroRoot.clientWidth);
       targetPointer.x = Math.max(-1, Math.min(1, (deltaX / width) * 2.2));
-      controller.markDirty();
+      boostFrameRate(900);
     }
   };
   const onTouchEnd = () => {
     targetPointer.x = 0;
     targetPointer.y = 0;
-    controller.markDirty();
+    boostFrameRate(900);
   };
 
+  heroRoot.addEventListener("pointerenter", onPointerEnter, {
+    signal,
+    passive: true,
+  });
   heroRoot.addEventListener("pointermove", onPointerMove, {
     signal,
     passive: true,
@@ -204,23 +238,27 @@ export function mountAutomotiveScene(
 
   // Reveal WebGL canvas smoothly over photographic fallback + perform opening inspection sweep
   stage.dataset.webglReady = "true";
-  controller.markDirty();
+  boostFrameRate(2400);
   services.setServiceState("detailing", true);
 
   const onExternalSweep = () => {
+    boostFrameRate(1800);
     services.triggerInspectionSweep();
   };
   window.addEventListener("pw:inspection-sweep", onExternalSweep, { signal });
 
   return {
     setServiceMode(mode: ServiceDemoKey) {
+      boostFrameRate(1800);
       services.setServiceState(mode, true);
     },
     triggerSweep() {
+      boostFrameRate(1800);
       services.triggerInspectionSweep();
     },
     dispose() {
       stage.dataset.webglReady = "false";
+      offScrollActivity();
       ro.disconnect();
       io?.disconnect();
       services.dispose();

@@ -1,3 +1,4 @@
+import gsap from "gsap";
 import Lenis from "lenis";
 import { isReducedMotion, reducedMotionQuery } from "./motion-prefs";
 
@@ -8,34 +9,69 @@ declare global {
   }
 }
 
-let rootLenis: Lenis | null = null;
-let innerLenis: Lenis | null = null;
-let innerCleanups: Array<() => void> = [];
-let rafId: number | null = null;
-let refreshRafId: number | null = null;
+type ScrollActivityListener = (active: boolean) => void;
 
-function stopRafLoop(): void {
-  if (rafId !== null) {
-    cancelAnimationFrame(rafId);
-    rafId = null;
+const SCROLL_IDLE_DELAY_MS = 140;
+
+let activeLenis: Lenis | null = null;
+let activeMode: "root" | "inner" | null = null;
+let activeCleanups: Array<() => void> = [];
+let refreshRafId: number | null = null;
+let scrollActive = false;
+let scrollIdleTimer: number | null = null;
+let initialized = false;
+let tickerBound = false;
+
+const scrollActivityListeners = new Set<ScrollActivityListener>();
+
+function setScrollActive(next: boolean): void {
+  if (scrollActive === next) return;
+  scrollActive = next;
+  for (const listener of scrollActivityListeners) {
+    listener(scrollActive);
   }
 }
 
-function startRafLoop(): void {
-  if (rafId !== null || isReducedMotion()) return;
-  const tick = (time: number) => {
-    if (isReducedMotion()) {
-      rafId = null;
-      return;
-    }
-    if (innerLenis && !innerLenis.isStopped) {
-      innerLenis.raf(time);
-    } else if (rootLenis && !rootLenis.isStopped) {
-      rootLenis.raf(time);
-    }
-    rafId = requestAnimationFrame(tick);
+function pulseScrollActivity(): void {
+  setScrollActive(true);
+  if (scrollIdleTimer !== null) {
+    window.clearTimeout(scrollIdleTimer);
+  }
+  scrollIdleTimer = window.setTimeout(() => {
+    scrollIdleTimer = null;
+    setScrollActive(false);
+  }, SCROLL_IDLE_DELAY_MS);
+}
+
+export function isScrollActive(): boolean {
+  return scrollActive;
+}
+
+export function onScrollActivity(listener: ScrollActivityListener): () => void {
+  scrollActivityListeners.add(listener);
+  return () => {
+    scrollActivityListeners.delete(listener);
   };
-  rafId = requestAnimationFrame(tick);
+}
+
+// Single unified clock: advance Lenis in lockstep with GSAP's ticker
+// so scroll interpolation and animations never fight across separate rAF loops.
+const onGsapTick = (timeSec: number): void => {
+  if (!activeLenis || activeLenis.isStopped) return;
+  activeLenis.raf(timeSec * 1000);
+};
+
+function bindTicker(): void {
+  if (tickerBound) return;
+  tickerBound = true;
+  gsap.ticker.lagSmoothing(0);
+  gsap.ticker.add(onGsapTick);
+}
+
+function unbindTicker(): void {
+  if (!tickerBound) return;
+  tickerBound = false;
+  gsap.ticker.remove(onGsapTick);
 }
 
 export function isScrollableWrapper(el: HTMLElement | null): el is HTMLElement {
@@ -48,14 +84,22 @@ export function isScrollableWrapper(el: HTMLElement | null): el is HTMLElement {
   );
 }
 
-export function destroyInnerLenis(): void {
-  for (const cleanup of innerCleanups) {
+function destroyActiveLenis(): void {
+  for (const cleanup of activeCleanups) {
     cleanup();
   }
-  innerCleanups = [];
-  if (innerLenis) {
-    innerLenis.destroy();
-    innerLenis = null;
+  activeCleanups = [];
+  if (activeLenis) {
+    activeLenis.destroy();
+    activeLenis = null;
+  }
+  activeMode = null;
+  window.__ACTIVE_LENIS__ = null;
+}
+
+export function destroyInnerLenis(): void {
+  if (activeMode === "inner") {
+    destroyActiveLenis();
   }
 }
 
@@ -63,18 +107,38 @@ export function refreshLenis(): void {
   if (refreshRafId !== null) return;
   refreshRafId = requestAnimationFrame(() => {
     refreshRafId = null;
-    if (innerLenis && !innerLenis.isStopped) innerLenis.resize();
-    if (rootLenis && !rootLenis.isStopped) rootLenis.resize();
+    if (!activeLenis || activeLenis.isStopped) return;
+    // Refresh scroll bounds without snapping targetScroll during active glide.
+    if (activeLenis.isScrolling === "smooth") {
+      activeLenis.dimensions.resize();
+    } else {
+      activeLenis.resize();
+    }
+  });
+}
+
+function bindScrollActivity(
+  instance: Lenis,
+  wrapper: HTMLElement | Window,
+): void {
+  const onActivity = () => pulseScrollActivity();
+  const offLenisScroll = instance.on("scroll", onActivity);
+  window.addEventListener("wheel", onActivity, { passive: true });
+  wrapper.addEventListener("scroll", onActivity, { passive: true });
+
+  activeCleanups.push(() => {
+    offLenisScroll();
+    window.removeEventListener("wheel", onActivity);
+    wrapper.removeEventListener("scroll", onActivity);
   });
 }
 
 export function syncLenisMode(): void {
-  destroyInnerLenis();
+  destroyActiveLenis();
 
   if (isReducedMotion()) {
-    rootLenis?.stop();
-    stopRafLoop();
-    window.__ACTIVE_LENIS__ = null;
+    unbindTicker();
+    setScrollActive(false);
     return;
   }
 
@@ -86,8 +150,8 @@ export function syncLenisMode(): void {
   const content =
     primary?.querySelector<HTMLElement>("[data-scroll-content]") ?? null;
 
+  // Single active Lenis instance at all times (zero competing window wheel listeners).
   if (primary && content) {
-    rootLenis?.stop();
     const eventsTarget =
       primary.dataset.scrollUseWindowEvents === "true" ? window : primary;
     const instance = new Lenis({
@@ -95,37 +159,42 @@ export function syncLenisMode(): void {
       content,
       eventsTarget,
       smoothWheel: true,
-      lerp: 0.1,
+      syncTouch: false,
+      autoRaf: false,
+      autoResize: true,
+      lerp: 0.09,
+      wheelMultiplier: 1,
+      respectReducedMotion: true,
     });
-    innerLenis = instance;
+    activeLenis = instance;
+    activeMode = "inner";
+    window.__LENIS__ = instance;
     window.__ACTIVE_LENIS__ = instance;
-
-    const ro = new ResizeObserver(() => refreshLenis());
-    ro.observe(primary);
-    ro.observe(content);
-    innerCleanups.push(() => ro.disconnect());
-    startRafLoop();
-    refreshLenis();
+    bindScrollActivity(instance, primary);
+    bindTicker();
     return;
   }
 
-  if (rootLenis) {
-    rootLenis.start();
-    rootLenis.resize();
-    window.__ACTIVE_LENIS__ = rootLenis;
-    startRafLoop();
-  }
+  const instance = new Lenis({
+    smoothWheel: true,
+    syncTouch: false,
+    autoRaf: false,
+    autoResize: true,
+    lerp: 0.09,
+    wheelMultiplier: 1,
+    respectReducedMotion: true,
+  });
+  activeLenis = instance;
+  activeMode = "root";
+  window.__LENIS__ = instance;
+  window.__ACTIVE_LENIS__ = instance;
+  bindScrollActivity(instance, window);
+  bindTicker();
 }
 
 export function initScrollEngine(): void {
-  if (rootLenis) return;
-
-  rootLenis = new Lenis({
-    smoothWheel: true,
-    lerp: 0.1,
-  });
-  window.__LENIS__ = rootLenis;
-  window.__ACTIVE_LENIS__ = rootLenis;
+  if (initialized) return;
+  initialized = true;
 
   window.addEventListener("lenis:refresh", refreshLenis);
   reducedMotionQuery?.addEventListener("change", () => syncLenisMode());
@@ -160,23 +229,20 @@ export function scrollToAnchor(hash: string, immediate = false): boolean {
     Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
 
   if (
-    innerLenis &&
-    !innerLenis.isStopped &&
-    innerLenis.options.wrapper instanceof HTMLElement &&
-    innerLenis.options.wrapper.contains(target)
+    activeMode === "inner" &&
+    activeLenis &&
+    !activeLenis.isStopped &&
+    activeLenis.options.wrapper instanceof HTMLElement &&
+    activeLenis.options.wrapper.contains(target)
   ) {
-    innerLenis.resize();
-    innerLenis.scrollTo(target, { immediate: shouldJump });
+    activeLenis.dimensions.resize();
+    activeLenis.scrollTo(target, { immediate: shouldJump });
     return true;
   }
 
-  if (
-    rootLenis &&
-    !rootLenis.isStopped &&
-    window.__ACTIVE_LENIS__ === rootLenis
-  ) {
-    rootLenis.resize();
-    rootLenis.scrollTo(target, { immediate: shouldJump });
+  if (activeMode === "root" && activeLenis && !activeLenis.isStopped) {
+    activeLenis.dimensions.resize();
+    activeLenis.scrollTo(target, { immediate: shouldJump });
     return true;
   }
 
@@ -216,6 +282,15 @@ export function scrollToTop(): boolean {
 }
 
 export function teardownScrollEngine(): void {
-  destroyInnerLenis();
-  stopRafLoop();
+  if (refreshRafId !== null) {
+    cancelAnimationFrame(refreshRafId);
+    refreshRafId = null;
+  }
+  if (scrollIdleTimer !== null) {
+    window.clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = null;
+  }
+  setScrollActive(false);
+  unbindTicker();
+  destroyActiveLenis();
 }

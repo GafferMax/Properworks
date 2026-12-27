@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { isReducedMotion } from "../motion-prefs";
 import { MOTION_DURATION, MOTION_EASE } from "../motion/motion-tokens";
+import { isScrollActive, onScrollActivity } from "../scroll-engine";
 
 function isCoarsePointer(): boolean {
   return (
@@ -12,7 +13,8 @@ function isCoarsePointer(): boolean {
 
 /**
  * Pointer-reactive photographic card hover + yellow primary CTA light sweep.
- * Automatically disabled on touch/coarse pointers and under reduced motion.
+ * Automatically yields during active scrolling to avoid forced reflows and
+ * main-thread contention, and disables on touch/coarse pointers or reduced motion.
  */
 export function mountDashboardInteractions(
   root: HTMLElement,
@@ -23,9 +25,30 @@ export function mountDashboardInteractions(
   }
 
   const cleanups: Array<() => void> = [];
+  const cardRects = new WeakMap<HTMLElement, DOMRect>();
+  const clearCachedRects = () => {
+    for (const card of cards) {
+      cardRects.delete(card);
+    }
+  };
 
   // 1. Photographic cards: image scale 1.045 + subtle pointer tracking + clean reverse
-  const cards = root.querySelectorAll<HTMLElement>("[data-parallax-card]");
+  const cards = Array.from(
+    root.querySelectorAll<HTMLElement>("[data-parallax-card]"),
+  );
+
+  cleanups.push(
+    onScrollActivity((active) => {
+      if (active) {
+        clearCachedRects();
+      }
+    }),
+  );
+  window.addEventListener("resize", clearCachedRects, {
+    signal,
+    passive: true,
+  });
+
   for (const card of cards) {
     const img = card.querySelector<HTMLElement>("[data-parallax-image]");
     if (!img) continue;
@@ -42,7 +65,8 @@ export function mountDashboardInteractions(
     card.addEventListener(
       "pointerenter",
       () => {
-        if (isReducedMotion()) return;
+        if (isReducedMotion() || isScrollActive()) return;
+        cardRects.set(card, card.getBoundingClientRect());
         gsap.to(img, {
           scale: 1.045,
           duration: MOTION_DURATION.hover,
@@ -56,20 +80,25 @@ export function mountDashboardInteractions(
     card.addEventListener(
       "pointermove",
       (ev: PointerEvent) => {
-        if (isReducedMotion()) return;
-        const rect = card.getBoundingClientRect();
+        if (isReducedMotion() || isScrollActive()) return;
+        let rect = cardRects.get(card);
+        if (!rect) {
+          rect = card.getBoundingClientRect();
+          cardRects.set(card, rect);
+        }
         if (rect.width <= 0 || rect.height <= 0) return;
         const nx = (ev.clientX - rect.left) / rect.width - 0.5;
         const ny = (ev.clientY - rect.top) / rect.height - 0.5;
         moveX(nx * 14);
         moveY(ny * 10);
       },
-      { signal },
+      { signal, passive: true },
     );
 
     card.addEventListener(
       "pointerleave",
       () => {
+        cardRects.delete(card);
         if (isReducedMotion()) return;
         moveX(0);
         moveY(0);
@@ -86,6 +115,7 @@ export function mountDashboardInteractions(
     );
 
     cleanups.push(() => {
+      cardRects.delete(card);
       gsap.killTweensOf(img);
       gsap.set(img, { clearProps: "transform" });
     });
@@ -98,7 +128,7 @@ export function mountDashboardInteractions(
     cta.addEventListener(
       "pointerenter",
       () => {
-        if (isReducedMotion()) return;
+        if (isReducedMotion() || isScrollActive()) return;
         gsap.killTweensOf(sweep);
         gsap.fromTo(
           sweep,

@@ -3,7 +3,11 @@ import type { ServiceDemoKey } from "../content/properworks";
 import { mountDashboardInteractions } from "./dashboard/dashboard-interactions";
 import { mountDashboardMotion } from "./dashboard/dashboard-motion";
 import { debounce, isReducedMotion, reducedMotionQuery } from "./motion-prefs";
-import { syncLenisMode } from "./scroll-engine";
+import {
+  isScrollActive,
+  onScrollActivity,
+  syncLenisMode,
+} from "./scroll-engine";
 import type { AutomotiveSceneHandle } from "./webgl/automotive-scene";
 
 let pageCleanups: Array<() => void> = [];
@@ -268,12 +272,63 @@ export function mountPageEffects(): void {
     );
     if (heroRoot) {
       const demoState = mountServiceDemoControls(heroRoot, controller.signal);
-      void mountDashboardWebGL(
-        heroRoot,
-        currentGeneration,
-        controller.signal,
-        demoState.getSelectedMode,
-      );
+
+      // Defer WebGL compilation & context creation until after first paint and idle
+      // so initial wheel scrolling is never stalled by shader compilation.
+      let idleHandle: number | null = null;
+      let timerHandle: number | null = null;
+      let offWaitScroll: (() => void) | null = null;
+
+      const startMountWhenIdle = () => {
+        if (
+          controller.signal.aborted ||
+          currentGeneration !== mountGeneration
+        ) {
+          return;
+        }
+        if (isScrollActive()) {
+          offWaitScroll?.();
+          offWaitScroll = onScrollActivity((active) => {
+            if (!active) {
+              offWaitScroll?.();
+              offWaitScroll = null;
+              startMountWhenIdle();
+            }
+          });
+          return;
+        }
+        void mountDashboardWebGL(
+          heroRoot,
+          currentGeneration,
+          controller.signal,
+          demoState.getSelectedMode,
+        );
+      };
+
+      const winWithIdle = window as Window & {
+        requestIdleCallback?: (
+          cb: () => void,
+          opts?: { timeout: number },
+        ) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (typeof winWithIdle.requestIdleCallback === "function") {
+        idleHandle = winWithIdle.requestIdleCallback(startMountWhenIdle, {
+          timeout: 320,
+        });
+      } else {
+        timerHandle = window.setTimeout(startMountWhenIdle, 180);
+      }
+
+      pageCleanups.push(() => {
+        if (idleHandle !== null) {
+          winWithIdle.cancelIdleCallback?.(idleHandle);
+        }
+        if (timerHandle !== null) {
+          window.clearTimeout(timerHandle);
+        }
+        offWaitScroll?.();
+      });
 
       const onMotionChange = () => {
         if (isReducedMotion() && activeScene) {
