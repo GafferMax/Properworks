@@ -35,7 +35,12 @@
         "--test-concurrency=1",
         "tests/capsule-paths.test.mjs",
         "tests/server-routes.test.mjs",
-        "tests/standalone-contract.test.mjs"
+        "tests/standalone-contract.test.mjs",
+        "tests/os-phase1-foundation.test.mjs",
+        "tests/os-phase2-booking-crm.test.mjs",
+        "tests/os-phase2b-client-alignment.test.mjs",
+        "tests/os-phase3-wo-invoice-payment.test.mjs",
+        "tests/os-phase4-dashboard-agent.test.mjs"
       ],
       "timeoutSeconds": 180
     },

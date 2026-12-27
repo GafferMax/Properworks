@@ -2,6 +2,13 @@ import { createReadStream } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 
+import {
+  createGuestBooking,
+  validateGuestBookingInput,
+} from "./os/bookings.mjs";
+import { OsError } from "./os/errors.mjs";
+import { createOsApiHandler, createOsContext } from "./os/router.mjs";
+
 const MAX_BODY_BYTES = 64 * 1024;
 const MAX_FIELD_CHARS = 2000;
 const STREAM_THRESHOLD_BYTES = 1024 * 1024;
@@ -62,6 +69,7 @@ const PAGE_ROUTES = new Map([
   ["/paket", "paket/index.html"],
   ["/reservasi", "reservasi/index.html"],
   ["/edukasi", "edukasi/index.html"],
+  ["/os", "os/index.html"],
 ]);
 
 const LEGACY_REDIRECTS = new Map([
@@ -244,7 +252,7 @@ function validateRequired(fields, requiredKeys) {
   return null;
 }
 
-export async function handleFormPost(req, res, pathname) {
+export async function handleFormPost(req, res, pathname, options = {}) {
   const limit = checkRateLimit(req);
   if (!limit.allowed) {
     return sendJson(
@@ -331,11 +339,57 @@ export async function handleFormPost(req, res, pathname) {
       "event_desc",
     ]);
     if (err) return sendJson(res, 400, { message: err });
+    const bookingInput = {
+      name: fields.name,
+      phone: fields.phone,
+      email: fields.email,
+      contactPreference: fields.contact_preference,
+      serviceName: fields.rental_space,
+      preferredDate: fields.event_date,
+      preferredTime: fields.preferred_time,
+      vehicleCount: fields.guest_count,
+      notes: fields.event_desc,
+      referralChannel: fields.referral_channel,
+      pickupRequested: fields.pickup_requested,
+      deliveryRequested: fields.delivery_requested,
+      pickupNotes: fields.pickup_notes,
+    };
+    try {
+      validateGuestBookingInput(bookingInput);
+    } catch (error) {
+      if (error instanceof OsError) {
+        return sendJson(res, error.statusCode, { message: error.message });
+      }
+      return sendJson(res, 400, {
+        message: "Data formulir reservasi tidak valid.",
+      });
+    }
+    if (options.osContext) {
+      let booking;
+      try {
+        booking = createGuestBooking(options.osContext.getDb(), bookingInput);
+      } catch (error) {
+        if (error instanceof OsError) {
+          return sendJson(res, error.statusCode, { message: error.message });
+        }
+        return sendJson(res, 500, {
+          message: "Gagal menyimpan permintaan reservasi. Silakan coba lagi.",
+        });
+      }
+      return sendJson(res, 200, {
+        referenceCode: booking.referenceCode,
+        message: {
+          messageHeader: "Permintaan Reservasi Diterima",
+          messageBody: `Permintaan reservasi diterima (Ref: ${booking.referenceCode}, status: pending). Jadwal belum dikonfirmasi oleh Properworks. Staf akan memeriksa kalender workshop dan menghubungi Anda secara manual via WhatsApp/telepon.`,
+        },
+      });
+    }
     return sendJson(res, 200, {
+      referenceCode: null,
       message: {
         messageHeader: "Permintaan Reservasi Diterima",
         messageBody:
-          "Permintaan Anda berstatus pending. Staf Properworks akan memeriksa jadwal workshop dan menghubungi Anda secara manual via WhatsApp/telepon untuk konfirmasi.",
+          "Permintaan reservasi diterima (status: pending). Jadwal belum dikonfirmasi oleh Properworks. Staf akan memeriksa kalender workshop dan menghubungi Anda secara manual via WhatsApp/telepon.",
       },
     });
   }
@@ -357,7 +411,13 @@ function pipeStreamSafely(stream, res) {
   stream.pipe(res);
 }
 
-async function serveFile(req, res, filePath, overrideContentType = null) {
+async function serveFile(
+  req,
+  res,
+  filePath,
+  overrideContentType = null,
+  extraHeaders = {},
+) {
   let info;
   try {
     info = await lstat(filePath);
@@ -417,6 +477,7 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
     "Content-Type": contentType,
     "Content-Length": info.size,
     "Cache-Control": cacheControl,
+    ...extraHeaders,
   };
   if (ext === ".mp4") headers["Accept-Ranges"] = "bytes";
 
@@ -433,12 +494,27 @@ async function serveFile(req, res, filePath, overrideContentType = null) {
   res.end(data);
 }
 
-export function createRequestHandler(rootDir) {
-  return async function handleRequest(req, res) {
+export function createRequestHandler(rootDir, options = {}) {
+  const osContext =
+    options.osContext ||
+    createOsContext({
+      dbPath: options.dbPath,
+      rootDir,
+      seed: options.seed,
+      securityHeaders: SECURITY_HEADERS,
+    });
+  const osApiHandler = createOsApiHandler(osContext);
+
+  async function handleRequest(req, res) {
     const method = (req.method || "GET").toUpperCase();
     const pathname = normalizePathname(req.url || "/");
     if (!pathname) {
       sendText(res, 400, "Bad Request");
+      return;
+    }
+
+    if (pathname === "/api/os" || pathname.startsWith("/api/os/")) {
+      await osApiHandler(req, res, pathname);
       return;
     }
 
@@ -447,7 +523,7 @@ export function createRequestHandler(rootDir) {
       (pathname === "/api/membership-signup-form" ||
         pathname === "/api/space-rental-form")
     ) {
-      await handleFormPost(req, res, pathname);
+      await handleFormPost(req, res, pathname, { osContext });
       return;
     }
 
@@ -485,7 +561,20 @@ export function createRequestHandler(rootDir) {
         sendText(res, 403, "Forbidden");
         return;
       }
-      await serveFile(req, res, target, "text/html; charset=utf-8");
+      const pageHeaders =
+        pathname === "/os"
+          ? {
+              "Cache-Control": "no-store",
+              "X-Robots-Tag": "noindex, nofollow",
+            }
+          : {};
+      await serveFile(
+        req,
+        res,
+        target,
+        "text/html; charset=utf-8",
+        pageHeaders,
+      );
       return;
     }
 
@@ -510,5 +599,9 @@ export function createRequestHandler(rootDir) {
     }
 
     await serveFile(req, res, target);
-  };
+  }
+
+  handleRequest.osContext = osContext;
+  handleRequest.close = () => osContext.close();
+  return handleRequest;
 }

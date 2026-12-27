@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /os/
+Disallow: /api/os/
 
 Sitemap: https://properworks.id/sitemap.xml
