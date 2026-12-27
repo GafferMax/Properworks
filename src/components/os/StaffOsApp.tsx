@@ -122,24 +122,24 @@ function LoginScreen({
   return (
     <main
       id="os-main"
-      className="flex min-h-dvh items-center justify-center px-[2rem] py-[4rem]"
+      className="flex min-h-dvh items-center justify-center px-[1.25rem] py-[2.5rem]"
     >
-      <div className="w-full max-w-[44rem] rounded-[0.8rem] border border-white/10 bg-[#121215] p-[3.2rem] shadow-2xl">
-        <div className="mb-[2.4rem]">
-          <div className="mb-[1rem] inline-flex items-center gap-[0.8rem] rounded-[0.35rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[1rem] py-[0.4rem] font-mono text-[1.1rem] tracking-[0.14em] text-[#eaff00] uppercase">
-            <span className="h-[0.6rem] w-[0.6rem] rounded-full bg-[#eaff00]" />
+      <div className="w-full max-w-[27.5rem] rounded-[0.5rem] border border-white/10 bg-[#121215] p-[2rem] shadow-2xl">
+        <div className="mb-[1.5rem]">
+          <div className="mb-[0.625rem] inline-flex items-center gap-[0.5rem] rounded-[0.2187rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[0.625rem] py-[0.25rem] font-mono text-[0.75rem] tracking-[0.14em] text-[#eaff00] uppercase">
+            <span className="h-[0.375rem] w-[0.375rem] rounded-full bg-[#eaff00]" />
             Workspace Internal Staf
           </div>
-          <h1 className="text-[2.8rem] leading-[1.15] font-semibold tracking-[-0.02em] text-white">
+          <h1 className="text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.02em] text-white">
             Properworks OS
           </h1>
-          <p className="mt-[0.8rem] text-[1.4rem] text-white/70">
+          <p className="mt-[0.5rem] text-[0.9375rem] text-white/70">
             Masuk menggunakan akun staf terotorisasi untuk mengelola operasional
             workshop.
           </p>
         </div>
 
-        <div className="mb-[2rem] rounded-[0.5rem] border border-amber-400/25 bg-amber-500/10 px-[1.4rem] py-[1rem] text-[1.25rem] text-amber-100">
+        <div className="mb-[1.25rem] rounded-[0.3125rem] border border-amber-400/25 bg-amber-500/10 px-[0.875rem] py-[0.625rem] text-[0.8125rem] text-amber-100">
           <strong>DATA DEMO (SINTETIS — Menunggu G2):</strong> Lingkungan ini
           menggunakan data contoh sintetis. Hubungi administrator workshop untuk
           kredensial akun staf Anda.
@@ -148,17 +148,17 @@ function LoginScreen({
         {error ? (
           <div
             role="alert"
-            className="mb-[1.8rem] rounded-[0.5rem] border border-red-400/40 bg-red-500/15 px-[1.4rem] py-[1rem] text-[1.35rem] text-red-100"
+            className="mb-[1.125rem] rounded-[0.3125rem] border border-red-400/40 bg-red-500/15 px-[0.875rem] py-[0.625rem] text-[0.875rem] text-red-100"
           >
             {error}
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-[1.6rem]" noValidate>
+        <form onSubmit={handleSubmit} className="space-y-[1rem]" noValidate>
           <div>
             <label
               htmlFor="os-email"
-              className="mb-[0.6rem] block text-[1.3rem] font-semibold text-white/85"
+              className="mb-[0.375rem] block text-[0.875rem] font-semibold text-white/85"
             >
               Email Staf
             </label>
@@ -178,7 +178,7 @@ function LoginScreen({
           <div>
             <label
               htmlFor="os-password"
-              className="mb-[0.6rem] block text-[1.3rem] font-semibold text-white/85"
+              className="mb-[0.375rem] block text-[0.875rem] font-semibold text-white/85"
             >
               Kata Sandi
             </label>
@@ -198,13 +198,13 @@ function LoginScreen({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[1.2rem] text-[1.45rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.75rem] text-[1rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Memverifikasi..." : "Masuk ke Properworks OS"}
           </button>
         </form>
 
-        <div className="mt-[2.4rem] flex items-center justify-between border-t border-white/10 pt-[1.6rem] text-[1.3rem] text-white/65">
+        <div className="mt-[1.5rem] flex items-center justify-between border-t border-white/10 pt-[1rem] text-[0.875rem] text-white/65">
           <span>Zona Waktu: Asia/Jakarta (WIB)</span>
           <a
             href="/"
@@ -390,18 +390,18 @@ function SettingsAdminPanel({
 
   if (loading) {
     return (
-      <p className="text-[1.45rem] text-white/70">
+      <p className="text-[1rem] text-white/70">
         Memuat manajemen akun, backup, dan jejak audit...
       </p>
     );
   }
 
   return (
-    <div className="space-y-[2.4rem]">
+    <div className="space-y-[1.5rem]">
       {banner ? (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
-          className={`rounded-[0.5rem] border px-[1.6rem] py-[1.2rem] text-[1.4rem] ${
+          className={`rounded-[0.3125rem] border px-[1rem] py-[0.75rem] text-[0.9375rem] ${
             banner.kind === "error"
               ? "border-red-400/40 bg-red-500/15 text-red-100"
               : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -411,24 +411,24 @@ function SettingsAdminPanel({
         </div>
       ) : null}
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <h2 className="text-[2rem] font-semibold text-white">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <h2 className="text-[1.25rem] font-semibold text-white">
           Manajemen Akun Staf
         </h2>
-        <p className="mt-[0.4rem] text-[1.35rem] text-white/65">
+        <p className="mt-[0.25rem] text-[0.875rem] text-white/65">
           Akun yang dinonaktifkan segera kehilangan akses pada seluruh sesi
           aktif.
         </p>
 
-        <div className="mt-[1.8rem] overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[1.35rem]">
+        <div className="mt-[1.125rem] overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[0.875rem]">
             <thead>
               <tr className="border-b border-white/10 text-white/60">
-                <th className="py-[1rem] pr-[1.2rem]">Nama</th>
-                <th className="py-[1rem] pr-[1.2rem]">Email</th>
-                <th className="py-[1rem] pr-[1.2rem]">Peran</th>
-                <th className="py-[1rem] pr-[1.2rem]">Status</th>
-                <th className="py-[1rem] text-right">Aksi</th>
+                <th className="py-[0.625rem] pr-[0.75rem]">Nama</th>
+                <th className="py-[0.625rem] pr-[0.75rem]">Email</th>
+                <th className="py-[0.625rem] pr-[0.75rem]">Peran</th>
+                <th className="py-[0.625rem] pr-[0.75rem]">Status</th>
+                <th className="py-[0.625rem] text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -439,20 +439,20 @@ function SettingsAdminPanel({
                     key={u.id}
                     className="border-b border-white/5 text-white/90"
                   >
-                    <td className="py-[1.1rem] pr-[1.2rem] font-medium">
+                    <td className="py-[0.6875rem] pr-[0.75rem] font-medium">
                       {u.name}
                     </td>
-                    <td className="py-[1.1rem] pr-[1.2rem] font-mono text-[1.25rem]">
+                    <td className="py-[0.6875rem] pr-[0.75rem] font-mono text-[0.8125rem]">
                       {u.email}
                     </td>
-                    <td className="py-[1.1rem] pr-[1.2rem]">
-                      <span className="rounded-[0.3rem] border border-white/15 bg-white/5 px-[0.8rem] py-[0.25rem] font-mono text-[1.15rem] uppercase">
+                    <td className="py-[0.6875rem] pr-[0.75rem]">
+                      <span className="rounded-[0.1875rem] border border-white/15 bg-white/5 px-[0.5rem] py-[0.1563rem] font-mono text-[0.75rem] uppercase">
                         {ROLE_LABELS[u.role]}
                       </span>
                     </td>
-                    <td className="py-[1.1rem] pr-[1.2rem]">
+                    <td className="py-[0.6875rem] pr-[0.75rem]">
                       <span
-                        className={`rounded-[0.3rem] px-[0.8rem] py-[0.25rem] text-[1.2rem] font-semibold ${
+                        className={`rounded-[0.1875rem] px-[0.5rem] py-[0.1563rem] text-[0.8125rem] font-semibold ${
                           u.active
                             ? "bg-emerald-500/20 text-emerald-200"
                             : "bg-red-500/20 text-red-200"
@@ -461,12 +461,12 @@ function SettingsAdminPanel({
                         {u.active ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className="py-[1.1rem] text-right">
+                    <td className="py-[0.6875rem] text-right">
                       <button
                         type="button"
                         disabled={isSelf}
                         onClick={() => void handleToggleActive(u)}
-                        className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.6rem] text-[1.25rem] font-medium text-white transition hover:border-[#eaff00] hover:text-[#eaff00] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.375rem] text-[0.8125rem] font-medium text-white transition hover:border-[#eaff00] hover:text-[#eaff00] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         {isSelf
                           ? "Akun Anda"
@@ -484,12 +484,12 @@ function SettingsAdminPanel({
 
         <form
           onSubmit={handleCreateUser}
-          className="mt-[2.4rem] grid gap-[1.4rem] border-t border-white/10 pt-[2rem] md:grid-cols-2 lg:grid-cols-4"
+          className="mt-[1.5rem] grid gap-[0.875rem] border-t border-white/10 pt-[1.25rem] md:grid-cols-2 lg:grid-cols-4"
         >
           <div>
             <label
               htmlFor="new-user-name"
-              className="mb-[0.5rem] block text-[1.25rem] text-white/75"
+              className="mb-[0.3125rem] block text-[0.8125rem] text-white/75"
             >
               Nama Staf
             </label>
@@ -506,7 +506,7 @@ function SettingsAdminPanel({
           <div>
             <label
               htmlFor="new-user-email"
-              className="mb-[0.5rem] block text-[1.25rem] text-white/75"
+              className="mb-[0.3125rem] block text-[0.8125rem] text-white/75"
             >
               Email Staf
             </label>
@@ -523,7 +523,7 @@ function SettingsAdminPanel({
           <div>
             <label
               htmlFor="new-user-role"
-              className="mb-[0.5rem] block text-[1.25rem] text-white/75"
+              className="mb-[0.3125rem] block text-[0.8125rem] text-white/75"
             >
               Peran
             </label>
@@ -541,7 +541,7 @@ function SettingsAdminPanel({
           <div>
             <label
               htmlFor="new-user-password"
-              className="mb-[0.5rem] block text-[1.25rem] text-white/75"
+              className="mb-[0.3125rem] block text-[0.8125rem] text-white/75"
             >
               Kata Sandi (min. 10 karakter)
             </label>
@@ -560,7 +560,7 @@ function SettingsAdminPanel({
             <button
               type="submit"
               disabled={creatingUser}
-              className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[1rem] text-[1.35rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:opacity-60"
+              className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.625rem] text-[0.875rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:opacity-60"
             >
               {creatingUser ? "Menyimpan..." : "Tambah Akun Staf"}
             </button>
@@ -568,13 +568,13 @@ function SettingsAdminPanel({
         </form>
       </section>
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <div className="flex flex-wrap items-center justify-between gap-[1.2rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2rem] font-semibold text-white">
+            <h2 className="text-[1.25rem] font-semibold text-white">
               Backup &amp; Restore Database (SQLite)
             </h2>
-            <p className="mt-[0.4rem] text-[1.35rem] text-white/65">
+            <p className="mt-[0.25rem] text-[0.875rem] text-white/65">
               Snapshot diverifikasi integritasnya sebelum pemulihan dan
               menyimpan salinan pengaman otomatis.
             </p>
@@ -583,7 +583,7 @@ function SettingsAdminPanel({
             type="button"
             disabled={creatingBackup}
             onClick={() => void handleCreateBackup()}
-            className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[1rem] text-[1.35rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:opacity-60"
+            className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.625rem] text-[0.875rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:opacity-60"
           >
             {creatingBackup ? "Membuat Backup..." : "Buat Backup Sekarang"}
           </button>
@@ -593,25 +593,25 @@ function SettingsAdminPanel({
           <dialog
             open
             aria-labelledby="restore-confirm-title"
-            className="static mt-[1.8rem] w-full max-w-none rounded-[0.6rem] border border-amber-400/50 bg-amber-500/15 p-[1.8rem] text-white"
+            className="static mt-[1.125rem] w-full max-w-none rounded-[0.375rem] border border-amber-400/50 bg-amber-500/15 p-[1.125rem] text-white"
           >
             <h3
               id="restore-confirm-title"
-              className="text-[1.6rem] font-semibold text-amber-100"
+              className="text-[1rem] font-semibold text-amber-100"
             >
               Konfirmasi Pemulihan Database
             </h3>
-            <p className="mt-[0.6rem] text-[1.35rem] text-amber-50/90">
+            <p className="mt-[0.375rem] text-[0.875rem] text-amber-50/90">
               Anda akan memulihkan database dari snapshot{" "}
               <code className="font-mono text-[#eaff00]">{pendingRestore}</code>
               . Salinan pengaman kondisi saat ini akan disimpan terlebih dahulu.
             </p>
-            <div className="mt-[1.4rem] flex flex-wrap gap-[1rem]">
+            <div className="mt-[0.875rem] flex flex-wrap gap-[0.625rem]">
               <button
                 type="button"
                 disabled={restoring}
                 onClick={() => void handleConfirmRestore(pendingRestore)}
-                className="cursor-pointer rounded-[0.4rem] bg-amber-300 px-[1.6rem] py-[0.8rem] text-[1.3rem] font-semibold text-black hover:bg-amber-200 disabled:opacity-60"
+                className="cursor-pointer rounded-[0.25rem] bg-amber-300 px-[1rem] py-[0.5rem] text-[0.875rem] font-semibold text-black hover:bg-amber-200 disabled:opacity-60"
               >
                 {restoring ? "Memulihkan..." : "Ya, Pulihkan Snapshot"}
               </button>
@@ -619,7 +619,7 @@ function SettingsAdminPanel({
                 type="button"
                 disabled={restoring}
                 onClick={() => setPendingRestore(null)}
-                className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.6rem] py-[0.8rem] text-[1.3rem] text-white hover:border-white/50"
+                className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[1rem] py-[0.5rem] text-[0.875rem] text-white hover:border-white/50"
               >
                 Batal
               </button>
@@ -627,9 +627,9 @@ function SettingsAdminPanel({
           </dialog>
         ) : null}
 
-        <div className="mt-[1.8rem]">
+        <div className="mt-[1.125rem]">
           {backups.length === 0 ? (
-            <p className="text-[1.35rem] text-white/60">
+            <p className="text-[0.875rem] text-white/60">
               Belum ada snapshot backup tersimpan.
             </p>
           ) : (
@@ -637,20 +637,20 @@ function SettingsAdminPanel({
               {backups.map((b) => (
                 <li
                   key={b.filename}
-                  className="flex flex-wrap items-center justify-between gap-[1.2rem] py-[1.2rem]"
+                  className="flex flex-wrap items-center justify-between gap-[0.75rem] py-[0.75rem]"
                 >
                   <div>
-                    <div className="font-mono text-[1.3rem] text-white">
+                    <div className="font-mono text-[0.875rem] text-white">
                       {b.filename}
                     </div>
-                    <div className="mt-[0.25rem] text-[1.2rem] text-white/60">
+                    <div className="mt-[0.1563rem] text-[0.8125rem] text-white/60">
                       {formatBytes(b.bytes)} · {formatWibDisplay(b.createdAt)}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setPendingRestore(b.filename)}
-                    className="cursor-pointer rounded-[0.4rem] border border-white/20 bg-white/5 px-[1.4rem] py-[0.65rem] text-[1.25rem] font-medium text-white transition hover:border-amber-300 hover:text-amber-200"
+                    className="cursor-pointer rounded-[0.25rem] border border-white/20 bg-white/5 px-[0.875rem] py-[0.4063rem] text-[0.8125rem] font-medium text-white transition hover:border-amber-300 hover:text-amber-200"
                   >
                     Restore
                   </button>
@@ -661,29 +661,29 @@ function SettingsAdminPanel({
         </div>
       </section>
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <div className="flex items-center justify-between gap-[1.2rem]">
-          <h2 className="text-[2rem] font-semibold text-white">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <div className="flex items-center justify-between gap-[0.75rem]">
+          <h2 className="text-[1.25rem] font-semibold text-white">
             Jejak Audit Terbaru
           </h2>
           <button
             type="button"
             onClick={() => void loadAdminData()}
-            className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
+            className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
           >
             Muat Ulang
           </button>
         </div>
 
-        <div className="mt-[1.6rem] overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[1.3rem]">
+        <div className="mt-[1rem] overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[0.875rem]">
             <thead>
               <tr className="border-b border-white/10 text-white/60">
-                <th className="py-[0.9rem] pr-[1.2rem]">Waktu (WIB)</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Aktor</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Aksi</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Entitas</th>
-                <th className="py-[0.9rem]">Metadata</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Waktu (WIB)</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Aktor</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Aksi</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Entitas</th>
+                <th className="py-[0.5625rem]">Metadata</th>
               </tr>
             </thead>
             <tbody>
@@ -691,7 +691,7 @@ function SettingsAdminPanel({
                 <tr>
                   <td
                     colSpan={5}
-                    className="py-[1.6rem] text-center text-white/55"
+                    className="py-[1rem] text-center text-white/55"
                   >
                     Belum ada catatan audit.
                   </td>
@@ -702,19 +702,19 @@ function SettingsAdminPanel({
                     key={entry.id}
                     className="border-b border-white/5 text-white/85"
                   >
-                    <td className="py-[0.9rem] pr-[1.2rem] whitespace-nowrap font-mono text-[1.2rem]">
+                    <td className="py-[0.5625rem] pr-[0.75rem] whitespace-nowrap font-mono text-[0.8125rem]">
                       {formatWibDisplay(entry.created_at)}
                     </td>
-                    <td className="py-[0.9rem] pr-[1.2rem]">
+                    <td className="py-[0.5625rem] pr-[0.75rem]">
                       {entry.actor_email || entry.actor_role}
                     </td>
-                    <td className="py-[0.9rem] pr-[1.2rem] font-mono text-[1.2rem] text-[#eaff00]">
+                    <td className="py-[0.5625rem] pr-[0.75rem] font-mono text-[0.8125rem] text-[#eaff00]">
                       {entry.action}
                     </td>
-                    <td className="py-[0.9rem] pr-[1.2rem] font-mono text-[1.2rem]">
+                    <td className="py-[0.5625rem] pr-[0.75rem] font-mono text-[0.8125rem]">
                       {entry.entity_type}:{entry.entity_id.slice(0, 18)}
                     </td>
-                    <td className="max-w-[28rem] truncate py-[0.9rem] font-mono text-[1.15rem] text-white/60">
+                    <td className="max-w-[17.5rem] truncate py-[0.5625rem] font-mono text-[0.75rem] text-white/60">
                       {entry.metadata_json}
                     </td>
                   </tr>
@@ -725,13 +725,13 @@ function SettingsAdminPanel({
         </div>
       </section>
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <div className="flex items-center justify-between gap-[1.2rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <div className="flex items-center justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2rem] font-semibold text-white">
+            <h2 className="text-[1.25rem] font-semibold text-white">
               Log Aktivitas AI Agent (Bebas PII)
             </h2>
-            <p className="mt-[0.35rem] text-[1.3rem] text-white/60">
+            <p className="mt-[0.2187rem] text-[0.875rem] text-white/60">
               Mencatat peran, intent, tool baca, outcome, penggunaan token, dan
               latensi tanpa menyimpan teks prompt PII atau kredensial.
             </p>
@@ -739,22 +739,26 @@ function SettingsAdminPanel({
           <button
             type="button"
             onClick={() => void loadAdminData()}
-            className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
+            className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
           >
             Muat Ulang
           </button>
         </div>
 
-        <div className="mt-[1.6rem] overflow-x-auto">
-          <table className="w-full border-collapse text-left text-[1.25rem]">
+        <div className="mt-[1rem] overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[0.8125rem]">
             <thead>
               <tr className="border-b border-white/10 text-white/60">
-                <th className="py-[0.9rem] pr-[1.2rem]">Waktu (WIB)</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Aktor</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Intent &amp; Tool</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Outcome</th>
-                <th className="py-[0.9rem] pr-[1.2rem]">Provider / Model</th>
-                <th className="py-[0.9rem]">Token / Latensi</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Waktu (WIB)</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Aktor</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">
+                  Intent &amp; Tool
+                </th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">Outcome</th>
+                <th className="py-[0.5625rem] pr-[0.75rem]">
+                  Provider / Model
+                </th>
+                <th className="py-[0.5625rem]">Token / Latensi</th>
               </tr>
             </thead>
             <tbody>
@@ -762,7 +766,7 @@ function SettingsAdminPanel({
                 <tr>
                   <td
                     colSpan={6}
-                    className="py-[1.6rem] text-center text-white/55"
+                    className="py-[1rem] text-center text-white/55"
                   >
                     Belum ada aktivitas AI Agent tercatat.
                   </td>
@@ -773,13 +777,13 @@ function SettingsAdminPanel({
                     key={entry.id}
                     className="border-b border-white/5 text-white/85"
                   >
-                    <td className="py-[0.85rem] pr-[1.2rem] whitespace-nowrap font-mono text-[1.15rem]">
+                    <td className="py-[0.5313rem] pr-[0.75rem] whitespace-nowrap font-mono text-[0.75rem]">
                       {formatWibDisplay(entry.created_at)}
                     </td>
-                    <td className="py-[0.85rem] pr-[1.2rem]">
+                    <td className="py-[0.5313rem] pr-[0.75rem]">
                       {entry.actor_email || entry.actor_role}
                     </td>
-                    <td className="py-[0.85rem] pr-[1.2rem] font-mono text-[1.15rem]">
+                    <td className="py-[0.5313rem] pr-[0.75rem] font-mono text-[0.75rem]">
                       <span className="text-[#eaff00]">
                         {entry.intent_category}
                       </span>{" "}
@@ -787,13 +791,13 @@ function SettingsAdminPanel({
                         {entry.tools_called_json}
                       </span>
                     </td>
-                    <td className="py-[0.85rem] pr-[1.2rem] font-mono text-[1.15rem] uppercase">
+                    <td className="py-[0.5313rem] pr-[0.75rem] font-mono text-[0.75rem] uppercase">
                       {entry.outcome}
                     </td>
-                    <td className="py-[0.85rem] pr-[1.2rem] font-mono text-[1.15rem] text-white/70">
+                    <td className="py-[0.5313rem] pr-[0.75rem] font-mono text-[0.75rem] text-white/70">
                       {entry.provider} / {entry.model}
                     </td>
-                    <td className="py-[0.85rem] font-mono text-[1.15rem] text-white/70">
+                    <td className="py-[0.5313rem] font-mono text-[0.75rem] text-white/70">
                       {entry.prompt_tokens + entry.completion_tokens} tok ·{" "}
                       {entry.latency_ms} ms
                     </td>
@@ -856,6 +860,13 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
     setServices(result.services);
     setServicesError(result.servicesError);
     setAuthState(result.authenticated ? "authenticated" : "unauthenticated");
+    if (
+      result.authenticated &&
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("next") === "overview"
+    ) {
+      window.location.replace("/dashboard/overview/");
+    }
     return result.authenticated;
   }, []);
 
@@ -886,9 +897,9 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
     return (
       <main
         id="os-main"
-        className="flex min-h-dvh items-center justify-center p-[2rem]"
+        className="flex min-h-dvh items-center justify-center p-[1.25rem]"
       >
-        <p className="font-mono text-[1.4rem] text-white/75">
+        <p className="font-mono text-[0.9375rem] text-white/75">
           Memuat sesi Properworks OS...
         </p>
       </main>
@@ -1006,14 +1017,14 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
     }
     const meta = NAV_ITEMS.find((item) => item.id === resolvedSection);
     return (
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.8rem]">
-        <span className="rounded-[0.3rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[0.9rem] py-[0.3rem] font-mono text-[1.15rem] text-[#eaff00] uppercase">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.75rem]">
+        <span className="rounded-[0.1875rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[0.5625rem] py-[0.1875rem] font-mono text-[0.75rem] text-[#eaff00] uppercase">
           {meta?.phaseHint || "Terjadwal"}
         </span>
-        <h2 className="mt-[1.2rem] text-[2.2rem] font-semibold text-white">
+        <h2 className="mt-[0.75rem] text-[1.375rem] font-semibold text-white">
           {meta?.label || "Modul"}
         </h2>
-        <p className="mt-[0.6rem] text-[1.45rem] text-white/70">
+        <p className="mt-[0.375rem] text-[1rem] text-white/70">
           Slot modul ini disiapkan untuk diaktifkan pada{" "}
           {meta?.phaseHint || "fase berikutnya"} tanpa mengubah fondasi
           autentikasi dan RBAC.
@@ -1024,30 +1035,36 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#0b0b0c] text-white">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0f0f12]/95 px-[2.4rem] py-[1.4rem] backdrop-blur">
-        <div className="mx-auto flex max-w-[144rem] flex-wrap items-center justify-between gap-[1.4rem]">
-          <div className="flex items-center gap-[1.2rem]">
-            <span className="h-[0.9rem] w-[0.9rem] rounded-full bg-[#eaff00]" />
-            <span className="text-[1.8rem] font-semibold tracking-[-0.01em] text-white">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0f0f12]/95 px-[1.5rem] py-[0.875rem] backdrop-blur">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-[0.875rem]">
+          <div className="flex items-center gap-[0.75rem]">
+            <span className="h-[0.5625rem] w-[0.5625rem] rounded-full bg-[#eaff00]" />
+            <span className="text-[1.125rem] font-semibold tracking-[-0.01em] text-white">
               Properworks OS
             </span>
-            <span className="rounded-[0.3rem] border border-white/15 bg-white/5 px-[0.8rem] py-[0.25rem] font-mono text-[1.1rem] text-[#eaff00] uppercase">
+            <span className="rounded-[0.1875rem] border border-white/15 bg-white/5 px-[0.5rem] py-[0.1563rem] font-mono text-[0.75rem] text-[#eaff00] uppercase">
               {ROLE_LABELS[user.role]}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-[1.2rem]">
-            <span className="text-[1.3rem] text-white/70">{user.email}</span>
+          <div className="flex flex-wrap items-center gap-[0.75rem]">
+            <span className="text-[0.875rem] text-white/70">{user.email}</span>
+            <a
+              href="/dashboard/overview/"
+              className="rounded-[0.25rem] border border-white/15 px-[0.75rem] py-[0.4063rem] text-[0.875rem] text-white/85 transition hover:border-[#eaff00] hover:text-[#eaff00]"
+            >
+              Dashboard Baru
+            </a>
             <a
               href="/"
-              className="rounded-[0.4rem] border border-white/15 px-[1.2rem] py-[0.65rem] text-[1.3rem] text-white/85 transition hover:border-[#eaff00] hover:text-[#eaff00]"
+              className="rounded-[0.25rem] border border-white/15 px-[0.75rem] py-[0.4063rem] text-[0.875rem] text-white/85 transition hover:border-[#eaff00] hover:text-[#eaff00]"
             >
               Kembali ke Web Publik
             </a>
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="cursor-pointer rounded-[0.4rem] bg-white/10 px-[1.4rem] py-[0.65rem] text-[1.3rem] font-semibold text-white transition hover:bg-red-500/30 hover:text-red-100"
+              className="cursor-pointer rounded-[0.25rem] bg-white/10 px-[0.875rem] py-[0.4063rem] text-[0.875rem] font-semibold text-white transition hover:bg-red-500/30 hover:text-red-100"
             >
               Keluar
             </button>
@@ -1055,11 +1072,11 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[144rem] flex-1 flex-col gap-[2.4rem] px-[2.4rem] py-[2.4rem] lg:flex-row">
-        <aside className="w-full shrink-0 lg:w-[26rem]">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-[1.5rem] px-[1.5rem] py-[1.5rem] lg:flex-row">
+        <aside className="w-full shrink-0 lg:w-[16.25rem]">
           <nav
             aria-label="Navigasi Properworks OS"
-            className="flex flex-row gap-[0.6rem] overflow-x-auto lg:flex-col"
+            className="flex flex-row flex-wrap gap-[0.375rem] lg:flex-col"
           >
             {visibleNav.map((item) => {
               const isActive = item.id === resolvedSection;
@@ -1069,7 +1086,7 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
                   type="button"
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setActiveSection(item.id)}
-                  className={`flex shrink-0 cursor-pointer items-center justify-between rounded-[0.5rem] px-[1.4rem] py-[1.05rem] text-left text-[1.4rem] font-medium transition ${
+                  className={`flex shrink-0 cursor-pointer items-center justify-between rounded-[0.3125rem] px-[0.875rem] py-[0.6563rem] text-left text-[0.9375rem] font-medium transition ${
                     isActive
                       ? "bg-[#eaff00] font-semibold text-black"
                       : "border border-white/10 bg-[#121215] text-white/80 hover:border-white/25 hover:text-white"
@@ -1078,7 +1095,7 @@ export default function StaffOsApp({ panels }: StaffOsAppProps) {
                   <span>{item.label}</span>
                   {item.phaseHint ? (
                     <span
-                      className={`ml-[0.8rem] font-mono text-[1rem] uppercase ${
+                      className={`ml-[0.5rem] font-mono text-[0.75rem] uppercase ${
                         isActive ? "text-black/70" : "text-white/45"
                       }`}
                     >

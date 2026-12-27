@@ -564,11 +564,11 @@ export default function BookingsPanel({
     : [];
 
   return (
-    <div className="space-y-[2rem]">
+    <div className="space-y-[1.25rem]">
       {banner ? (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
-          className={`rounded-[0.5rem] border px-[1.6rem] py-[1.2rem] text-[1.35rem] ${
+          className={`rounded-[0.3125rem] border px-[1rem] py-[0.75rem] text-[0.875rem] ${
             banner.kind === "error"
               ? "border-red-400/40 bg-red-500/15 text-red-100"
               : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -578,22 +578,22 @@ export default function BookingsPanel({
         </div>
       ) : null}
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.2rem]">
-        <div className="flex flex-wrap items-center justify-between gap-[1.2rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.375rem]">
+        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2rem] font-semibold text-white">
+            <h2 className="text-[1.25rem] font-semibold text-white">
               Booking, Antrean &amp; Kalender Workshop
             </h2>
-            <p className="mt-[0.4rem] text-[1.35rem] text-white/65">
+            <p className="mt-[0.25rem] text-[0.875rem] text-white/65">
               Konfirmasi dilakukan manual oleh staf setelah memeriksa kapasitas
               kalender workshop.
             </p>
           </div>
-          <div className="flex flex-wrap gap-[0.8rem]">
+          <div className="flex flex-wrap gap-[0.5rem]">
             <button
               type="button"
               onClick={() => void loadBookingsAndCalendar()}
-              className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.7rem] text-[1.3rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
+              className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.4375rem] text-[0.875rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
             >
               Muat Ulang
             </button>
@@ -601,7 +601,7 @@ export default function BookingsPanel({
               <button
                 type="button"
                 onClick={() => setShowWalkIn((v) => !v)}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.6rem] py-[0.75rem] text-[1.3rem] font-semibold text-black hover:bg-[#f4ff5c]"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1rem] py-[0.4688rem] text-[0.875rem] font-semibold text-black hover:bg-[#f4ff5c]"
               >
                 {showWalkIn ? "Tutup Form Booking" : "+ Input Booking Manual"}
               </button>
@@ -609,12 +609,12 @@ export default function BookingsPanel({
           </div>
         </div>
 
-        <div className="mt-[1.6rem] flex flex-wrap gap-[0.8rem]">
+        <div className="mt-[1rem] flex flex-wrap gap-[0.5rem]">
           {canReadCustomers ? (
             <button
               type="button"
               onClick={() => setSubTab("pending")}
-              className={`cursor-pointer rounded-[0.4rem] px-[1.4rem] py-[0.7rem] text-[1.3rem] font-medium ${
+              className={`cursor-pointer rounded-[0.25rem] px-[0.875rem] py-[0.4375rem] text-[0.875rem] font-medium ${
                 subTab === "pending"
                   ? "bg-[#eaff00] font-semibold text-black"
                   : "border border-white/15 bg-[#18181c] text-white/80 hover:border-white/30"
@@ -626,7 +626,7 @@ export default function BookingsPanel({
           <button
             type="button"
             onClick={() => setSubTab("all")}
-            className={`cursor-pointer rounded-[0.4rem] px-[1.4rem] py-[0.7rem] text-[1.3rem] font-medium ${
+            className={`cursor-pointer rounded-[0.25rem] px-[0.875rem] py-[0.4375rem] text-[0.875rem] font-medium ${
               subTab === "all"
                 ? "bg-[#eaff00] font-semibold text-black"
                 : "border border-white/15 bg-[#18181c] text-white/80 hover:border-white/30"
@@ -637,7 +637,7 @@ export default function BookingsPanel({
           <button
             type="button"
             onClick={() => setSubTab("calendar")}
-            className={`cursor-pointer rounded-[0.4rem] px-[1.4rem] py-[0.7rem] text-[1.3rem] font-medium ${
+            className={`cursor-pointer rounded-[0.25rem] px-[0.875rem] py-[0.4375rem] text-[0.875rem] font-medium ${
               subTab === "calendar"
                 ? "bg-[#eaff00] font-semibold text-black"
                 : "border border-white/15 bg-[#18181c] text-white/80 hover:border-white/30"
@@ -648,15 +648,15 @@ export default function BookingsPanel({
         </div>
 
         {subTab === "calendar" ? (
-          <div className="mt-[1.6rem] space-y-[1.2rem]">
-            <div className="rounded-[0.5rem] border border-amber-400/30 bg-amber-500/10 px-[1.4rem] py-[0.95rem] text-[1.3rem] text-amber-100">
+          <div className="mt-[1rem] space-y-[0.75rem]">
+            <div className="rounded-[0.3125rem] border border-amber-400/30 bg-amber-500/10 px-[0.875rem] py-[0.5937rem] text-[0.875rem] text-amber-100">
               Cek kapasitas bay secara manual sebelum konfirmasi. Kalender
               menampilkan pekerjaan lintas hari dan indikator bentrok sebagai
               peringatan visual saja (bukan pemblokiran otomatis).
             </div>
-            <div className="flex flex-wrap items-end gap-[1.2rem]">
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.2rem] text-white/70">
+            <div className="flex flex-wrap items-end gap-[0.75rem]">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/70">
                   Dari Tanggal (WIB)
                 </span>
                 <input
@@ -666,8 +666,8 @@ export default function BookingsPanel({
                   className="pw-input"
                 />
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.2rem] text-white/70">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/70">
                   Sampai Tanggal (WIB)
                 </span>
                 <input
@@ -684,23 +684,23 @@ export default function BookingsPanel({
         {showWalkIn && canWrite ? (
           <form
             onSubmit={handleCreateWalkIn}
-            className="mt-[2rem] space-y-[1.4rem] rounded-[0.6rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.8rem]"
+            className="mt-[1.25rem] space-y-[0.875rem] rounded-[0.375rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.125rem]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-[1rem]">
+            <div className="flex flex-wrap items-center justify-between gap-[0.625rem]">
               <div>
-                <h3 className="text-[1.7rem] font-semibold text-white">
+                <h3 className="text-[1.0625rem] font-semibold text-white">
                   Input Booking Manual
                 </h3>
-                <p className="mt-[0.2rem] text-[1.2rem] text-white/65">
+                <p className="mt-[0.125rem] text-[0.8125rem] text-white/65">
                   Semua perawatan wajib booking (WA / Telepon / Sales Dealer /
                   Walk-in)
                 </p>
               </div>
-              <div className="flex gap-[0.6rem]">
+              <div className="flex gap-[0.375rem]">
                 <button
                   type="button"
                   onClick={() => setWalkInMode("new")}
-                  className={`cursor-pointer rounded-[0.35rem] px-[1rem] py-[0.45rem] text-[1.2rem] ${
+                  className={`cursor-pointer rounded-[0.2187rem] px-[0.625rem] py-[0.2813rem] text-[0.8125rem] ${
                     walkInMode === "new"
                       ? "bg-[#eaff00] font-semibold text-black"
                       : "border border-white/15 text-white/75"
@@ -711,7 +711,7 @@ export default function BookingsPanel({
                 <button
                   type="button"
                   onClick={() => setWalkInMode("existing")}
-                  className={`cursor-pointer rounded-[0.35rem] px-[1rem] py-[0.45rem] text-[1.2rem] ${
+                  className={`cursor-pointer rounded-[0.2187rem] px-[0.625rem] py-[0.2813rem] text-[0.8125rem] ${
                     walkInMode === "existing"
                       ? "bg-[#eaff00] font-semibold text-black"
                       : "border border-white/15 text-white/75"
@@ -723,16 +723,16 @@ export default function BookingsPanel({
             </div>
 
             {walkInFromDraft ? (
-              <div className="rounded-[0.45rem] border border-sky-400/35 bg-sky-500/10 px-[1.2rem] py-[0.8rem] text-[1.25rem] text-sky-100">
+              <div className="rounded-[0.2813rem] border border-sky-400/35 bg-sky-500/10 px-[0.75rem] py-[0.5rem] text-[0.8125rem] text-sky-100">
                 Draft diisi otomatis oleh asisten. Periksa kapasitas kalender
                 secara manual sebelum menyimpan.
               </div>
             ) : null}
 
             {walkInMode === "existing" ? (
-              <div className="grid gap-[1.2rem] md:grid-cols-2">
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+              <div className="grid gap-[0.75rem] md:grid-cols-2">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Pelanggan *
                   </span>
                   <select
@@ -752,8 +752,8 @@ export default function BookingsPanel({
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Kendaraan
                   </span>
                   <select
@@ -771,9 +771,9 @@ export default function BookingsPanel({
                 </label>
               </div>
             ) : (
-              <div className="grid gap-[1.2rem] md:grid-cols-3">
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+              <div className="grid gap-[0.75rem] md:grid-cols-3">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Nama Pelanggan *
                   </span>
                   <input
@@ -784,8 +784,8 @@ export default function BookingsPanel({
                     className="pw-input"
                   />
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Nomor WA / Telepon *
                   </span>
                   <input
@@ -797,8 +797,8 @@ export default function BookingsPanel({
                     className="pw-input"
                   />
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Email (opsional)
                   </span>
                   <input
@@ -808,8 +808,8 @@ export default function BookingsPanel({
                     className="pw-input"
                   />
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Plat Nomor (opsional)
                   </span>
                   <input
@@ -820,8 +820,8 @@ export default function BookingsPanel({
                     className="pw-input"
                   />
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">
                     Merek &amp; Model
                   </span>
                   <input
@@ -833,8 +833,8 @@ export default function BookingsPanel({
                     className="pw-input"
                   />
                 </label>
-                <label className="grid gap-[0.4rem]">
-                  <span className="text-[1.25rem] text-white/75">Warna</span>
+                <label className="grid gap-[0.25rem]">
+                  <span className="text-[0.8125rem] text-white/75">Warna</span>
                   <input
                     type="text"
                     value={wiColor}
@@ -846,9 +846,11 @@ export default function BookingsPanel({
               </div>
             )}
 
-            <div className="grid gap-[1.2rem] md:grid-cols-2 lg:grid-cols-5">
-              <label className="grid gap-[0.4rem] lg:col-span-1">
-                <span className="text-[1.25rem] text-white/75">Layanan *</span>
+            <div className="grid gap-[0.75rem] md:grid-cols-2 lg:grid-cols-5">
+              <label className="grid gap-[0.25rem] lg:col-span-1">
+                <span className="text-[0.8125rem] text-white/75">
+                  Layanan *
+                </span>
                 <select
                   value={wiServiceName}
                   onChange={(e) => setWiServiceName(e.target.value)}
@@ -864,8 +866,8 @@ export default function BookingsPanel({
                   ) : null}
                 </select>
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Tgl Mulai *
                 </span>
                 <input
@@ -876,8 +878,8 @@ export default function BookingsPanel({
                   className="pw-input"
                 />
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Jam Mulai *
                 </span>
                 <input
@@ -888,8 +890,8 @@ export default function BookingsPanel({
                   className="pw-input"
                 />
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Est. Selesai Tgl *
                 </span>
                 <input
@@ -900,8 +902,8 @@ export default function BookingsPanel({
                   className="pw-input"
                 />
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Est. Selesai Jam *
                 </span>
                 <input
@@ -914,9 +916,9 @@ export default function BookingsPanel({
               </label>
             </div>
 
-            <div className="grid gap-[1.2rem] md:grid-cols-2">
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+            <div className="grid gap-[0.75rem] md:grid-cols-2">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Sumber Info / Kanal
                 </span>
                 <select
@@ -932,26 +934,26 @@ export default function BookingsPanel({
                   <option value="direct">Direct / Web</option>
                 </select>
               </label>
-              <div className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <div className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Permintaan Pick-up / Antar (Manual · D31)
                 </span>
-                <div className="flex flex-wrap items-center gap-[1.4rem] rounded-[0.45rem] border border-white/15 bg-[#121215] px-[1.2rem] py-[0.8rem] text-[1.25rem] text-white/85">
-                  <label className="flex cursor-pointer items-center gap-[0.6rem]">
+                <div className="flex flex-wrap items-center gap-[0.875rem] rounded-[0.2813rem] border border-white/15 bg-[#121215] px-[0.75rem] py-[0.5rem] text-[0.8125rem] text-white/85">
+                  <label className="flex cursor-pointer items-center gap-[0.375rem]">
                     <input
                       type="checkbox"
                       checked={wiPickupRequested}
                       onChange={(e) => setWiPickupRequested(e.target.checked)}
-                      className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+                      className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
                     />
                     <span>Pick-up</span>
                   </label>
-                  <label className="flex cursor-pointer items-center gap-[0.6rem]">
+                  <label className="flex cursor-pointer items-center gap-[0.375rem]">
                     <input
                       type="checkbox"
                       checked={wiDeliveryRequested}
                       onChange={(e) => setWiDeliveryRequested(e.target.checked)}
-                      className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+                      className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
                     />
                     <span>Antar Selesai</span>
                   </label>
@@ -960,8 +962,8 @@ export default function BookingsPanel({
             </div>
 
             {wiPickupRequested || wiDeliveryRequested ? (
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Catatan Lokasi Jemput/Antar (maks. 500 karakter — konfirmasi
                   manual staf)
                 </span>
@@ -976,8 +978,10 @@ export default function BookingsPanel({
               </label>
             ) : null}
 
-            <label className="grid gap-[0.4rem]">
-              <span className="text-[1.25rem] text-white/75">Catatan Staf</span>
+            <label className="grid gap-[0.25rem]">
+              <span className="text-[0.8125rem] text-white/75">
+                Catatan Staf
+              </span>
               <input
                 type="text"
                 value={wiNotes}
@@ -990,26 +994,26 @@ export default function BookingsPanel({
             {wiReusePrompt ? (
               <div
                 role="alert"
-                className="space-y-[0.8rem] rounded-[0.45rem] border border-amber-400/50 bg-amber-500/15 p-[1.2rem] text-[1.25rem] text-amber-100"
+                className="space-y-[0.5rem] rounded-[0.2813rem] border border-amber-400/50 bg-amber-500/15 p-[0.75rem] text-[0.8125rem] text-amber-100"
               >
                 <p>{wiReusePrompt}</p>
-                <label className="flex cursor-pointer items-center gap-[0.7rem] font-semibold text-white">
+                <label className="flex cursor-pointer items-center gap-[0.4375rem] font-semibold text-white">
                   <input
                     type="checkbox"
                     checked={wiConfirmReuse}
                     onChange={(e) => setWiConfirmReuse(e.target.checked)}
-                    className="h-[1.6rem] w-[1.6rem] accent-[#eaff00]"
+                    className="h-[1rem] w-[1rem] accent-[#eaff00]"
                   />
                   Ya, gunakan pelanggan terdaftar ini (nama lama tidak diubah)
                 </label>
               </div>
             ) : null}
 
-            <div className="flex flex-wrap gap-[1rem]">
+            <div className="flex flex-wrap gap-[0.625rem]">
               <button
                 type="submit"
                 disabled={savingWalkIn}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[0.85rem] text-[1.3rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.5313rem] text-[0.875rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
               >
                 {savingWalkIn ? "Menyimpan..." : "Simpan Booking Manual"}
               </button>
@@ -1020,7 +1024,7 @@ export default function BookingsPanel({
                   setWalkInFromDraft(false);
                   onClearPrefill?.();
                 }}
-                className="cursor-pointer rounded-[0.45rem] border border-white/20 px-[1.6rem] py-[0.85rem] text-[1.3rem] text-white"
+                className="cursor-pointer rounded-[0.2813rem] border border-white/20 px-[1rem] py-[0.5313rem] text-[0.875rem] text-white"
               >
                 Batal
               </button>
@@ -1029,9 +1033,9 @@ export default function BookingsPanel({
         ) : null}
       </section>
 
-      <div className="grid gap-[2rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-          <h3 className="text-[1.65rem] font-semibold text-white">
+      <div className="grid gap-[1.25rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+          <h3 className="text-[1.0312rem] font-semibold text-white">
             {subTab === "calendar"
               ? `Jadwal Kalender (${activeRows.length})`
               : subTab === "pending"
@@ -1039,15 +1043,15 @@ export default function BookingsPanel({
                 : `Semua Booking (${activeRows.length})`}
           </h3>
           {loading ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Memuat daftar booking...
             </p>
           ) : activeRows.length === 0 ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Tidak ada booking pada tampilan ini.
             </p>
           ) : (
-            <ul className="mt-[1.4rem] space-y-[0.9rem]">
+            <ul className="mt-[0.875rem] space-y-[0.5625rem]">
               {activeRows.map((item) => {
                 const statusInfo = STATUS_META[item.status];
                 const isSelected = item.id === selectedId;
@@ -1058,35 +1062,35 @@ export default function BookingsPanel({
                     <button
                       type="button"
                       onClick={() => setSelectedId(item.id)}
-                      className={`w-full cursor-pointer rounded-[0.55rem] border p-[1.3rem] text-left transition ${
+                      className={`w-full cursor-pointer rounded-[0.3438rem] border p-[0.8125rem] text-left transition ${
                         isSelected
                           ? "border-[#eaff00] bg-[#eaff00]/10"
                           : "border-white/10 bg-[#18181c] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                        <span className="font-mono text-[1.2rem] text-[#eaff00]">
+                      <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                        <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                           {item.reference_code}
                         </span>
                         <span
-                          className={`rounded-[0.3rem] px-[0.7rem] py-[0.2rem] font-mono text-[1.1rem] uppercase ${statusInfo.badgeClass}`}
+                          className={`rounded-[0.1875rem] px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] uppercase ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.label}
                         </span>
                       </div>
-                      <div className="mt-[0.4rem] text-[1.5rem] font-semibold text-white">
+                      <div className="mt-[0.25rem] text-[1rem] font-semibold text-white">
                         {item.service_name}
                         {item.plate_number ? ` · ${item.plate_number}` : ""}
                       </div>
                       {!hidePii ? (
-                        <div className="mt-[0.2rem] text-[1.25rem] text-white/75">
+                        <div className="mt-[0.125rem] text-[0.8125rem] text-white/75">
                           {item.customer_name || item.guest_name || "Tamu"}
                           {item.customer_phone || item.guest_phone
                             ? ` · ${item.customer_phone || item.guest_phone}`
                             : ""}
                         </div>
                       ) : null}
-                      <div className="mt-[0.45rem] text-[1.2rem] text-white/65">
+                      <div className="mt-[0.2813rem] text-[0.8125rem] text-white/65">
                         {formatWibDisplay(
                           item.confirmed_start_at || item.preferred_start_at,
                         )}
@@ -1094,36 +1098,36 @@ export default function BookingsPanel({
                           ? ` → ${formatWibDisplay(item.estimated_end_at)}`
                           : ""}
                       </div>
-                      <div className="mt-[0.5rem] flex flex-wrap gap-[0.5rem]">
-                        <span className="rounded-[0.25rem] border border-white/15 px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] text-white/65 uppercase">
+                      <div className="mt-[0.3125rem] flex flex-wrap gap-[0.3125rem]">
+                        <span className="rounded-[0.1563rem] border border-white/15 px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] text-white/65 uppercase">
                           {item.source === "walk_in"
                             ? "Input Staf"
                             : "Web Guest"}
                         </span>
                         {item.referral_channel ? (
                           <span
-                            className={`rounded-[0.25rem] border px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] uppercase ${REFERRAL_META[item.referral_channel].badgeClass}`}
+                            className={`rounded-[0.1563rem] border px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] uppercase ${REFERRAL_META[item.referral_channel].badgeClass}`}
                           >
                             {REFERRAL_META[item.referral_channel].label}
                           </span>
                         ) : null}
                         {item.pickup_requested ? (
-                          <span className="rounded-[0.25rem] border border-cyan-400/40 bg-cyan-500/15 px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] text-cyan-200 uppercase">
+                          <span className="rounded-[0.1563rem] border border-cyan-400/40 bg-cyan-500/15 px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] text-cyan-200 uppercase">
                             Pick-up
                           </span>
                         ) : null}
                         {item.delivery_requested ? (
-                          <span className="rounded-[0.25rem] border border-indigo-400/40 bg-indigo-500/15 px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] text-indigo-200 uppercase">
+                          <span className="rounded-[0.1563rem] border border-indigo-400/40 bg-indigo-500/15 px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] text-indigo-200 uppercase">
                             Antar
                           </span>
                         ) : null}
                         {calItem?.isMultiDay ? (
-                          <span className="rounded-[0.25rem] border border-purple-400/40 bg-purple-500/15 px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] text-purple-200 uppercase">
+                          <span className="rounded-[0.1563rem] border border-purple-400/40 bg-purple-500/15 px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] text-purple-200 uppercase">
                             Multi-hari
                           </span>
                         ) : null}
                         {calItem && calItem.overlapCount > 0 ? (
-                          <span className="rounded-[0.25rem] border border-amber-400/40 bg-amber-500/15 px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] text-amber-200">
+                          <span className="rounded-[0.1563rem] border border-amber-400/40 bg-amber-500/15 px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] text-amber-200">
                             Bentrok {calItem.overlapCount} jadwal — cek manual
                           </span>
                         ) : null}
@@ -1136,34 +1140,34 @@ export default function BookingsPanel({
           )}
         </section>
 
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
           {!selectedId ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Pilih salah satu booking untuk melihat detail, mencatat kontak WA
               manual, dan melakukan konfirmasi atau penjadwalan ulang.
             </p>
           ) : detailLoading || !detail ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Memuat detail booking...
             </p>
           ) : (
-            <div className="space-y-[2rem]">
-              <div className="flex flex-wrap items-start justify-between gap-[1rem]">
+            <div className="space-y-[1.25rem]">
+              <div className="flex flex-wrap items-start justify-between gap-[0.625rem]">
                 <div>
-                  <span className="font-mono text-[1.25rem] text-[#eaff00]">
+                  <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                     {detail.booking.reference_code} · v{detail.booking.version}
                   </span>
-                  <h3 className="mt-[0.3rem] text-[2rem] font-semibold text-white">
+                  <h3 className="mt-[0.1875rem] text-[1.25rem] font-semibold text-white">
                     {detail.booking.service_name}
                   </h3>
-                  <p className="mt-[0.2rem] text-[1.3rem] text-white/70">
+                  <p className="mt-[0.125rem] text-[0.875rem] text-white/70">
                     {detail.booking.plate_number
                       ? `${detail.booking.plate_number} — ${detail.booking.make_model || ""}`
                       : "Kendaraan belum ditautkan"}
                   </p>
                 </div>
                 <span
-                  className={`rounded-[0.35rem] px-[0.9rem] py-[0.3rem] font-mono text-[1.15rem] uppercase ${STATUS_META[detail.booking.status].badgeClass}`}
+                  className={`rounded-[0.2187rem] px-[0.5625rem] py-[0.1875rem] font-mono text-[0.75rem] uppercase ${STATUS_META[detail.booking.status].badgeClass}`}
                 >
                   {STATUS_META[detail.booking.status].label}
                 </span>
@@ -1172,7 +1176,7 @@ export default function BookingsPanel({
               {conflictAlert ? (
                 <div
                   role="alert"
-                  className="rounded-[0.5rem] border border-amber-400/50 bg-amber-500/15 p-[1.3rem] text-[1.3rem] text-amber-100"
+                  className="rounded-[0.3125rem] border border-amber-400/50 bg-amber-500/15 p-[0.8125rem] text-[0.875rem] text-amber-100"
                 >
                   <strong className="block font-semibold">
                     Konflik Pembaruan (409)
@@ -1181,27 +1185,27 @@ export default function BookingsPanel({
                   <button
                     type="button"
                     onClick={() => void loadBookingDetail(detail.booking.id)}
-                    className="mt-[0.8rem] block cursor-pointer rounded-[0.35rem] bg-amber-300 px-[1.1rem] py-[0.45rem] text-[1.2rem] font-semibold text-black"
+                    className="mt-[0.5rem] block cursor-pointer rounded-[0.2187rem] bg-amber-300 px-[0.6875rem] py-[0.2813rem] text-[0.8125rem] font-semibold text-black"
                   >
                     Muat Ulang Data Terbaru
                   </button>
                 </div>
               ) : null}
 
-              <div className="grid gap-[1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.4rem] text-[1.3rem] sm:grid-cols-2">
+              <div className="grid gap-[0.625rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.875rem] text-[0.875rem] sm:grid-cols-2">
                 <div>
-                  <span className="block text-[1.15rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Preferensi Diminta (WIB)
                   </span>
-                  <span className="mt-[0.2rem] block font-medium text-white">
+                  <span className="mt-[0.125rem] block font-medium text-white">
                     {formatWibDisplay(detail.booking.preferred_start_at)}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[1.15rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Jadwal Terkonfirmasi (WIB)
                   </span>
-                  <span className="mt-[0.2rem] block font-medium text-white">
+                  <span className="mt-[0.125rem] block font-medium text-white">
                     {detail.booking.confirmed_start_at
                       ? `${formatWibDisplay(detail.booking.confirmed_start_at)}${
                           detail.booking.estimated_end_at
@@ -1213,42 +1217,42 @@ export default function BookingsPanel({
                 </div>
                 {detail.booking.guest_notes ? (
                   <div className="sm:col-span-2">
-                    <span className="block text-[1.15rem] text-white/55 uppercase">
+                    <span className="block text-[0.75rem] text-white/55 uppercase">
                       Catatan Tamu
                     </span>
-                    <span className="mt-[0.2rem] block text-white/85">
+                    <span className="mt-[0.125rem] block text-white/85">
                       {detail.booking.guest_notes}
                     </span>
                   </div>
                 ) : null}
                 <div>
-                  <span className="block text-[1.15rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Sumber Info / Kanal
                   </span>
                   <span
-                    className={`mt-[0.3rem] inline-block rounded-[0.25rem] border px-[0.65rem] py-[0.15rem] font-mono text-[1.1rem] uppercase ${REFERRAL_META[detail.booking.referral_channel].badgeClass}`}
+                    className={`mt-[0.1875rem] inline-block rounded-[0.1563rem] border px-[0.4063rem] py-[0.0937rem] font-mono text-[0.75rem] uppercase ${REFERRAL_META[detail.booking.referral_channel].badgeClass}`}
                   >
                     {REFERRAL_META[detail.booking.referral_channel].label}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[1.15rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Opsi Pick-up / Antar (Konfirmasi Manual)
                   </span>
-                  <div className="mt-[0.3rem] flex flex-wrap gap-[0.5rem]">
+                  <div className="mt-[0.1875rem] flex flex-wrap gap-[0.3125rem]">
                     {detail.booking.pickup_requested ? (
-                      <span className="rounded-[0.25rem] border border-cyan-400/40 bg-cyan-500/15 px-[0.65rem] py-[0.15rem] font-mono text-[1.1rem] text-cyan-200 uppercase">
+                      <span className="rounded-[0.1563rem] border border-cyan-400/40 bg-cyan-500/15 px-[0.4063rem] py-[0.0937rem] font-mono text-[0.75rem] text-cyan-200 uppercase">
                         Pick-up Diminta
                       </span>
                     ) : null}
                     {detail.booking.delivery_requested ? (
-                      <span className="rounded-[0.25rem] border border-indigo-400/40 bg-indigo-500/15 px-[0.65rem] py-[0.15rem] font-mono text-[1.1rem] text-indigo-200 uppercase">
+                      <span className="rounded-[0.1563rem] border border-indigo-400/40 bg-indigo-500/15 px-[0.4063rem] py-[0.0937rem] font-mono text-[0.75rem] text-indigo-200 uppercase">
                         Antar Diminta
                       </span>
                     ) : null}
                     {!detail.booking.pickup_requested &&
                     !detail.booking.delivery_requested ? (
-                      <span className="text-[1.25rem] text-white/65">
+                      <span className="text-[0.8125rem] text-white/65">
                         Tidak diminta
                       </span>
                     ) : null}
@@ -1256,10 +1260,10 @@ export default function BookingsPanel({
                 </div>
                 {!hidePii && detail.booking.pickup_notes ? (
                   <div className="sm:col-span-2">
-                    <span className="block text-[1.15rem] text-white/55 uppercase">
+                    <span className="block text-[0.75rem] text-white/55 uppercase">
                       Catatan Lokasi Jemput/Antar (Khusus Staf · D31)
                     </span>
-                    <span className="mt-[0.2rem] block text-white/85">
+                    <span className="mt-[0.125rem] block text-white/85">
                       {detail.booking.pickup_notes}
                     </span>
                   </div>
@@ -1267,13 +1271,13 @@ export default function BookingsPanel({
               </div>
 
               {!hidePii && detail.whatsappLink ? (
-                <div className="rounded-[0.6rem] border border-emerald-400/30 bg-emerald-500/10 p-[1.4rem]">
-                  <div className="flex flex-wrap items-center justify-between gap-[1rem]">
+                <div className="rounded-[0.375rem] border border-emerald-400/30 bg-emerald-500/10 p-[0.875rem]">
+                  <div className="flex flex-wrap items-center justify-between gap-[0.625rem]">
                     <div>
-                      <strong className="block text-[1.4rem] text-emerald-100">
+                      <strong className="block text-[0.9375rem] text-emerald-100">
                         Kontak Manual WhatsApp
                       </strong>
-                      <span className="text-[1.2rem] text-emerald-100/80">
+                      <span className="text-[0.8125rem] text-emerald-100/80">
                         Membuka WA tidak otomatis mengonfirmasi jadwal (D16).
                       </span>
                     </div>
@@ -1281,13 +1285,13 @@ export default function BookingsPanel({
                       href={detail.whatsappLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-[0.4rem] bg-emerald-400 px-[1.4rem] py-[0.7rem] text-[1.3rem] font-semibold text-black hover:bg-emerald-300"
+                      className="rounded-[0.25rem] bg-emerald-400 px-[0.875rem] py-[0.4375rem] text-[0.875rem] font-semibold text-black hover:bg-emerald-300"
                     >
                       Buka WhatsApp
                     </a>
                   </div>
                   {detail.booking.customer_promo_opt_out ? (
-                    <p className="mt-[0.8rem] text-[1.2rem] font-semibold text-red-200">
+                    <p className="mt-[0.5rem] text-[0.8125rem] font-semibold text-red-200">
                       Perhatian: pelanggan ini berstatus OPT-OUT promo. Gunakan
                       kontak hanya untuk konfirmasi booking aktif.
                     </p>
@@ -1296,13 +1300,13 @@ export default function BookingsPanel({
               ) : null}
 
               {canWrite ? (
-                <div className="space-y-[1.2rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.5rem]">
-                  <h4 className="text-[1.5rem] font-semibold text-white">
+                <div className="space-y-[0.75rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.9375rem]">
+                  <h4 className="text-[1rem] font-semibold text-white">
                     Keputusan &amp; Jadwal Staf
                   </h4>
-                  <div className="grid gap-[1rem] sm:grid-cols-2">
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                  <div className="grid gap-[0.625rem] sm:grid-cols-2">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Tgl Mulai (WIB)
                       </span>
                       <input
@@ -1312,8 +1316,8 @@ export default function BookingsPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Jam Mulai (WIB)
                       </span>
                       <input
@@ -1323,8 +1327,8 @@ export default function BookingsPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Est. Selesai Tgl (WIB)
                       </span>
                       <input
@@ -1334,8 +1338,8 @@ export default function BookingsPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Est. Selesai Jam (WIB)
                       </span>
                       <input
@@ -1347,8 +1351,8 @@ export default function BookingsPanel({
                     </label>
                     {canReadCustomers ? (
                       <>
-                        <label className="grid gap-[0.35rem]">
-                          <span className="text-[1.2rem] text-white/70">
+                        <label className="grid gap-[0.2187rem]">
+                          <span className="text-[0.8125rem] text-white/70">
                             Tautkan Pelanggan
                           </span>
                           <select
@@ -1367,8 +1371,8 @@ export default function BookingsPanel({
                             ))}
                           </select>
                         </label>
-                        <label className="grid gap-[0.35rem]">
-                          <span className="text-[1.2rem] text-white/70">
+                        <label className="grid gap-[0.2187rem]">
+                          <span className="text-[0.8125rem] text-white/70">
                             Tautkan Kendaraan
                           </span>
                           <select
@@ -1388,9 +1392,9 @@ export default function BookingsPanel({
                     ) : null}
                   </div>
 
-                  <div className="grid gap-[1rem] sm:grid-cols-2">
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                  <div className="grid gap-[0.625rem] sm:grid-cols-2">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Sumber Info
                       </span>
                       <select
@@ -1408,30 +1412,30 @@ export default function BookingsPanel({
                         <option value="repeat">Pelanggan Berulang</option>
                       </select>
                     </label>
-                    <div className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <div className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Flag Pick-up / Antar (Manual · D31)
                       </span>
-                      <div className="flex flex-wrap items-center gap-[1.2rem] rounded-[0.45rem] border border-white/15 bg-[#121215] px-[1rem] py-[0.7rem] text-[1.2rem] text-white/85">
-                        <label className="flex cursor-pointer items-center gap-[0.5rem]">
+                      <div className="flex flex-wrap items-center gap-[0.75rem] rounded-[0.2813rem] border border-white/15 bg-[#121215] px-[0.625rem] py-[0.4375rem] text-[0.8125rem] text-white/85">
+                        <label className="flex cursor-pointer items-center gap-[0.3125rem]">
                           <input
                             type="checkbox"
                             checked={editPickupRequested}
                             onChange={(e) =>
                               setEditPickupRequested(e.target.checked)
                             }
-                            className="h-[1.45rem] w-[1.45rem] accent-[#eaff00]"
+                            className="h-[0.9062rem] w-[0.9062rem] accent-[#eaff00]"
                           />
                           <span>Pick-up</span>
                         </label>
-                        <label className="flex cursor-pointer items-center gap-[0.5rem]">
+                        <label className="flex cursor-pointer items-center gap-[0.3125rem]">
                           <input
                             type="checkbox"
                             checked={editDeliveryRequested}
                             onChange={(e) =>
                               setEditDeliveryRequested(e.target.checked)
                             }
-                            className="h-[1.45rem] w-[1.45rem] accent-[#eaff00]"
+                            className="h-[0.9062rem] w-[0.9062rem] accent-[#eaff00]"
                           />
                           <span>Antar</span>
                         </label>
@@ -1440,8 +1444,8 @@ export default function BookingsPanel({
                   </div>
 
                   {!hidePii ? (
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Catatan Lokasi Jemput/Antar (maks. 500 karakter)
                       </span>
                       <input
@@ -1455,8 +1459,8 @@ export default function BookingsPanel({
                     </label>
                   ) : null}
 
-                  <label className="grid gap-[0.35rem]">
-                    <span className="text-[1.2rem] text-white/70">
+                  <label className="grid gap-[0.2187rem]">
+                    <span className="text-[0.8125rem] text-white/70">
                       Catatan Staf
                     </span>
                     <textarea
@@ -1468,14 +1472,14 @@ export default function BookingsPanel({
                     />
                   </label>
 
-                  <div className="flex flex-wrap gap-[0.8rem]">
+                  <div className="flex flex-wrap gap-[0.5rem]">
                     {(detail.booking.status === "pending" ||
                       detail.booking.status === "rescheduled") && (
                       <button
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition("confirm")}
-                        className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.4rem] py-[0.7rem] text-[1.25rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[0.875rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
                       >
                         Konfirmasi Jadwal
                       </button>
@@ -1487,7 +1491,7 @@ export default function BookingsPanel({
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition("reschedule")}
-                        className="cursor-pointer rounded-[0.4rem] border border-sky-400/40 bg-sky-500/15 px-[1.3rem] py-[0.7rem] text-[1.25rem] text-sky-100 hover:bg-sky-500/25 disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] border border-sky-400/40 bg-sky-500/15 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-sky-100 hover:bg-sky-500/25 disabled:opacity-60"
                       >
                         Reschedule
                       </button>
@@ -1498,7 +1502,7 @@ export default function BookingsPanel({
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition("decline")}
-                        className="cursor-pointer rounded-[0.4rem] border border-red-400/40 bg-red-500/15 px-[1.3rem] py-[0.7rem] text-[1.25rem] text-red-100 hover:bg-red-500/25 disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] border border-red-400/40 bg-red-500/15 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-red-100 hover:bg-red-500/25 disabled:opacity-60"
                       >
                         Tolak
                       </button>
@@ -1510,7 +1514,7 @@ export default function BookingsPanel({
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition("cancel")}
-                        className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.3rem] py-[0.7rem] text-[1.25rem] text-white/80 hover:border-white/50 disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-white/80 hover:border-white/50 disabled:opacity-60"
                       >
                         Batalkan
                       </button>
@@ -1519,7 +1523,7 @@ export default function BookingsPanel({
                       <button
                         type="button"
                         onClick={() => onOpenCheckIn(detail.booking.id)}
-                        className="cursor-pointer rounded-[0.4rem] border border-[#eaff00]/50 px-[1.3rem] py-[0.7rem] text-[1.25rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
+                        className="cursor-pointer rounded-[0.25rem] border border-[#eaff00]/50 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
                       >
                         Check-in &amp; Buat WO
                       </button>
@@ -1529,13 +1533,13 @@ export default function BookingsPanel({
               ) : null}
 
               {canWrite ? (
-                <div className="space-y-[1.2rem]">
-                  <h4 className="text-[1.5rem] font-semibold text-white">
+                <div className="space-y-[0.75rem]">
+                  <h4 className="text-[1rem] font-semibold text-white">
                     Log Kontak Manual ({detail.contactLogs.length})
                   </h4>
                   <form
                     onSubmit={handleLogContact}
-                    className="grid gap-[1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.4rem] sm:grid-cols-[14rem_1fr]"
+                    className="grid gap-[0.625rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.875rem] sm:grid-cols-[14rem_1fr]"
                   >
                     <select
                       aria-label="Saluran kontak"
@@ -1572,7 +1576,7 @@ export default function BookingsPanel({
                       <button
                         type="submit"
                         disabled={loggingContact}
-                        className="cursor-pointer rounded-[0.4rem] bg-white/15 px-[1.4rem] py-[0.65rem] text-[1.25rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] bg-white/15 px-[0.875rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
                       >
                         {loggingContact ? "Menyimpan..." : "Catat Hasil Kontak"}
                       </button>
@@ -1580,29 +1584,29 @@ export default function BookingsPanel({
                   </form>
 
                   {detail.contactLogs.length > 0 ? (
-                    <ul className="space-y-[0.7rem]">
+                    <ul className="space-y-[0.4375rem]">
                       {detail.contactLogs.map((log) => (
                         <li
                           key={log.id}
-                          className="rounded-[0.5rem] border border-white/10 bg-[#18181c] px-[1.2rem] py-[0.9rem] text-[1.25rem]"
+                          className="rounded-[0.3125rem] border border-white/10 bg-[#18181c] px-[0.75rem] py-[0.5625rem] text-[0.8125rem]"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                            <span className="font-mono text-[1.1rem] text-[#eaff00] uppercase">
+                          <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                            <span className="font-mono text-[0.75rem] text-[#eaff00] uppercase">
                               {log.channel}
                             </span>
-                            <span className="font-mono text-[1.1rem] text-white/55">
+                            <span className="font-mono text-[0.75rem] text-white/55">
                               {formatWibDisplay(log.created_at)}
                             </span>
                           </div>
-                          <div className="mt-[0.3rem] font-medium text-white">
+                          <div className="mt-[0.1875rem] font-medium text-white">
                             {log.outcome}
                           </div>
                           {log.notes ? (
-                            <div className="mt-[0.15rem] text-white/70">
+                            <div className="mt-[0.0937rem] text-white/70">
                               {log.notes}
                             </div>
                           ) : null}
-                          <div className="mt-[0.25rem] text-[1.15rem] text-white/50">
+                          <div className="mt-[0.1563rem] text-[0.75rem] text-white/50">
                             Oleh:{" "}
                             {log.actor_name ||
                               log.actor_email ||

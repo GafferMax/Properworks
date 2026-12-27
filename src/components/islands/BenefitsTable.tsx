@@ -65,7 +65,7 @@ export default function BenefitsTable({ features, tiers, footnote }: Props) {
                 setSelectedId(tier.id);
                 window.dispatchEvent(new CustomEvent("lenis:refresh"));
               }}
-              className={`cursor-pointer rounded-[0.4rem] px-4 py-2.5 text-[1.35rem] font-semibold transition-colors ${
+              className={`cursor-pointer rounded-[0.25rem] px-4 py-2.5 text-[0.875rem] font-semibold transition-colors ${
                 isActive
                   ? "bg-yellow text-black"
                   : "border border-white/15 bg-white/5 text-white/80 hover:border-yellow/60 hover:text-white"
@@ -81,21 +81,21 @@ export default function BenefitsTable({ features, tiers, footnote }: Props) {
         id={`pw-tabpanel-${activeTier.id}`}
         role="tabpanel"
         aria-labelledby={`pw-tab-${activeTier.id}`}
-        className="mb-6 rounded-[0.45rem] border border-white/10 bg-white/[0.03] p-5"
+        className="mb-6 rounded-[0.2813rem] border border-white/10 bg-white/[0.03] p-5"
       >
         <div className="pw-index mb-1">{activeTier.tagline}</div>
-        <h3 className="m-0 text-[2.4rem] font-semibold text-white">
+        <h3 className="m-0 text-[1.5rem] font-semibold text-white">
           {activeTier.name}
         </h3>
-        <p className="mt-2 mb-0 max-w-[60ch] text-[1.45rem] text-white/75">
+        <p className="mt-2 mb-0 max-w-[60ch] text-[1rem] text-white/75">
           {activeTier.description}
         </p>
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[1.4rem]">
+        <table className="w-full border-collapse text-left text-[0.9375rem]">
           <thead>
-            <tr className="border-b border-white/15 text-[1.2rem] uppercase tracking-wider text-white/70">
+            <tr className="border-b border-white/15 text-[0.8125rem] uppercase tracking-wider text-white/70">
               <th className="py-3 pr-4 font-medium">Cakupan Pekerjaan</th>
               {tiers.map((tier) => (
                 <th
@@ -149,7 +149,7 @@ export default function BenefitsTable({ features, tiers, footnote }: Props) {
         </table>
       </div>
 
-      <p className="mt-5 mb-0 text-[1.25rem] text-white/70">{footnote}</p>
+      <p className="mt-5 mb-0 text-[0.8125rem] text-white/70">{footnote}</p>
     </div>
   );
 }

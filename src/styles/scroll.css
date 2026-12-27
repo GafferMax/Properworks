@@ -6,7 +6,7 @@ section[id],
 #membership-form,
 #space-rental-form,
 #pw-studio-info {
-  scroll-margin-top: clamp(4.5rem, 7vh, 7.5rem);
+  scroll-margin-top: clamp(2.8125rem, 7vh, 4.6875rem);
 }
 
 [data-scroll-wrapper],
@@ -52,7 +52,6 @@ html:not(.is-animating):not(.is-leaving):not(.is-rendering)
   }
 
   .pw-panel-surface,
-  .pw-r2-tile,
   .pw-arrow-swap svg,
   .pw-btn {
     transition-duration: 0.01ms !important;

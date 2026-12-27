@@ -1,4 +1,46 @@
+# Build & runtime outputs
 /dist/
 /node_modules/
 /.astro/
 /data/
+/coverage/
+/playwright-report/
+/test-results/
+
+# Secrets, local env & local SQLite databases
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# AI coding agent & local IDE folders (never commit or push)
+.claude/
+.codex/
+.cursor/
+.gemini/
+.qoder/
+.qoder-collab-runtime/
+.devin/
+.windsurf/
+.cline/
+.roo/
+.aider*
+.superpowers/
+.specstory/
+docs/superpowers/
+docs/plans/
+
+# Editor & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tsbuildinfo

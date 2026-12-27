@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard/overview/
 Disallow: /os/
 Disallow: /api/os/
 

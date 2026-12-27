@@ -1,6 +1,6 @@
 # Testing & Verification — `corporate/properworks`
 
-## Capsule-Local Verification
+## Capsule-Local Verification Sequence
 
 Run from `projects/corporate/properworks`:
 
@@ -13,11 +13,24 @@ node scripts/pnpm.mjs run test
 node scripts/deploy-dry-run.mjs
 ```
 
-### Suites (`87` tests via `node --test --test-concurrency=1`)
-1. `tests/capsule-paths.test.mjs` — Verifies SAFRS governance files, Astro source tree, standalone toolchain (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `astro.config.mjs`, `tsconfig.json`, `biome.jsonc`), legacy root `_astro/` purge, and 50/50 unique image mapping in `src/content/properworks.ts`.
-2. `tests/server-routes.test.mjs` — Boots `src/server-app.mjs` on an ephemeral port and verifies all 8 canonical Indonesian routes, all 6 `301` legacy redirects, `/sitemap.xml` & `/robots.txt`, SPDS truthfulness on `/dashboard/` (no unverified 5-star icons), HTTP `206` MP4 Range streaming, all 3 `GET /api/*` JSON fixtures, both `POST /api/*` endpoints (validation, honeypot, bounded `429` rate limiter), path-traversal protection, and Vercel serverless handlers (`api/*.js`).
-3. `tests/standalone-contract.test.mjs` — Validates `project.contract.json` (including real `lint` & `typecheck` commands), pinned `Dockerfile`, deterministic `dist/` build output, built-server HTTP smoke, and tamper rejection in `scripts/deploy-dry-run.mjs`.
+### Automated Test Suites (`155` tests via `node --test --test-concurrency=1`)
 
-## Standalone Isolated Extraction Proof
+1. `tests/capsule-paths.test.mjs` — Verifies required SAFRS files, Astro source tree, standalone toolchain, legacy `_astro/` purge, and 50/50 unique studio image mapping with zero orphaned images in `public/images/`.
+2. `tests/server-routes.test.mjs` — Verifies all 8 canonical public routes, 6 `301` legacy redirects, `/dashboard/overview/` & `/os/` (`noindex`, security headers), `/sitemap.xml` & `/robots.txt`, SPDS truthfulness, HTTP `206` MP4 Range streaming, JSON fixtures, POST validation/rate-limiting, path-traversal guards, Vercel serverless handlers, and Modern Web Guidance typography invariants (no root `font-size` override, no `px` font-size, no sub-`0.75rem` text, no pure-`vw` `clamp()`, `<meta name="text-scale" content="scale">` across pages & invoice print HTML).
+3. `tests/standalone-contract.test.mjs` — Validates `project.contract.json`, pinned `Dockerfile`, deterministic `dist/` build output, isolated `dist/server.js` HTTP smoke (`/`, `/dashboard/overview/`, `/os/`, `/api/os/auth/me`), and tamper rejection in `scripts/deploy-dry-run.mjs`.
+4. `tests/os-phase1-foundation.test.mjs` — SQLite migrations, synthetic seeding & production seed guard, auth sessions, CSRF, RBAC (`owner`/`staff`/`technician`), audit logs, and hot backup/restore (`U11`).
+5. `tests/os-phase2-booking-crm.test.mjs` — Public & walk-in booking persistence, WIB time handling, pending queue transitions, manual WA contact logs, multi-day calendar, and CRM/vehicle/consent (`U01`–`U06`).
+6. `tests/os-phase2b-client-alignment.test.mjs` — Verified Wash/Coating/PPF workflows, G2 readiness gaps, `referral_channel` & manual pickup notes with technician PII redaction, and SPDS truthfulness guards.
+7. `tests/os-phase3-wo-invoice-payment.test.mjs` — Atomic check-in Work Orders, approval/QC/handover gates, Draft/Final immutable invoices, binary `%PDF-1.4` & Print HTML, manual full/partial payments with overpay/duplicate guards, voiding, and dashboard revenue analytics (`U07`–`U09`).
+8. `tests/os-phase4-dashboard-agent.test.mjs` — Operational summary (`U10`), PIC Knowledge Base CRUD (`v5`), and read-only Internal AI Agent (`U14a`–`U14c`) including 6 allowlisted RBAC tools, draft-only handoffs, opt-out guard, `CLIENT_DATA_GAPS` honest refusal, prompt-injection block, PII redaction, budget limit, and `fallback_manual` mode.
 
-Copy `projects/corporate/properworks` (excluding `node_modules/`, `dist/`, `.astro/`) to an isolated temp directory outside the monorepo and execute all 6 commands above (`install` → `typecheck` → `lint` → `build` → `test` → `deploy-dry-run`) to prove zero coupling to the enclosing repository.
+## Standalone Extraction Verification
+
+From the monorepo root (or a clean worktree without unrelated untracked projects):
+
+```bash
+pnpm project:status corporate/properworks
+pnpm project:verify corporate/properworks
+```
+
+Note: always pass `--test-concurrency=1` when running `server-routes.test.mjs` alongside `standalone-contract.test.mjs`, because `standalone-contract.test.mjs` rebuilds `dist/` during deterministic tamper tests.

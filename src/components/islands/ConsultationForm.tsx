@@ -112,7 +112,7 @@ export default function ConsultationForm() {
     >
       <div className="grid gap-5 md:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Nama Lengkap *
           </span>
           <input
@@ -126,7 +126,7 @@ export default function ConsultationForm() {
           />
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Email *
           </span>
           <input
@@ -143,7 +143,7 @@ export default function ConsultationForm() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Nomor WhatsApp / Telepon *
           </span>
           <input
@@ -157,7 +157,7 @@ export default function ConsultationForm() {
           />
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Kontak Pilihan *
           </span>
           <select
@@ -175,7 +175,7 @@ export default function ConsultationForm() {
       </div>
 
       <label className="grid gap-2">
-        <span className="text-[1.3rem] font-medium text-white/85">
+        <span className="text-[0.875rem] font-medium text-white/85">
           Layanan yang Diminati
         </span>
         <select
@@ -206,7 +206,7 @@ export default function ConsultationForm() {
       {feedback && (
         <div
           role={status === "error" ? "alert" : "status"}
-          className={`rounded-[0.45rem] border p-4 text-[1.35rem] ${
+          className={`rounded-[0.2813rem] border p-4 text-[0.875rem] ${
             status === "success"
               ? "border-yellow/60 bg-yellow/10 text-white"
               : "border-red-400/60 bg-red-500/15 text-red-100"

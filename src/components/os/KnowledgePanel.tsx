@@ -198,14 +198,14 @@ export default function KnowledgePanel({
   }
 
   return (
-    <div className="space-y-[2.4rem]">
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <div className="flex flex-wrap items-start justify-between gap-[1.2rem]">
+    <div className="space-y-[1.5rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <div className="flex flex-wrap items-start justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2.2rem] font-semibold text-white">
+            <h2 className="text-[1.375rem] font-semibold text-white">
               Knowledge Base (SOP, FAQ &amp; Kebijakan Resmi)
             </h2>
-            <p className="mt-[0.5rem] text-[1.4rem] text-white/70">
+            <p className="mt-[0.3125rem] text-[0.9375rem] text-white/70">
               Sumber resmi internal yang dibaca AI Agent. Draf awal berasal dari
               jawaban klien 27 Des 2026 dan menunggu validasi PIC pada G2.
             </p>
@@ -218,7 +218,7 @@ export default function KnowledgePanel({
                 setEditingId(null);
                 setBanner(null);
               }}
-              className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.5rem] py-[0.8rem] text-[1.35rem] font-semibold text-black transition hover:bg-[#f4ff5c]"
+              className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[0.9375rem] py-[0.5rem] text-[0.875rem] font-semibold text-black transition hover:bg-[#f4ff5c]"
             >
               {showCreate ? "Tutup Form" : "+ Artikel Baru"}
             </button>
@@ -228,7 +228,7 @@ export default function KnowledgePanel({
         {banner ? (
           <div
             role={banner.kind === "error" ? "alert" : "status"}
-            className={`mt-[1.6rem] rounded-[0.5rem] border px-[1.4rem] py-[1rem] text-[1.35rem] ${
+            className={`mt-[1rem] rounded-[0.3125rem] border px-[0.875rem] py-[0.625rem] text-[0.875rem] ${
               banner.kind === "error"
                 ? "border-red-400/40 bg-red-500/15 text-red-100"
                 : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -240,7 +240,7 @@ export default function KnowledgePanel({
 
         <form
           onSubmit={handleSearch}
-          className="mt-[1.8rem] flex flex-wrap items-center gap-[1rem]"
+          className="mt-[1.125rem] flex flex-wrap items-center gap-[0.625rem]"
         >
           <input
             type="search"
@@ -248,7 +248,7 @@ export default function KnowledgePanel({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari SOP coating, wash, keberatan mahal..."
-            className="pw-input min-w-[24rem] flex-1"
+            className="pw-input min-w-[15rem] flex-1"
           />
           <select
             aria-label="Filter kategori"
@@ -268,7 +268,7 @@ export default function KnowledgePanel({
           </select>
           <button
             type="submit"
-            className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/10 px-[1.5rem] py-[0.9rem] text-[1.35rem] font-medium text-white hover:border-[#eaff00] hover:text-[#eaff00]"
+            className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/10 px-[0.9375rem] py-[0.5625rem] text-[0.875rem] font-medium text-white hover:border-[#eaff00] hover:text-[#eaff00]"
           >
             Cari
           </button>
@@ -280,7 +280,7 @@ export default function KnowledgePanel({
                 setCategoryFilter("");
                 void loadArticles("", "");
               }}
-              className="cursor-pointer rounded-[0.4rem] border border-white/10 px-[1.2rem] py-[0.9rem] text-[1.3rem] text-white/70 hover:text-white"
+              className="cursor-pointer rounded-[0.25rem] border border-white/10 px-[0.75rem] py-[0.5625rem] text-[0.875rem] text-white/70 hover:text-white"
             >
               Reset
             </button>
@@ -289,19 +289,19 @@ export default function KnowledgePanel({
       </section>
 
       {canWrite && showCreate ? (
-        <section className="rounded-[0.8rem] border border-[#eaff00]/30 bg-[#121215] p-[2.4rem]">
-          <h3 className="text-[1.8rem] font-semibold text-white">
+        <section className="rounded-[0.5rem] border border-[#eaff00]/30 bg-[#121215] p-[1.5rem]">
+          <h3 className="text-[1.125rem] font-semibold text-white">
             Buat Artikel Knowledge Base Baru
           </h3>
           <form
             onSubmit={handleCreate}
-            className="mt-[1.6rem] space-y-[1.4rem]"
+            className="mt-[1rem] space-y-[0.875rem]"
           >
-            <div className="grid gap-[1.4rem] md:grid-cols-3">
+            <div className="grid gap-[0.875rem] md:grid-cols-3">
               <div>
                 <label
                   htmlFor="kb-c-slug"
-                  className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                  className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
                 >
                   Slug Unik
                 </label>
@@ -317,7 +317,7 @@ export default function KnowledgePanel({
               <div>
                 <label
                   htmlFor="kb-c-category"
-                  className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                  className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
                 >
                   Kategori
                 </label>
@@ -338,7 +338,7 @@ export default function KnowledgePanel({
               <div>
                 <label
                   htmlFor="kb-c-version"
-                  className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                  className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
                 >
                   Versi
                 </label>
@@ -355,7 +355,7 @@ export default function KnowledgePanel({
             <div>
               <label
                 htmlFor="kb-c-title"
-                className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
               >
                 Judul Artikel
               </label>
@@ -371,7 +371,7 @@ export default function KnowledgePanel({
             <div>
               <label
                 htmlFor="kb-c-content"
-                className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
               >
                 Isi Dokumen
               </label>
@@ -385,7 +385,7 @@ export default function KnowledgePanel({
                 className="pw-input"
               />
             </div>
-            <label className="flex items-center gap-[0.8rem] text-[1.3rem] text-white/85">
+            <label className="flex items-center gap-[0.5rem] text-[0.875rem] text-white/85">
               <input
                 type="checkbox"
                 checked={cVerified}
@@ -393,18 +393,18 @@ export default function KnowledgePanel({
               />
               Sudah diverifikasi oleh PIC Properworks
             </label>
-            <div className="flex gap-[1rem]">
+            <div className="flex gap-[0.625rem]">
               <button
                 type="submit"
                 disabled={saving}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.6rem] py-[0.85rem] text-[1.35rem] font-semibold text-black disabled:opacity-60"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1rem] py-[0.5313rem] text-[0.875rem] font-semibold text-black disabled:opacity-60"
               >
                 {saving ? "Menyimpan..." : "Simpan Artikel"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="cursor-pointer rounded-[0.45rem] border border-white/15 px-[1.4rem] py-[0.85rem] text-[1.35rem] text-white/80"
+                className="cursor-pointer rounded-[0.2813rem] border border-white/15 px-[0.875rem] py-[0.5313rem] text-[0.875rem] text-white/80"
               >
                 Batal
               </button>
@@ -414,19 +414,19 @@ export default function KnowledgePanel({
       ) : null}
 
       {canWrite && editingId ? (
-        <section className="rounded-[0.8rem] border border-sky-400/35 bg-[#121215] p-[2.4rem]">
-          <h3 className="text-[1.8rem] font-semibold text-white">
+        <section className="rounded-[0.5rem] border border-sky-400/35 bg-[#121215] p-[1.5rem]">
+          <h3 className="text-[1.125rem] font-semibold text-white">
             Edit Artikel Knowledge Base
           </h3>
           <form
             onSubmit={handleUpdate}
-            className="mt-[1.6rem] space-y-[1.4rem]"
+            className="mt-[1rem] space-y-[0.875rem]"
           >
-            <div className="grid gap-[1.4rem] md:grid-cols-3">
+            <div className="grid gap-[0.875rem] md:grid-cols-3">
               <div className="md:col-span-2">
                 <label
                   htmlFor="kb-e-title"
-                  className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                  className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
                 >
                   Judul
                 </label>
@@ -441,7 +441,7 @@ export default function KnowledgePanel({
               <div>
                 <label
                   htmlFor="kb-e-version"
-                  className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                  className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
                 >
                   Versi
                 </label>
@@ -457,7 +457,7 @@ export default function KnowledgePanel({
             <div>
               <label
                 htmlFor="kb-e-content"
-                className="mb-[0.5rem] block text-[1.25rem] font-semibold text-white/80"
+                className="mb-[0.3125rem] block text-[0.8125rem] font-semibold text-white/80"
               >
                 Isi Dokumen
               </label>
@@ -470,8 +470,8 @@ export default function KnowledgePanel({
                 className="pw-input"
               />
             </div>
-            <div className="flex flex-wrap gap-[2rem] text-[1.3rem] text-white/85">
-              <label className="flex items-center gap-[0.8rem]">
+            <div className="flex flex-wrap gap-[1.25rem] text-[0.875rem] text-white/85">
+              <label className="flex items-center gap-[0.5rem]">
                 <input
                   type="checkbox"
                   checked={eVerified}
@@ -479,7 +479,7 @@ export default function KnowledgePanel({
                 />
                 Terverifikasi PIC
               </label>
-              <label className="flex items-center gap-[0.8rem]">
+              <label className="flex items-center gap-[0.5rem]">
                 <input
                   type="checkbox"
                   checked={eActive}
@@ -488,18 +488,18 @@ export default function KnowledgePanel({
                 Artikel Aktif
               </label>
             </div>
-            <div className="flex gap-[1rem]">
+            <div className="flex gap-[0.625rem]">
               <button
                 type="submit"
                 disabled={saving}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.6rem] py-[0.85rem] text-[1.35rem] font-semibold text-black disabled:opacity-60"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1rem] py-[0.5313rem] text-[0.875rem] font-semibold text-black disabled:opacity-60"
               >
                 {saving ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
               <button
                 type="button"
                 onClick={() => setEditingId(null)}
-                className="cursor-pointer rounded-[0.45rem] border border-white/15 px-[1.4rem] py-[0.85rem] text-[1.35rem] text-white/80"
+                className="cursor-pointer rounded-[0.2813rem] border border-white/15 px-[0.875rem] py-[0.5313rem] text-[0.875rem] text-white/80"
               >
                 Batal
               </button>
@@ -508,13 +508,13 @@ export default function KnowledgePanel({
         </section>
       ) : null}
 
-      <section className="space-y-[1.4rem]">
+      <section className="space-y-[0.875rem]">
         {loading ? (
-          <p className="text-[1.4rem] text-white/65">
+          <p className="text-[0.9375rem] text-white/65">
             Memuat dokumen Knowledge Base...
           </p>
         ) : articles.length === 0 ? (
-          <div className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem] text-[1.4rem] text-white/65">
+          <div className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem] text-[0.9375rem] text-white/65">
             Tidak ada artikel yang cocok dengan pencarian Anda. Konfirmasi ke
             PIC sebelum memberikan informasi baru ke pelanggan.
           </div>
@@ -525,26 +525,26 @@ export default function KnowledgePanel({
               <article
                 id={`kb-article-${article.id}`}
                 key={article.id}
-                className={`rounded-[0.8rem] border bg-[#121215] p-[2.2rem] ${
+                className={`rounded-[0.5rem] border bg-[#121215] p-[1.375rem] ${
                   isFocused ? "border-[#eaff00]" : "border-white/10"
                 }`}
               >
-                <div className="flex flex-wrap items-start justify-between gap-[1rem]">
+                <div className="flex flex-wrap items-start justify-between gap-[0.625rem]">
                   <div>
-                    <div className="flex flex-wrap items-center gap-[0.8rem]">
+                    <div className="flex flex-wrap items-center gap-[0.5rem]">
                       {isFocused ? (
-                        <span className="rounded-[0.25rem] bg-[#eaff00] px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] font-semibold text-black uppercase">
+                        <span className="rounded-[0.1563rem] bg-[#eaff00] px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] font-semibold text-black uppercase">
                           Dirujuk AI Agent
                         </span>
                       ) : null}
-                      <span className="rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] text-white/80 uppercase">
+                      <span className="rounded-[0.1563rem] border border-white/15 bg-white/5 px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] text-white/80 uppercase">
                         {CATEGORY_LABELS[article.category]}
                       </span>
-                      <span className="rounded-[0.25rem] border border-[#eaff00]/35 bg-[#eaff00]/10 px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] text-[#eaff00]">
+                      <span className="rounded-[0.1563rem] border border-[#eaff00]/35 bg-[#eaff00]/10 px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] text-[#eaff00]">
                         v{article.version}
                       </span>
                       <span
-                        className={`rounded-[0.25rem] px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] uppercase ${
+                        className={`rounded-[0.1563rem] px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] uppercase ${
                           article.verified_by_pic
                             ? "border border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
                             : "border border-amber-400/35 bg-amber-500/15 text-amber-200"
@@ -555,15 +555,15 @@ export default function KnowledgePanel({
                           : "Draf — Menunggu G2"}
                       </span>
                       {!article.active ? (
-                        <span className="rounded-[0.25rem] bg-red-500/20 px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] text-red-200 uppercase">
+                        <span className="rounded-[0.1563rem] bg-red-500/20 px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] text-red-200 uppercase">
                           Nonaktif
                         </span>
                       ) : null}
                     </div>
-                    <h3 className="mt-[1rem] text-[1.8rem] font-semibold text-white">
+                    <h3 className="mt-[0.625rem] text-[1.125rem] font-semibold text-white">
                       {article.title}
                     </h3>
-                    <p className="mt-[0.3rem] font-mono text-[1.1rem] text-white/50">
+                    <p className="mt-[0.1875rem] font-mono text-[0.75rem] text-white/50">
                       {article.slug} · Diperbarui:{" "}
                       {formatWibDisplay(article.updated_at)}
                     </p>
@@ -572,13 +572,13 @@ export default function KnowledgePanel({
                     <button
                       type="button"
                       onClick={() => startEdit(article)}
-                      className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
+                      className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
                     >
                       Edit Versi
                     </button>
                   ) : null}
                 </div>
-                <pre className="mt-[1.4rem] whitespace-pre-wrap rounded-[0.5rem] border border-white/5 bg-[#18181c] p-[1.4rem] font-sans text-[1.35rem] leading-[1.6] text-white/85">
+                <pre className="mt-[0.875rem] whitespace-pre-wrap rounded-[0.3125rem] border border-white/5 bg-[#18181c] p-[0.875rem] font-sans text-[0.875rem] leading-[1.6] text-white/85">
                   {article.content}
                 </pre>
               </article>

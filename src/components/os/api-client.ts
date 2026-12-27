@@ -763,6 +763,31 @@ export function formatIdr(amount: number): string {
   }).format(amount);
 }
 
+export function formatIdrCompact(amount: number): string {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? "-" : "";
+  if (abs >= 1_000_000_000) {
+    return `${sign}Rp${(abs / 1_000_000_000).toFixed(1).replace(/\.0$/u, "").replace(".", ",")}M`;
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}Rp${(abs / 1_000_000).toFixed(1).replace(/\.0$/u, "").replace(".", ",")}jt`;
+  }
+  if (abs >= 1_000) {
+    return `${sign}Rp${Math.round(abs / 1_000)}rb`;
+  }
+  return `${sign}Rp${abs}`;
+}
+
+export function generateIdempotencyKey(prefix = "key"): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return `${prefix}-${crypto.randomUUID()}`;
+  }
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function resolveManualPickupNotes(
   pickupRequested: boolean,
   deliveryRequested: boolean,

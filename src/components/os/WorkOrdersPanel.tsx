@@ -486,11 +486,11 @@ export default function WorkOrdersPanel({
   }
 
   return (
-    <div className="space-y-[2rem]">
+    <div className="space-y-[1.25rem]">
       {banner ? (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
-          className={`rounded-[0.5rem] border px-[1.6rem] py-[1.2rem] text-[1.35rem] ${
+          className={`rounded-[0.3125rem] border px-[1rem] py-[0.75rem] text-[0.875rem] ${
             banner.kind === "error"
               ? "border-red-400/40 bg-red-500/15 text-red-100"
               : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -500,20 +500,20 @@ export default function WorkOrdersPanel({
         </div>
       ) : null}
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-        <div className="flex flex-wrap items-center justify-between gap-[1.2rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2rem] font-semibold text-white">
+            <h2 className="text-[1.25rem] font-semibold text-white">
               Work Order &amp; QC Workshop
             </h2>
-            <p className="mt-[0.35rem] text-[1.3rem] text-white/65">
+            <p className="mt-[0.2187rem] text-[0.875rem] text-white/65">
               WO dibuat hanya saat kendaraan benar-benar check-in (D27), tanpa
               log perpindahan bay atau unggah foto (D31).
             </p>
           </div>
 
           {canCheckIn ? (
-            <div className="flex flex-wrap gap-[0.8rem]">
+            <div className="flex flex-wrap gap-[0.5rem]">
               <button
                 type="button"
                 onClick={() => {
@@ -522,7 +522,7 @@ export default function WorkOrdersPanel({
                   );
                   setCiIdempotencyKey(crypto.randomUUID());
                 }}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.4rem] py-[0.8rem] text-[1.3rem] font-semibold text-black hover:bg-[#f4ff5c]"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[0.875rem] py-[0.5rem] text-[0.875rem] font-semibold text-black hover:bg-[#f4ff5c]"
               >
                 + Check-in dari Booking
               </button>
@@ -534,7 +534,7 @@ export default function WorkOrdersPanel({
                   );
                   setCiIdempotencyKey(crypto.randomUUID());
                 }}
-                className="cursor-pointer rounded-[0.45rem] border border-[#eaff00]/50 px-[1.4rem] py-[0.8rem] text-[1.3rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
+                className="cursor-pointer rounded-[0.2813rem] border border-[#eaff00]/50 px-[0.875rem] py-[0.5rem] text-[0.875rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
               >
                 + Check-in Walk-in
               </button>
@@ -542,7 +542,7 @@ export default function WorkOrdersPanel({
           ) : null}
         </div>
 
-        <div className="mt-[1.6rem] flex flex-wrap items-center gap-[0.8rem]">
+        <div className="mt-[1rem] flex flex-wrap items-center gap-[0.5rem]">
           {[
             ["", "Semua"],
             ["checked_in", "Check-in"],
@@ -556,7 +556,7 @@ export default function WorkOrdersPanel({
               key={value || "all"}
               type="button"
               onClick={() => setStatusFilter(value)}
-              className={`cursor-pointer rounded-[0.4rem] px-[1.2rem] py-[0.6rem] text-[1.25rem] font-medium transition ${
+              className={`cursor-pointer rounded-[0.25rem] px-[0.75rem] py-[0.375rem] text-[0.8125rem] font-medium transition ${
                 statusFilter === value
                   ? "bg-[#eaff00] font-semibold text-black"
                   : "border border-white/15 bg-white/5 text-white/80 hover:border-white/30"
@@ -565,12 +565,12 @@ export default function WorkOrdersPanel({
               {label}
             </button>
           ))}
-          <label className="ml-[0.6rem] flex cursor-pointer items-center gap-[0.6rem] text-[1.25rem] text-white/80">
+          <label className="ml-[0.375rem] flex cursor-pointer items-center gap-[0.375rem] text-[0.8125rem] text-white/80">
             <input
               type="checkbox"
               checked={overdueOnly}
               onChange={(e) => setOverdueOnly(e.target.checked)}
-              className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+              className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
             />
             <span>Terlambat saja</span>
           </label>
@@ -579,13 +579,13 @@ export default function WorkOrdersPanel({
         {showCheckInMode === "booking" && canCheckIn ? (
           <form
             onSubmit={handleCheckInBooking}
-            className="mt-[1.8rem] space-y-[1.2rem] rounded-[0.6rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.8rem]"
+            className="mt-[1.125rem] space-y-[0.75rem] rounded-[0.375rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.125rem]"
           >
-            <h3 className="text-[1.6rem] font-semibold text-white">
+            <h3 className="text-[1rem] font-semibold text-white">
               Check-in Kendaraan dari Booking Dikonfirmasi
             </h3>
-            <label className="grid gap-[0.4rem]">
-              <span className="text-[1.25rem] text-white/75">
+            <label className="grid gap-[0.25rem]">
+              <span className="text-[0.8125rem] text-white/75">
                 Pilih Booking *
               </span>
               <select
@@ -603,11 +603,11 @@ export default function WorkOrdersPanel({
                 ))}
               </select>
             </label>
-            <div className="flex flex-wrap gap-[0.8rem]">
+            <div className="flex flex-wrap gap-[0.5rem]">
               <button
                 type="submit"
                 disabled={submittingCheckIn}
-                className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.6rem] py-[0.8rem] text-[1.3rem] font-semibold text-black disabled:opacity-60"
+                className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[1rem] py-[0.5rem] text-[0.875rem] font-semibold text-black disabled:opacity-60"
               >
                 {submittingCheckIn
                   ? "Memproses..."
@@ -619,7 +619,7 @@ export default function WorkOrdersPanel({
                   setShowCheckInMode("none");
                   onClearInitialBooking?.();
                 }}
-                className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.4rem] py-[0.8rem] text-[1.3rem] text-white"
+                className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.875rem] py-[0.5rem] text-[0.875rem] text-white"
               >
                 Batal
               </button>
@@ -630,14 +630,14 @@ export default function WorkOrdersPanel({
         {showCheckInMode === "walkin" && canCheckIn ? (
           <form
             onSubmit={handleCheckInWalkIn}
-            className="mt-[1.8rem] space-y-[1.2rem] rounded-[0.6rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.8rem]"
+            className="mt-[1.125rem] space-y-[0.75rem] rounded-[0.375rem] border border-[#eaff00]/30 bg-[#18181c] p-[1.125rem]"
           >
-            <h3 className="text-[1.6rem] font-semibold text-white">
+            <h3 className="text-[1rem] font-semibold text-white">
               Check-in Walk-in Langsung (Tanpa Booking Web)
             </h3>
-            <div className="grid gap-[1.2rem] md:grid-cols-2">
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+            <div className="grid gap-[0.75rem] md:grid-cols-2">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Pelanggan *
                 </span>
                 <select
@@ -657,8 +657,8 @@ export default function WorkOrdersPanel({
                   ))}
                 </select>
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Kendaraan *
                 </span>
                 <select
@@ -675,8 +675,8 @@ export default function WorkOrdersPanel({
                   ))}
                 </select>
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">Layanan</span>
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">Layanan</span>
                 <select
                   value={ciServiceId}
                   onChange={(e) => setCiServiceId(e.target.value)}
@@ -690,8 +690,8 @@ export default function WorkOrdersPanel({
                   ))}
                 </select>
               </label>
-              <label className="grid gap-[0.4rem]">
-                <span className="text-[1.25rem] text-white/75">
+              <label className="grid gap-[0.25rem]">
+                <span className="text-[0.8125rem] text-white/75">
                   Ringkasan Pekerjaan
                 </span>
                 <input
@@ -703,18 +703,18 @@ export default function WorkOrdersPanel({
                 />
               </label>
             </div>
-            <div className="flex flex-wrap gap-[0.8rem]">
+            <div className="flex flex-wrap gap-[0.5rem]">
               <button
                 type="submit"
                 disabled={submittingCheckIn}
-                className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.6rem] py-[0.8rem] text-[1.3rem] font-semibold text-black disabled:opacity-60"
+                className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[1rem] py-[0.5rem] text-[0.875rem] font-semibold text-black disabled:opacity-60"
               >
                 {submittingCheckIn ? "Memproses..." : "Check-in Walk-in"}
               </button>
               <button
                 type="button"
                 onClick={() => setShowCheckInMode("none")}
-                className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.4rem] py-[0.8rem] text-[1.3rem] text-white"
+                className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.875rem] py-[0.5rem] text-[0.875rem] text-white"
               >
                 Batal
               </button>
@@ -723,21 +723,21 @@ export default function WorkOrdersPanel({
         ) : null}
       </section>
 
-      <div className="grid gap-[2rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-          <h3 className="text-[1.65rem] font-semibold text-white">
+      <div className="grid gap-[1.25rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+          <h3 className="text-[1.0312rem] font-semibold text-white">
             Daftar Work Order ({workOrders.length})
           </h3>
           {loading ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Memuat daftar Work Order...
             </p>
           ) : workOrders.length === 0 ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Belum ada Work Order pada filter ini.
             </p>
           ) : (
-            <ul className="mt-[1.4rem] space-y-[0.9rem]">
+            <ul className="mt-[0.875rem] space-y-[0.5625rem]">
               {workOrders.map((wo) => {
                 const statusInfo = WO_STATUS_META[wo.status];
                 const isSelected = wo.id === selectedId;
@@ -746,34 +746,34 @@ export default function WorkOrdersPanel({
                     <button
                       type="button"
                       onClick={() => setSelectedId(wo.id)}
-                      className={`w-full cursor-pointer rounded-[0.55rem] border p-[1.3rem] text-left transition ${
+                      className={`w-full cursor-pointer rounded-[0.3438rem] border p-[0.8125rem] text-left transition ${
                         isSelected
                           ? "border-[#eaff00] bg-[#eaff00]/10"
                           : "border-white/10 bg-[#18181c] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                        <span className="font-mono text-[1.2rem] text-[#eaff00]">
+                      <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                        <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                           {wo.wo_number}
                         </span>
                         <span
-                          className={`rounded-[0.3rem] px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] uppercase ${statusInfo.badgeClass}`}
+                          className={`rounded-[0.1875rem] px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] uppercase ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.label}
                         </span>
                       </div>
-                      <div className="mt-[0.4rem] text-[1.45rem] font-semibold text-white">
+                      <div className="mt-[0.25rem] text-[1rem] font-semibold text-white">
                         {wo.service_summary}
                         {wo.plate_number ? ` · ${wo.plate_number}` : ""}
                       </div>
                       {!hidePii && wo.customer_name ? (
-                        <div className="mt-[0.2rem] text-[1.25rem] text-white/70">
+                        <div className="mt-[0.125rem] text-[0.8125rem] text-white/70">
                           {wo.customer_name}
                         </div>
                       ) : null}
-                      <div className="mt-[0.45rem] flex flex-wrap gap-[0.5rem] text-[1.1rem]">
+                      <div className="mt-[0.2813rem] flex flex-wrap gap-[0.3125rem] text-[0.75rem]">
                         <span
-                          className={`rounded-[0.25rem] border px-[0.55rem] py-[0.15rem] font-mono uppercase ${
+                          className={`rounded-[0.1563rem] border px-[0.3438rem] py-[0.0937rem] font-mono uppercase ${
                             wo.job_approved
                               ? "border-emerald-400/35 text-emerald-200"
                               : "border-amber-400/35 text-amber-200"
@@ -782,7 +782,7 @@ export default function WorkOrdersPanel({
                           {wo.job_approved ? "Disetujui" : "Menunggu Approval"}
                         </span>
                         <span
-                          className={`rounded-[0.25rem] border px-[0.55rem] py-[0.15rem] font-mono uppercase ${
+                          className={`rounded-[0.1563rem] border px-[0.3438rem] py-[0.0937rem] font-mono uppercase ${
                             wo.qc_passed
                               ? "border-emerald-400/35 text-emerald-200"
                               : "border-white/15 text-white/60"
@@ -799,49 +799,49 @@ export default function WorkOrdersPanel({
           )}
         </section>
 
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
           {!selectedId ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Pilih Work Order untuk mengelola persetujuan pekerjaan, status
               pengerjaan, checklist QC, dan serah terima.
             </p>
           ) : detailLoading || !detail ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Memuat detail Work Order...
             </p>
           ) : (
-            <div className="space-y-[2rem]">
-              <div className="flex flex-wrap items-start justify-between gap-[1rem]">
+            <div className="space-y-[1.25rem]">
+              <div className="flex flex-wrap items-start justify-between gap-[0.625rem]">
                 <div>
-                  <span className="font-mono text-[1.25rem] text-[#eaff00]">
+                  <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                     {detail.workOrder.wo_number}
                   </span>
-                  <h3 className="mt-[0.3rem] text-[2rem] font-semibold text-white">
+                  <h3 className="mt-[0.1875rem] text-[1.25rem] font-semibold text-white">
                     {detail.workOrder.service_summary}
                   </h3>
-                  <p className="mt-[0.2rem] text-[1.3rem] text-white/70">
+                  <p className="mt-[0.125rem] text-[0.875rem] text-white/70">
                     {detail.vehicle?.plate_number} —{" "}
                     {detail.vehicle?.make_model}
                     {detail.vehicle?.color ? ` (${detail.vehicle.color})` : ""}
                   </p>
                   {!hidePii && detail.customer ? (
-                    <p className="mt-[0.2rem] text-[1.25rem] text-white/65">
+                    <p className="mt-[0.125rem] text-[0.8125rem] text-white/65">
                       {detail.customer.full_name} ·{" "}
                       {detail.customer.phone_display}
                     </p>
                   ) : null}
                 </div>
                 <span
-                  className={`rounded-[0.35rem] px-[0.9rem] py-[0.3rem] font-mono text-[1.15rem] uppercase ${WO_STATUS_META[detail.workOrder.status].badgeClass}`}
+                  className={`rounded-[0.2187rem] px-[0.5625rem] py-[0.1875rem] font-mono text-[0.75rem] uppercase ${WO_STATUS_META[detail.workOrder.status].badgeClass}`}
                 >
                   {WO_STATUS_META[detail.workOrder.status].label}
                 </span>
               </div>
 
               {canReadInvoices && detail.invoiceSummary && onOpenInvoice ? (
-                <div className="flex flex-wrap items-center justify-between gap-[1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.3rem] text-[1.3rem]">
+                <div className="flex flex-wrap items-center justify-between gap-[0.625rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.8125rem] text-[0.875rem]">
                   <div>
-                    <span className="block font-mono text-[1.1rem] text-white/55 uppercase">
+                    <span className="block font-mono text-[0.75rem] text-white/55 uppercase">
                       Invoice Terkait ({detail.invoiceSummary.status})
                     </span>
                     <strong className="text-white">
@@ -856,7 +856,7 @@ export default function WorkOrdersPanel({
                     onClick={() =>
                       onOpenInvoice(detail.invoiceSummary?.id || "")
                     }
-                    className="cursor-pointer rounded-[0.4rem] border border-[#eaff00]/50 px-[1.2rem] py-[0.6rem] text-[1.25rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
+                    className="cursor-pointer rounded-[0.25rem] border border-[#eaff00]/50 px-[0.75rem] py-[0.375rem] text-[0.8125rem] font-semibold text-[#eaff00] hover:bg-[#eaff00]/10"
                   >
                     Buka Invoice
                   </button>
@@ -868,13 +868,13 @@ export default function WorkOrdersPanel({
               detail.workOrder.status !== "cancelled" ? (
                 <form
                   onSubmit={handleApproveJob}
-                  className="space-y-[1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.5rem]"
+                  className="space-y-[0.625rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.9375rem]"
                 >
-                  <h4 className="text-[1.5rem] font-semibold text-white">
+                  <h4 className="text-[1rem] font-semibold text-white">
                     Persetujuan Pekerjaan{" "}
                     {detail.workOrder.job_approved ? "(Tercatat)" : "(Wajib)"}
                   </h4>
-                  <div className="grid gap-[1rem] sm:grid-cols-2">
+                  <div className="grid gap-[0.625rem] sm:grid-cols-2">
                     <input
                       type="text"
                       required
@@ -896,7 +896,7 @@ export default function WorkOrdersPanel({
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="cursor-pointer rounded-[0.4rem] bg-white/15 px-[1.3rem] py-[0.65rem] text-[1.25rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
+                    className="cursor-pointer rounded-[0.25rem] bg-white/15 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
                   >
                     Simpan Persetujuan
                   </button>
@@ -906,14 +906,14 @@ export default function WorkOrdersPanel({
               {canProgress &&
               detail.workOrder.status !== "handed_over" &&
               detail.workOrder.status !== "cancelled" ? (
-                <div className="flex flex-wrap gap-[0.8rem]">
+                <div className="flex flex-wrap gap-[0.5rem]">
                   {detail.workOrder.status === "checked_in" ||
                   detail.workOrder.status === "qc" ? (
                     <button
                       type="button"
                       disabled={busyAction}
                       onClick={() => void handleStatusChange("in_progress")}
-                      className="cursor-pointer rounded-[0.4rem] bg-amber-400 px-[1.3rem] py-[0.65rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                      className="cursor-pointer rounded-[0.25rem] bg-amber-400 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                     >
                       Mulai / Lanjut Pengerjaan
                     </button>
@@ -924,7 +924,7 @@ export default function WorkOrdersPanel({
                       type="button"
                       disabled={busyAction}
                       onClick={() => void handleStatusChange("qc")}
-                      className="cursor-pointer rounded-[0.4rem] border border-purple-400/45 bg-purple-500/15 px-[1.3rem] py-[0.65rem] text-[1.25rem] text-purple-100 disabled:opacity-60"
+                      className="cursor-pointer rounded-[0.25rem] border border-purple-400/45 bg-purple-500/15 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] text-purple-100 disabled:opacity-60"
                     >
                       Pindah ke QC
                     </button>
@@ -939,7 +939,7 @@ export default function WorkOrdersPanel({
                           : undefined
                       }
                       onClick={() => void handleStatusChange("ready")}
-                      className="cursor-pointer rounded-[0.4rem] bg-emerald-400 px-[1.3rem] py-[0.65rem] text-[1.25rem] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50"
+                      className="cursor-pointer rounded-[0.25rem] bg-emerald-400 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Tandai Siap Ambil
                     </button>
@@ -949,14 +949,14 @@ export default function WorkOrdersPanel({
                       type="button"
                       disabled={busyAction}
                       onClick={() => setConfirmCancelWo(true)}
-                      className="cursor-pointer rounded-[0.4rem] border border-red-400/40 bg-red-500/10 px-[1.3rem] py-[0.65rem] text-[1.25rem] text-red-200 disabled:opacity-60"
+                      className="cursor-pointer rounded-[0.25rem] border border-red-400/40 bg-red-500/10 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] text-red-200 disabled:opacity-60"
                     >
                       Batalkan WO
                     </button>
                   ) : null}
                   {canCheckIn && confirmCancelWo ? (
-                    <div className="flex flex-wrap items-center gap-[0.7rem] rounded-[0.4rem] border border-red-400/50 bg-red-500/15 px-[1rem] py-[0.55rem]">
-                      <span className="text-[1.2rem] text-red-100">
+                    <div className="flex flex-wrap items-center gap-[0.4375rem] rounded-[0.25rem] border border-red-400/50 bg-red-500/15 px-[0.625rem] py-[0.3438rem]">
+                      <span className="text-[0.8125rem] text-red-100">
                         Yakin batalkan WO ini?
                       </span>
                       <button
@@ -966,7 +966,7 @@ export default function WorkOrdersPanel({
                           setConfirmCancelWo(false);
                           void handleStatusChange("cancelled");
                         }}
-                        className="cursor-pointer rounded-[0.35rem] bg-red-400 px-[1rem] py-[0.4rem] text-[1.2rem] font-semibold text-black disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.2187rem] bg-red-400 px-[0.625rem] py-[0.25rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                       >
                         Ya, Batalkan WO
                       </button>
@@ -974,7 +974,7 @@ export default function WorkOrdersPanel({
                         type="button"
                         disabled={busyAction}
                         onClick={() => setConfirmCancelWo(false)}
-                        className="cursor-pointer rounded-[0.35rem] border border-white/25 px-[1rem] py-[0.4rem] text-[1.2rem] text-white"
+                        className="cursor-pointer rounded-[0.2187rem] border border-white/25 px-[0.625rem] py-[0.25rem] text-[0.8125rem] text-white"
                       >
                         Batal
                       </button>
@@ -988,18 +988,18 @@ export default function WorkOrdersPanel({
                 detail.workOrder.status === "qc") ? (
                 <form
                   onSubmit={handleSaveQc}
-                  className="space-y-[1.1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.5rem]"
+                  className="space-y-[0.6875rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.9375rem]"
                 >
-                  <h4 className="text-[1.5rem] font-semibold text-white">
+                  <h4 className="text-[1rem] font-semibold text-white">
                     Checklist Quality Control (QC)
                   </h4>
-                  <ul className="space-y-[0.7rem]">
+                  <ul className="space-y-[0.4375rem]">
                     {qcItems.map((entry, idx) => (
                       <li
                         key={`${entry.item}-${idx}`}
-                        className="flex items-center justify-between gap-[1rem] rounded-[0.4rem] border border-white/10 bg-[#121215] px-[1.1rem] py-[0.75rem]"
+                        className="flex items-center justify-between gap-[0.625rem] rounded-[0.25rem] border border-white/10 bg-[#121215] px-[0.6875rem] py-[0.4688rem]"
                       >
-                        <label className="flex cursor-pointer items-center gap-[0.8rem] text-[1.25rem] text-white/90">
+                        <label className="flex cursor-pointer items-center gap-[0.5rem] text-[0.8125rem] text-white/90">
                           <input
                             type="checkbox"
                             checked={entry.passed}
@@ -1012,14 +1012,14 @@ export default function WorkOrdersPanel({
                               setQcItems(next);
                               if (!e.target.checked) setQcOverallPassed(false);
                             }}
-                            className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+                            className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
                           />
                           <span>{entry.item}</span>
                         </label>
                       </li>
                     ))}
                   </ul>
-                  <div className="flex gap-[0.8rem]">
+                  <div className="flex gap-[0.5rem]">
                     <input
                       type="text"
                       aria-label="Tambah item checklist QC"
@@ -1040,17 +1040,17 @@ export default function WorkOrdersPanel({
                         setQcNewItem("");
                         setQcOverallPassed(false);
                       }}
-                      className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white"
+                      className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white"
                     >
                       + Tambah
                     </button>
                   </div>
-                  <label className="flex cursor-pointer items-center gap-[0.7rem] text-[1.3rem] font-semibold text-white">
+                  <label className="flex cursor-pointer items-center gap-[0.4375rem] text-[0.875rem] font-semibold text-white">
                     <input
                       type="checkbox"
                       checked={qcOverallPassed}
                       onChange={(e) => setQcOverallPassed(e.target.checked)}
-                      className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+                      className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
                     />
                     <span>Tandai QC LULUS secara keseluruhan</span>
                   </label>
@@ -1065,7 +1065,7 @@ export default function WorkOrdersPanel({
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.4rem] py-[0.7rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                    className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[0.875rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                   >
                     Simpan Hasil QC
                   </button>
@@ -1075,9 +1075,9 @@ export default function WorkOrdersPanel({
               {canHandover && detail.workOrder.status === "ready" ? (
                 <form
                   onSubmit={handleHandover}
-                  className="space-y-[1rem] rounded-[0.6rem] border border-emerald-400/35 bg-emerald-500/10 p-[1.5rem]"
+                  className="space-y-[0.625rem] rounded-[0.375rem] border border-emerald-400/35 bg-emerald-500/10 p-[0.9375rem]"
                 >
-                  <h4 className="text-[1.5rem] font-semibold text-emerald-100">
+                  <h4 className="text-[1rem] font-semibold text-emerald-100">
                     Serah Terima Kendaraan (Handover)
                   </h4>
                   <input
@@ -1100,7 +1100,7 @@ export default function WorkOrdersPanel({
                   <button
                     type="submit"
                     disabled={busyAction}
-                    className="cursor-pointer rounded-[0.4rem] bg-emerald-400 px-[1.5rem] py-[0.7rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                    className="cursor-pointer rounded-[0.25rem] bg-emerald-400 px-[0.9375rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                   >
                     Selesaikan Handover
                   </button>
@@ -1108,7 +1108,7 @@ export default function WorkOrdersPanel({
               ) : null}
 
               {detail.workOrder.handed_over_at ? (
-                <div className="rounded-[0.5rem] border border-[#eaff00]/30 bg-[#eaff00]/10 p-[1.2rem] text-[1.25rem] text-[#f3ff9c]">
+                <div className="rounded-[0.3125rem] border border-[#eaff00]/30 bg-[#eaff00]/10 p-[0.75rem] text-[0.8125rem] text-[#f3ff9c]">
                   Diserahterimakan kepada{" "}
                   <strong>{detail.workOrder.handover_receiver_name}</strong>{" "}
                   pada {formatWibDisplay(detail.workOrder.handed_over_at)}.

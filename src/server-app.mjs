@@ -63,6 +63,7 @@ const GET_API_FIXTURES = new Map([
 const PAGE_ROUTES = new Map([
   ["/", "index.html"],
   ["/dashboard", "dashboard/index.html"],
+  ["/dashboard/overview", "dashboard/overview/index.html"],
   ["/tentang", "tentang/index.html"],
   ["/layanan", "layanan/index.html"],
   ["/standar-proses", "standar-proses/index.html"],
@@ -562,7 +563,7 @@ export function createRequestHandler(rootDir, options = {}) {
         return;
       }
       const pageHeaders =
-        pathname === "/os"
+        pathname === "/os" || pathname === "/dashboard/overview"
           ? {
               "Cache-Control": "no-store",
               "X-Robots-Tag": "noindex, nofollow",

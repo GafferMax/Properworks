@@ -69,7 +69,7 @@ export default function WeatherDisplay({
   if (compact) {
     return (
       <div
-        className="inline-flex items-center gap-2.5 rounded-[0.5rem] border border-white/10 bg-[#121212]/80 px-3 py-1.5 text-white/85"
+        className="inline-flex items-center gap-2.5 rounded-[0.3125rem] border border-white/10 bg-[#121212]/80 px-3 py-1.5 text-white/85"
         aria-label={`Cuaca ${weather.location}, ${weather.region}: ${weather.temperature} derajat Celsius, ${weather.condition}`}
       >
         <svg
@@ -88,10 +88,10 @@ export default function WeatherDisplay({
             strokeLinecap="round"
           />
         </svg>
-        <span className="font-mono text-[1.15rem] font-semibold tracking-tight text-white">
+        <span className="font-mono text-[0.75rem] font-semibold tracking-tight text-white">
           {Math.round(weather.temperature)}°C
         </span>
-        <span className="hidden font-mono text-[1.05rem] tracking-[0.06em] text-white/60 sm:inline">
+        <span className="hidden font-mono text-[0.75rem] tracking-[0.06em] text-white/60 sm:inline">
           {weather.condition}
         </span>
       </div>
@@ -104,15 +104,15 @@ export default function WeatherDisplay({
       aria-label={`Cuaca ${weather.location}, ${weather.region}: ${weather.temperature} derajat Celsius, ${weather.condition}`}
     >
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[1.15rem] leading-tight text-white/70">
+        <div className="truncate text-[0.75rem] leading-tight text-white/70">
           {weather.location}, {weather.region}
         </div>
-        <div className="truncate text-[1.25rem] font-semibold leading-snug text-white">
+        <div className="truncate text-[0.8125rem] font-semibold leading-snug text-white">
           {weather.condition}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 text-right">
-        <span className="text-[1.7rem] font-semibold leading-none tracking-tight text-white">
+        <span className="text-[1.0625rem] font-semibold leading-none tracking-tight text-white">
           {Math.round(weather.temperature)}°C
         </span>
         <svg
