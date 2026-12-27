@@ -71,17 +71,19 @@ function syncBackgroundVideo(pathname: string): void {
   if (!wrapper || !video) return;
 
   const isHome = pathname === "/";
+  const isDashboard = pathname.startsWith("/dashboard");
   const reduced = isReducedMotion();
   const duration = reduced ? 0.01 : 0.35;
-  gsap.to(wrapper, { opacity: 1, duration, ease: "none", overwrite: "auto" });
 
   if (isHome) {
+    gsap.to(wrapper, { opacity: 1, duration, ease: "none", overwrite: "auto" });
     gsap.to(video, {
-      filter: "blur(0px)",
+      opacity: 1,
       duration,
       ease: "none",
       overwrite: "auto",
       onStart: () => {
+        video.style.filter = "none";
         if (reduced) {
           video.pause();
         } else {
@@ -90,12 +92,21 @@ function syncBackgroundVideo(pathname: string): void {
       },
     });
   } else {
+    // Avoid live CSS filter: blur(12px) on a full-viewport 1080p <video> layer,
+    // which causes compositor stalls while scrolling /dashboard/ and inner pages.
+    gsap.to(wrapper, {
+      opacity: isDashboard ? 0.24 : 0.32,
+      duration,
+      ease: "none",
+      overwrite: "auto",
+    });
     gsap.to(video, {
-      filter: "blur(12px)",
+      opacity: isDashboard ? 0.35 : 0.55,
       duration,
       ease: "none",
       overwrite: "auto",
       onStart: () => {
+        video.style.filter = "none";
         video.pause();
       },
     });

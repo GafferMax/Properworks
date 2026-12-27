@@ -10,18 +10,26 @@ export interface WebGLCapabilities {
   enableServiceEffects: boolean;
 }
 
+let cachedWebGLSupport: boolean | null = null;
+
 function hasWebGLSupport(): boolean {
   if (typeof document === "undefined") return false;
+  if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   try {
     const testCanvas = document.createElement("canvas");
     const gl =
       testCanvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) ??
       testCanvas.getContext("webgl", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
+    if (!gl) {
+      cachedWebGLSupport = false;
+      return false;
+    }
     const ext = gl.getExtension("WEBGL_lose_context");
     ext?.loseContext();
+    cachedWebGLSupport = true;
     return true;
   } catch {
+    cachedWebGLSupport = false;
     return false;
   }
 }
@@ -85,18 +93,18 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
   if (isNarrow || isCoarse) {
     return {
       tier: "mobile",
-      maxDpr: 1.25,
-      segmentsX: 56,
-      segmentsZ: 40,
+      maxDpr: 1,
+      segmentsX: 40,
+      segmentsZ: 30,
       enableServiceEffects: true,
     };
   }
 
   return {
     tier: "desktop",
-    maxDpr: 1.5,
-    segmentsX: 112,
-    segmentsZ: 80,
+    maxDpr: 1.25,
+    segmentsX: 64,
+    segmentsZ: 48,
     enableServiceEffects: true,
   };
 }

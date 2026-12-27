@@ -614,3 +614,58 @@ test("typography stylesheets, components, and invoice print HTML enforce Modern 
     600_000,
   );
 });
+
+test("dashboard scroll pipeline avoids live full-screen video blur, WebGL backdrop-filter stacking, and duplicate Lenis listeners", () => {
+  const mainTs = readFileSync(
+    path.join(capsule, "src/scripts/main.ts"),
+    "utf8",
+  );
+  const scrollEngineTs = readFileSync(
+    path.join(capsule, "src/scripts/scroll-engine.ts"),
+    "utf8",
+  );
+  const dashboardCss = readFileSync(
+    path.join(capsule, "src/styles/dashboard.css"),
+    "utf8",
+  );
+  const automotiveSceneTs = readFileSync(
+    path.join(capsule, "src/scripts/webgl/automotive-scene.ts"),
+    "utf8",
+  );
+
+  assert.doesNotMatch(
+    mainTs,
+    /filter:\s*"blur\(/u,
+    "main.ts must not apply live CSS blur filter to full-viewport paused <video> during scroll",
+  );
+  assert.doesNotMatch(
+    dashboardCss,
+    /backdrop-filter\s*:/u,
+    "dashboard.css must not stack backdrop-filter blur over live WebGL canvas and scrolling cards",
+  );
+  assert.match(
+    scrollEngineTs,
+    /smoothWheel:\s*true/u,
+    "scroll-engine.ts should enable Lenis smoothWheel glide",
+  );
+  assert.match(
+    scrollEngineTs,
+    /gsap\.ticker\.lagSmoothing\(0\)/u,
+    "scroll-engine.ts should synchronize Lenis with gsap.ticker without lag-smoothing jumps",
+  );
+  assert.match(
+    scrollEngineTs,
+    /destroyActiveLenis/u,
+    "scroll-engine.ts must enforce a single active Lenis instance without competing wheel listeners",
+  );
+  assert.match(
+    scrollEngineTs,
+    /onScrollActivity/u,
+    "scroll-engine.ts should publish scroll activity state so heavy effects pause during scroll",
+  );
+  assert.match(
+    automotiveSceneTs,
+    /setScrollPaused/u,
+    "automotive-scene.ts must pause WebGL rendering while scrolling is active",
+  );
+});
