@@ -52,20 +52,6 @@ export function evaluateHoodHeight(x: number, z: number): number {
   );
 }
 
-/**
- * Finite-difference surface normal for aligning water droplets and PPF edges flush to the hood.
- */
-export function evaluateHoodNormal(
-  x: number,
-  z: number,
-  target = new THREE.Vector3(),
-): THREE.Vector3 {
-  const eps = 0.012;
-  const hx = evaluateHoodHeight(x + eps, z) - evaluateHoodHeight(x - eps, z);
-  const hz = evaluateHoodHeight(x, z + eps) - evaluateHoodHeight(x, z - eps);
-  return target.set(-hx, 2 * eps, -hz).normalize();
-}
-
 export function createAutomotiveHoodGeometry(
   segmentsX: number,
   segmentsZ: number,
