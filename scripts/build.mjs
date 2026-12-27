@@ -54,6 +54,29 @@ await copyFile(
   path.join(output, "src", "server-app.mjs"),
 );
 
+async function copyOsRuntime(sourceDir, targetDir) {
+  await mkdir(targetDir, { recursive: true });
+  const entries = await readdir(sourceDir, { withFileTypes: true });
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const sourcePath = path.join(sourceDir, entry.name);
+    const targetPath = path.join(targetDir, entry.name);
+    const info = await lstat(sourcePath);
+    if (info.isSymbolicLink()) {
+      throw new Error(`OS runtime contains symlink: ${sourcePath}`);
+    }
+    if (info.isDirectory()) {
+      await copyOsRuntime(sourcePath, targetPath);
+    } else if (info.isFile() && entry.name.endsWith(".mjs")) {
+      await copyFile(sourcePath, targetPath);
+    }
+  }
+}
+
+await copyOsRuntime(
+  path.join(root, "src", "os"),
+  path.join(output, "src", "os"),
+);
+
 const apiEntries = await readdir(path.join(root, "api"), {
   withFileTypes: true,
 });

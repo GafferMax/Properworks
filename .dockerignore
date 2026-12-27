@@ -2,6 +2,7 @@
 .astro
 node_modules
 dist
+data
 docs
 sources
 tests

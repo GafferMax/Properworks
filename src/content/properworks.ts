@@ -367,7 +367,7 @@ export const SERVICES_CONTENT = {
     {
       index: "01",
       title: "Premium Wash",
-      body: "Pencucian premium dengan teknik aman dan bahan pH-netral untuk mengangkat kotoran jalanan secara menyeluruh sekaligus meminimalkan risiko baret halus saat mencuci. Ideal untuk perawatan rutin maupun pemeliharaan pasca-coating.",
+      body: "Bukan cuci reguler kilat: perawatan multi-tahap yang dimulai dari checklist awal, pembersihan kaki-kaki, vakum interior, dressing panel, bilas bodi dan ruang mesin, foam & bilas aman, pengeringan blower, sealant wax, hingga semir ban. Semua perawatan dilakukan melalui reservasi (booking) dengan opsi pick-up dan antar yang dikonfirmasi manual oleh staf.",
       image: {
         src: "/images/pw-vid-foam-hood.webp",
         alt: "Premium Wash dan perawatan permukaan cat dengan teknik aman",
@@ -385,7 +385,7 @@ export const SERVICES_CONTENT = {
     {
       index: "03",
       title: "Nano Ceramic Coating",
-      body: "Pelapisan proteksi berbasis nano ceramic setelah tahap persiapan cat untuk menambah kedalaman kilap, efek hidrofobik, dan kemudahan pembersihan harian. Perawatan rutin tetap dianjurkan dan bukan perlindungan anti-benturan batu.",
+      body: "Pelapisan proteksi berbasis nano ceramic melalui tahapan wash, polishing, serta detailing eksterior dan interior terlebih dahulu untuk menambah kedalaman kilap, efek hidrofobik, dan kemudahan pembersihan harian. Perawatan rutin tetap dianjurkan dan bukan perlindungan terhadap benturan batu.",
       image: {
         src: "/images/pw-mac-coat-macro.webp",
         alt: "Hasil kedalaman kilap Nano Ceramic Coating pada panel pintu gelap",
@@ -394,7 +394,7 @@ export const SERVICES_CONTENT = {
     {
       index: "04",
       title: "Paint Protection Film (PPF)",
-      body: "Perlindungan lapisan film fisik transparan pada panel rawan maupun seluruh bodi kendaraan. Berbeda dengan coating cair, PPF memberikan lapisan proteksi fisik tambahan terhadap gesekan ringan dan kerikil sesuai cakupan panel yang dipilih.",
+      body: "Perlindungan lapisan film fisik transparan melalui tahapan wash, polishing dan detailing, pasang PPF pada panel rawan maupun seluruh bodi, dilanjutkan tahap curing terkontrol. Memberikan lapisan proteksi fisik tambahan terhadap gesekan ringan dan kerikil sesuai cakupan panel yang dipilih.",
       image: {
         src: "/images/pw-vid-ppf-trim.webp",
         alt: "Tampilan panel depan bersih dan terlindungi Paint Protection Film (PPF)",
@@ -450,8 +450,8 @@ export const PROCESS_CONTENT = {
   stages: [
     {
       step: "Tahap 01",
-      title: "Inspeksi Awal & Konsultasi",
-      body: "Sebelum pekerjaan dimulai, tim memeriksa kondisi cat, swirl mark, oksidasi, dan kabin di bawah pencahayaan konsisten. Kami menjelaskan opsi layanan dan cakupan yang relevan sesuai kondisi aktual mobil Anda.",
+      title: "Reservasi, Checklist Awal & Konsultasi",
+      body: "Semua perawatan wajib reservasi (booking) agar pengerjaan tetap teliti, dengan opsi pick-up yang dikonfirmasi manual oleh staf. Sebelum mulai, tim melakukan checklist kendaraan serta memeriksa kondisi cat, swirl mark, dan kabin secara transparan.",
       image: {
         src: "/images/pw-vid-prewash.webp",
         alt: "Inspeksi kondisi permukaan cat oleh teknisi Properworks",
@@ -459,8 +459,8 @@ export const PROCESS_CONTENT = {
     },
     {
       step: "Tahap 02",
-      title: "Dekontaminasi & Persiapan Permukaan",
-      body: "Setiap kendaraan melalui tahap cuci aman, pembersihan noda aspal, kerak mineral, dan dekontaminasi permukaan agar lapisan cat benar-benar siap sebelum poles, coating, maupun pemasangan PPF.",
+      title: "Premium Wash Multi-Tahap & Persiapan",
+      body: "Berbeda dari cuci reguler, tahapan cuci mencakup kaki-kaki, vakum interior, dressing panel, bilas bodi dan ruang mesin, foam & bilas, pengeringan blower, sealant wax, hingga semir ban—dilanjutkan polishing dan detailing eksterior dan interior sebelum proteksi lanjutan.",
       image: {
         src: "/images/pw-mac-mask-detail.webp",
         alt: "Persiapan permukaan dan koreksi detail di area bumper dan lampu",
@@ -468,8 +468,8 @@ export const PROCESS_CONTENT = {
     },
     {
       step: "Tahap 03",
-      title: "Proteksi Coating & Pemasangan PPF",
-      body: "Pengerjaan Nano Ceramic Coating maupun Paint Protection Film dilakukan bertahap di lingkungan bersih dengan perhatian pada tepi panel, curing time, dan kestabilan hasil akhir.",
+      title: "Aplikasi Nano Ceramic Coating & Pasang PPF",
+      body: "Pengerjaan nano ceramic coating maupun pemasangan PPF dilakukan bertahap di ruang bersih dengan perhatian pada tepi panel, tahap curing yang disiplin, dan kestabilan hasil akhir.",
       image: {
         src: "/images/pw-vid-finish-hood-led.webp",
         alt: "Aplikasi Nano Ceramic Coating dan proteksi panel kendaraan",
@@ -477,8 +477,8 @@ export const PROCESS_CONTENT = {
     },
     {
       step: "Tahap 04",
-      title: "Quality Control & Serah Terima",
-      body: "Setiap pekerjaan diperiksa ulang oleh tim sebelum serah terima bersama pemilik kendaraan, disertai penjelasan perawatan harian (aftercare) agar hasil tetap awet dan mudah dirawat.",
+      title: "Quality Control, Serah Terima & Opsi Antar",
+      body: "Setiap pekerjaan diperiksa ulang oleh PIC Quality Control sebelum serah terima bersama pemilik kendaraan atau pengantaran sesuai konfirmasi staf, disertai penjelasan perawatan harian (aftercare).",
       image: {
         src: "/images/pw-vid-finish-front3q.webp",
         alt: "Pemeriksaan Quality Control akhir pada finishing bodi kendaraan",
@@ -491,32 +491,32 @@ export const PROCESS_CONTENT = {
       "Tujuh hal mendasar yang selalu kami bagikan kepada pemilik kendaraan di Kediri.",
     pillars: [
       {
-        title: "Teknik Cuci Aman",
-        body: "Mengapa metode cuci yang tepat mencegah baret halus sejak hari pertama.",
+        title: "Premium Wash Bukan Cuci Reguler",
+        body: "Mencakup checklist awal, kaki-kaki, vakum interior, dressing panel, ruang mesin, foam, blower, sealant wax, dan semir ban.",
       },
       {
         title: "Wash vs Detailing",
-        body: "Memahami beda cuci rutin, perawatan interior, dan paint correction.",
+        body: "Memahami beda cuci multi-tahap, polishing, perawatan interior, dan paint correction.",
       },
       {
         title: "Realita Ceramic Coating",
-        body: "Manfaat kilap & hidrofobik, batas realistis, serta aftercare—tanpa klaim anti-gores.",
+        body: "Manfaat kilap & hidrofobik, batas realistis, serta aftercare—tanpa klaim kebal goresan fisik.",
       },
       {
         title: "Lapisan Fisik PPF",
-        body: "Perbedaan film pelindung fisik vs coating cair serta pilihan cakupan panel.",
+        body: "Melalui wash, polishing dan detailing, pasang PPF, serta tahap curing terkontrol sesuai cakupan panel.",
       },
       {
         title: "Inspeksi & Quality Control",
-        body: "Pengecekan pencahayaan sebelum dan sesudah pengerjaan agar hasil terverifikasi.",
+        body: "Pengecekan pencahayaan sebelum dan sesudah pengerjaan oleh PIC agar hasil terverifikasi.",
       },
       {
-        title: "Jadwal & Konsultasi",
-        body: "Pengajuan reservasi mudah dengan konfirmasi kapasitas langsung oleh staf.",
+        title: "Semua Perawatan Wajib Booking",
+        body: "Pengajuan reservasi dilakukan lebih dulu dengan konfirmasi kapasitas langsung oleh staf.",
       },
       {
-        title: "Opsi Antar-Jemput",
-        body: "Ketersediaan layanan pickup diperiksa dan dikonfirmasi staf sesuai jangkauan area.",
+        title: "Opsi Pick-up & Antar",
+        body: "Permintaan layanan pick-up dan antar diperiksa serta dikonfirmasi manual oleh staf sesuai jangkauan area.",
       },
     ],
   },
@@ -605,13 +605,13 @@ export const PACKAGES_CONTENT = {
       name: "Premium Wash",
       tagline: "Perawatan Berkala",
       description:
-        "Pencucian aman pH-netral untuk mengangkat kotoran harian tanpa merusak lapisan clearcoat atau coating.",
+        "Perawatan cuci multi-tahap melalui reservasi (booking): checklist awal, kaki-kaki, vakum interior, dressing panel, ruang mesin, foam & bilas, blower, sealant wax, dan semir ban.",
       included: [
         true,
         true,
         true,
         false,
-        false,
+        true,
         false,
         false,
         false,
@@ -620,7 +620,7 @@ export const PACKAGES_CONTENT = {
         true,
         true,
         true,
-        false,
+        true,
       ],
     },
     {

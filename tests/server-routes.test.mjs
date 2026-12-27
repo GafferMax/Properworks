@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import membershipHandler from "../api/membership-signup-form.js";
 import spaceRentalHandler from "../api/space-rental-form.js";
+import { toWibDateString } from "../src/os/time.mjs";
 import { createRequestHandler, resetRateLimiter } from "../src/server-app.mjs";
 
 const capsule = path.resolve(
@@ -18,6 +20,14 @@ const distDir = path.join(capsule, "dist");
 
 let server;
 let baseUrl;
+let tempDir;
+let handler;
+
+function futureWibDate(daysAhead = 3) {
+  return toWibDateString(
+    new Date(Date.now() + daysAhead * 86_400_000).toISOString(),
+  );
+}
 
 before(async () => {
   if (!existsSync(path.join(distDir, "index.html"))) {
@@ -28,7 +38,10 @@ before(async () => {
     assert.equal(built.status, 0, "Build must succeed before route tests");
   }
   resetRateLimiter();
-  const handler = createRequestHandler(distDir);
+  tempDir = mkdtempSync(path.join(os.tmpdir(), "pw-routes-test-"));
+  handler = createRequestHandler(distDir, {
+    dbPath: path.join(tempDir, "properworks.sqlite"),
+  });
   server = http.createServer((req, res) => {
     Promise.resolve(handler(req, res)).catch(() => {
       if (!res.headersSent) res.writeHead(500);
@@ -41,8 +54,13 @@ before(async () => {
 });
 
 after(async () => {
-  if (!server) return;
-  await new Promise((resolve) => server.close(resolve));
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  handler?.close?.();
+  if (tempDir) {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 });
 
 const routes = [
@@ -231,10 +249,10 @@ test("POST /api/space-rental-form/ validates required fields and enforces rate l
   const form = new FormData();
   form.set("name", "Event Host");
   form.set("email", "host@example.com");
-  form.set("phone", "555-0199");
+  form.set("phone", "0812-0000-0199");
   form.set("contact_preference", "whatsapp");
   form.set("rental_space", "Nano Ceramic Coating");
-  form.set("event_date", "2026-12-30");
+  form.set("event_date", futureWibDate(3));
   form.set("guest_count", "1");
   form.set("event_desc", "Inspeksi dan coating");
   form.set("secret_field", "");
@@ -416,7 +434,7 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
       phone: "081200000000",
       contact_preference: "whatsapp",
       rental_space: "Nano Ceramic Coating",
-      event_date: "2026-12-30",
+      event_date: futureWibDate(3),
       guest_count: "1",
       event_desc: "Inspeksi cat dan coating",
       secret_field: "",
