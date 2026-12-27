@@ -302,11 +302,11 @@ export default function CustomersPanel({
   }
 
   return (
-    <div className="space-y-[2rem]">
+    <div className="space-y-[1.25rem]">
       {banner ? (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
-          className={`rounded-[0.5rem] border px-[1.6rem] py-[1.2rem] text-[1.35rem] ${
+          className={`rounded-[0.3125rem] border px-[1rem] py-[0.75rem] text-[0.875rem] ${
             banner.kind === "error"
               ? "border-red-400/40 bg-red-500/15 text-red-100"
               : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -316,22 +316,22 @@ export default function CustomersPanel({
         </div>
       ) : null}
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.2rem]">
-        <div className="flex flex-wrap items-center justify-between gap-[1.2rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.375rem]">
+        <div className="flex flex-wrap items-center justify-between gap-[0.75rem]">
           <div>
-            <h2 className="text-[2rem] font-semibold text-white">
+            <h2 className="text-[1.25rem] font-semibold text-white">
               Pelanggan, Kendaraan &amp; Consent
             </h2>
-            <p className="mt-[0.4rem] text-[1.35rem] text-white/65">
+            <p className="mt-[0.25rem] text-[0.875rem] text-white/65">
               Nomor telepon dan plat nomor dinormalisasi otomatis untuk mencegah
               duplikasi.
             </p>
           </div>
-          <div className="flex flex-wrap gap-[0.8rem]">
+          <div className="flex flex-wrap gap-[0.5rem]">
             <button
               type="button"
               onClick={() => void loadCustomers()}
-              className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/5 px-[1.2rem] py-[0.7rem] text-[1.3rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
+              className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/5 px-[0.75rem] py-[0.4375rem] text-[0.875rem] text-white/85 hover:border-[#eaff00] hover:text-[#eaff00]"
             >
               Muat Ulang
             </button>
@@ -339,7 +339,7 @@ export default function CustomersPanel({
               <button
                 type="button"
                 onClick={() => setShowCreateForm((v) => !v)}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.6rem] py-[0.75rem] text-[1.3rem] font-semibold text-black hover:bg-[#f4ff5c]"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1rem] py-[0.4688rem] text-[0.875rem] font-semibold text-black hover:bg-[#f4ff5c]"
               >
                 {showCreateForm ? "Tutup Form" : "+ Pelanggan Baru"}
               </button>
@@ -347,21 +347,21 @@ export default function CustomersPanel({
           </div>
         </div>
 
-        <div className="mt-[1.6rem] flex flex-wrap items-center gap-[1.4rem]">
+        <div className="mt-[1rem] flex flex-wrap items-center gap-[0.875rem]">
           <input
             type="search"
             aria-label="Cari pelanggan"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama, nomor WA, atau plat nomor..."
-            className="pw-input max-w-[38rem]"
+            className="pw-input max-w-[23.75rem]"
           />
-          <label className="flex cursor-pointer items-center gap-[0.7rem] text-[1.3rem] text-white/80">
+          <label className="flex cursor-pointer items-center gap-[0.4375rem] text-[0.875rem] text-white/80">
             <input
               type="checkbox"
               checked={consentOnly}
               onChange={(e) => setConsentOnly(e.target.checked)}
-              className="h-[1.6rem] w-[1.6rem] accent-[#eaff00]"
+              className="h-[1rem] w-[1rem] accent-[#eaff00]"
             />
             Hanya yang bersedia follow-up promo
           </label>
@@ -370,12 +370,12 @@ export default function CustomersPanel({
         {showCreateForm && canWrite ? (
           <form
             onSubmit={handleCreateCustomer}
-            className="mt-[2rem] grid gap-[1.4rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.8rem] md:grid-cols-2"
+            className="mt-[1.25rem] grid gap-[0.875rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[1.125rem] md:grid-cols-2"
           >
             <div>
               <label
                 htmlFor="cust-new-name"
-                className="mb-[0.4rem] block text-[1.25rem] text-white/75"
+                className="mb-[0.25rem] block text-[0.8125rem] text-white/75"
               >
                 Nama Lengkap *
               </label>
@@ -392,7 +392,7 @@ export default function CustomersPanel({
             <div>
               <label
                 htmlFor="cust-new-phone"
-                className="mb-[0.4rem] block text-[1.25rem] text-white/75"
+                className="mb-[0.25rem] block text-[0.8125rem] text-white/75"
               >
                 Nomor WA / Telepon *
               </label>
@@ -409,7 +409,7 @@ export default function CustomersPanel({
             <div>
               <label
                 htmlFor="cust-new-email"
-                className="mb-[0.4rem] block text-[1.25rem] text-white/75"
+                className="mb-[0.25rem] block text-[0.8125rem] text-white/75"
               >
                 Email (opsional)
               </label>
@@ -425,7 +425,7 @@ export default function CustomersPanel({
             <div>
               <label
                 htmlFor="cust-new-notes"
-                className="mb-[0.4rem] block text-[1.25rem] text-white/75"
+                className="mb-[0.25rem] block text-[0.8125rem] text-white/75"
               >
                 Catatan
               </label>
@@ -438,18 +438,18 @@ export default function CustomersPanel({
                 placeholder="Preferensi kontak atau catatan singkat"
               />
             </div>
-            <div className="flex flex-wrap gap-[2rem] md:col-span-2">
-              <label className="flex cursor-pointer items-center gap-[0.7rem] text-[1.3rem] text-white/80">
+            <div className="flex flex-wrap gap-[1.25rem] md:col-span-2">
+              <label className="flex cursor-pointer items-center gap-[0.4375rem] text-[0.875rem] text-white/80">
                 <input
                   type="checkbox"
                   checked={promoConsent && !promoOptOut}
                   disabled={promoOptOut}
                   onChange={(e) => setPromoConsent(e.target.checked)}
-                  className="h-[1.6rem] w-[1.6rem] accent-[#eaff00]"
+                  className="h-[1rem] w-[1rem] accent-[#eaff00]"
                 />
                 Consent komunikasi promo
               </label>
-              <label className="flex cursor-pointer items-center gap-[0.7rem] text-[1.3rem] text-amber-200">
+              <label className="flex cursor-pointer items-center gap-[0.4375rem] text-[0.875rem] text-amber-200">
                 <input
                   type="checkbox"
                   checked={promoOptOut}
@@ -458,7 +458,7 @@ export default function CustomersPanel({
                     setPromoOptOut(checked);
                     if (checked) setPromoConsent(false);
                   }}
-                  className="h-[1.6rem] w-[1.6rem] accent-amber-400"
+                  className="h-[1rem] w-[1rem] accent-amber-400"
                 />
                 Opt-out promo (prioritas utama)
               </label>
@@ -467,7 +467,7 @@ export default function CustomersPanel({
               <button
                 type="submit"
                 disabled={savingCustomer}
-                className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[0.9rem] text-[1.3rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
+                className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.5625rem] text-[0.875rem] font-semibold text-black hover:bg-[#f4ff5c] disabled:opacity-60"
               >
                 {savingCustomer ? "Menyimpan..." : "Simpan Pelanggan"}
               </button>
@@ -476,21 +476,21 @@ export default function CustomersPanel({
         ) : null}
       </section>
 
-      <div className="grid gap-[2rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-          <h3 className="text-[1.65rem] font-semibold text-white">
+      <div className="grid gap-[1.25rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+          <h3 className="text-[1.0312rem] font-semibold text-white">
             Daftar Pelanggan ({customers.length})
           </h3>
           {loading ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Memuat data pelanggan...
             </p>
           ) : customers.length === 0 ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Belum ada data pelanggan yang sesuai filter.
             </p>
           ) : (
-            <ul className="mt-[1.4rem] space-y-[0.8rem]">
+            <ul className="mt-[0.875rem] space-y-[0.5rem]">
               {customers.map((cust) => {
                 const isSelected = cust.id === selectedId;
                 return (
@@ -501,34 +501,34 @@ export default function CustomersPanel({
                         setPendingConsentChange(null);
                         setSelectedId(cust.id);
                       }}
-                      className={`w-full cursor-pointer rounded-[0.55rem] border p-[1.3rem] text-left transition ${
+                      className={`w-full cursor-pointer rounded-[0.3438rem] border p-[0.8125rem] text-left transition ${
                         isSelected
                           ? "border-[#eaff00] bg-[#eaff00]/10"
                           : "border-white/10 bg-[#18181c] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-[0.8rem]">
-                        <span className="text-[1.5rem] font-semibold text-white">
+                      <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
+                        <span className="text-[1rem] font-semibold text-white">
                           {cust.full_name}
                         </span>
-                        <span className="font-mono text-[1.15rem] text-white/60">
+                        <span className="font-mono text-[0.75rem] text-white/60">
                           {cust.vehicle_count ?? 0} mobil
                         </span>
                       </div>
-                      <div className="mt-[0.35rem] font-mono text-[1.25rem] text-white/75">
+                      <div className="mt-[0.2187rem] font-mono text-[0.8125rem] text-white/75">
                         {cust.phone_display}
                       </div>
-                      <div className="mt-[0.6rem] flex flex-wrap gap-[0.6rem]">
+                      <div className="mt-[0.375rem] flex flex-wrap gap-[0.375rem]">
                         {cust.promo_opt_out ? (
-                          <span className="rounded-[0.3rem] bg-red-500/20 px-[0.7rem] py-[0.2rem] text-[1.1rem] font-semibold text-red-200">
+                          <span className="rounded-[0.1875rem] bg-red-500/20 px-[0.4375rem] py-[0.125rem] text-[0.75rem] font-semibold text-red-200">
                             Opt-out Promo
                           </span>
                         ) : cust.promo_consent ? (
-                          <span className="rounded-[0.3rem] bg-emerald-500/20 px-[0.7rem] py-[0.2rem] text-[1.1rem] font-semibold text-emerald-200">
+                          <span className="rounded-[0.1875rem] bg-emerald-500/20 px-[0.4375rem] py-[0.125rem] text-[0.75rem] font-semibold text-emerald-200">
                             Consent Promo
                           </span>
                         ) : (
-                          <span className="rounded-[0.3rem] border border-white/15 px-[0.7rem] py-[0.2rem] text-[1.1rem] text-white/60">
+                          <span className="rounded-[0.1875rem] border border-white/15 px-[0.4375rem] py-[0.125rem] text-[0.75rem] text-white/60">
                             Belum Consent Promo
                           </span>
                         )}
@@ -541,45 +541,45 @@ export default function CustomersPanel({
           )}
         </section>
 
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
           {!selectedId ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Pilih pelanggan di sebelah kiri untuk melihat kendaraan, status
               consent/opt-out, dan riwayat layanan.
             </p>
           ) : detailLoading || !detail ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Memuat detail pelanggan...
             </p>
           ) : (
-            <div className="space-y-[2rem]">
+            <div className="space-y-[1.25rem]">
               <div>
-                <h3 className="text-[2rem] font-semibold text-white">
+                <h3 className="text-[1.25rem] font-semibold text-white">
                   {detail.customer.full_name}
                 </h3>
-                <p className="mt-[0.3rem] font-mono text-[1.35rem] text-[#eaff00]">
+                <p className="mt-[0.1875rem] font-mono text-[0.875rem] text-[#eaff00]">
                   {detail.customer.phone_display}{" "}
                   <span className="text-white/45">
                     ({detail.customer.phone_normalized})
                   </span>
                 </p>
                 {detail.customer.email ? (
-                  <p className="mt-[0.2rem] text-[1.3rem] text-white/75">
+                  <p className="mt-[0.125rem] text-[0.875rem] text-white/75">
                     {detail.customer.email}
                   </p>
                 ) : null}
                 {detail.customer.notes ? (
-                  <p className="mt-[0.6rem] text-[1.3rem] text-white/70">
+                  <p className="mt-[0.375rem] text-[0.875rem] text-white/70">
                     Catatan: {detail.customer.notes}
                   </p>
                 ) : null}
               </div>
 
-              <div className="rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.5rem]">
-                <h4 className="text-[1.5rem] font-semibold text-white">
+              <div className="rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.9375rem]">
+                <h4 className="text-[1rem] font-semibold text-white">
                   Status Consent &amp; Opt-out Komunikasi
                 </h4>
-                <p className="mt-[0.4rem] text-[1.25rem] text-white/65">
+                <p className="mt-[0.25rem] text-[0.8125rem] text-white/65">
                   Status{" "}
                   <strong>
                     {detail.customer.promo_opt_out
@@ -594,7 +594,7 @@ export default function CustomersPanel({
                 </p>
 
                 {canWrite ? (
-                  <div className="mt-[1.1rem] flex flex-wrap gap-[0.8rem]">
+                  <div className="mt-[0.6875rem] flex flex-wrap gap-[0.5rem]">
                     <button
                       type="button"
                       onClick={() =>
@@ -604,7 +604,7 @@ export default function CustomersPanel({
                           label: "Aktifkan Consent Promo",
                         })
                       }
-                      className="cursor-pointer rounded-[0.4rem] border border-emerald-400/40 bg-emerald-500/15 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-emerald-100 hover:bg-emerald-500/25"
+                      className="cursor-pointer rounded-[0.25rem] border border-emerald-400/40 bg-emerald-500/15 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-emerald-100 hover:bg-emerald-500/25"
                     >
                       Aktifkan Consent Promo
                     </button>
@@ -617,7 +617,7 @@ export default function CustomersPanel({
                           label: "Set Opt-out Promo",
                         })
                       }
-                      className="cursor-pointer rounded-[0.4rem] border border-red-400/40 bg-red-500/15 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-red-100 hover:bg-red-500/25"
+                      className="cursor-pointer rounded-[0.25rem] border border-red-400/40 bg-red-500/15 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-red-100 hover:bg-red-500/25"
                     >
                       Set Opt-out Promo
                     </button>
@@ -628,19 +628,19 @@ export default function CustomersPanel({
                   <dialog
                     open
                     aria-label="Konfirmasi perubahan consent"
-                    className="static mt-[1.2rem] w-full max-w-none rounded-[0.5rem] border border-amber-400/40 bg-amber-500/15 p-[1.2rem] text-white"
+                    className="static mt-[0.75rem] w-full max-w-none rounded-[0.3125rem] border border-amber-400/40 bg-amber-500/15 p-[0.75rem] text-white"
                   >
-                    <p className="text-[1.3rem] text-amber-100">
+                    <p className="text-[0.875rem] text-amber-100">
                       Konfirmasi perubahan status menjadi:{" "}
                       <strong>{pendingConsentChange.label}</strong>? Perubahan
                       ini dicatat dalam jejak audit.
                     </p>
-                    <div className="mt-[1rem] flex gap-[0.8rem]">
+                    <div className="mt-[0.625rem] flex gap-[0.5rem]">
                       <button
                         type="button"
                         disabled={savingConsent}
                         onClick={() => void handleConfirmConsentChange()}
-                        className="cursor-pointer rounded-[0.4rem] bg-amber-300 px-[1.2rem] py-[0.55rem] text-[1.25rem] font-semibold text-black hover:bg-amber-200 disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] bg-amber-300 px-[0.75rem] py-[0.3438rem] text-[0.8125rem] font-semibold text-black hover:bg-amber-200 disabled:opacity-60"
                       >
                         {savingConsent ? "Menyimpan..." : "Ya, Simpan"}
                       </button>
@@ -648,7 +648,7 @@ export default function CustomersPanel({
                         type="button"
                         disabled={savingConsent}
                         onClick={() => setPendingConsentChange(null)}
-                        className="cursor-pointer rounded-[0.4rem] border border-white/25 px-[1.2rem] py-[0.55rem] text-[1.25rem] text-white"
+                        className="cursor-pointer rounded-[0.25rem] border border-white/25 px-[0.75rem] py-[0.3438rem] text-[0.8125rem] text-white"
                       >
                         Batal
                       </button>
@@ -658,30 +658,30 @@ export default function CustomersPanel({
               </div>
 
               <div>
-                <h4 className="text-[1.55rem] font-semibold text-white">
+                <h4 className="text-[1rem] font-semibold text-white">
                   Kendaraan Terdaftar ({detail.vehicles.length})
                 </h4>
                 {detail.vehicles.length === 0 ? (
-                  <p className="mt-[0.6rem] text-[1.3rem] text-white/60">
+                  <p className="mt-[0.375rem] text-[0.875rem] text-white/60">
                     Belum ada kendaraan terdaftar.
                   </p>
                 ) : (
-                  <ul className="mt-[0.8rem] space-y-[0.7rem]">
+                  <ul className="mt-[0.5rem] space-y-[0.4375rem]">
                     {detail.vehicles.map((veh) => (
                       <li
                         key={veh.id}
-                        className="rounded-[0.5rem] border border-white/10 bg-[#18181c] px-[1.3rem] py-[1rem]"
+                        className="rounded-[0.3125rem] border border-white/10 bg-[#18181c] px-[0.8125rem] py-[0.625rem]"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                          <span className="font-mono text-[1.35rem] font-semibold text-[#eaff00]">
+                        <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                          <span className="font-mono text-[0.875rem] font-semibold text-[#eaff00]">
                             {veh.plate_number}
                           </span>
-                          <span className="text-[1.25rem] text-white/65">
+                          <span className="text-[0.8125rem] text-white/65">
                             {veh.year ? `${veh.year} · ` : ""}
                             {veh.color || "Warna belum dicatat"}
                           </span>
                         </div>
-                        <div className="mt-[0.25rem] text-[1.35rem] text-white">
+                        <div className="mt-[0.1563rem] text-[0.875rem] text-white">
                           {veh.make_model}
                         </div>
                       </li>
@@ -692,7 +692,7 @@ export default function CustomersPanel({
                 {canWrite ? (
                   <form
                     onSubmit={handleAddVehicle}
-                    className="mt-[1.2rem] grid gap-[1rem] rounded-[0.5rem] border border-white/10 bg-[#18181c] p-[1.3rem] sm:grid-cols-2"
+                    className="mt-[0.75rem] grid gap-[0.625rem] rounded-[0.3125rem] border border-white/10 bg-[#18181c] p-[0.8125rem] sm:grid-cols-2"
                   >
                     <input
                       type="text"
@@ -734,7 +734,7 @@ export default function CustomersPanel({
                       <button
                         type="submit"
                         disabled={savingVehicle}
-                        className="cursor-pointer rounded-[0.4rem] bg-white/15 px-[1.4rem] py-[0.7rem] text-[1.25rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] bg-white/15 px-[0.875rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black disabled:opacity-60"
                       >
                         {savingVehicle ? "Menyimpan..." : "+ Tambah Kendaraan"}
                       </button>
@@ -744,33 +744,33 @@ export default function CustomersPanel({
               </div>
 
               <div>
-                <h4 className="text-[1.55rem] font-semibold text-white">
+                <h4 className="text-[1rem] font-semibold text-white">
                   Riwayat Booking &amp; Layanan ({detail.bookings.length})
                 </h4>
                 {detail.bookings.length === 0 ? (
-                  <p className="mt-[0.6rem] text-[1.3rem] text-white/60">
+                  <p className="mt-[0.375rem] text-[0.875rem] text-white/60">
                     Belum ada riwayat booking untuk pelanggan ini.
                   </p>
                 ) : (
-                  <ul className="mt-[0.8rem] space-y-[0.7rem]">
+                  <ul className="mt-[0.5rem] space-y-[0.4375rem]">
                     {detail.bookings.map((bk) => (
                       <li
                         key={bk.id}
-                        className="rounded-[0.5rem] border border-white/10 bg-[#18181c] px-[1.3rem] py-[1rem]"
+                        className="rounded-[0.3125rem] border border-white/10 bg-[#18181c] px-[0.8125rem] py-[0.625rem]"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                          <span className="font-mono text-[1.2rem] text-[#eaff00]">
+                        <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                          <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                             {bk.reference_code}
                           </span>
-                          <span className="rounded-[0.3rem] border border-white/15 px-[0.7rem] py-[0.2rem] font-mono text-[1.1rem] text-white/80 uppercase">
+                          <span className="rounded-[0.1875rem] border border-white/15 px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] text-white/80 uppercase">
                             {BOOKING_STATUS_LABEL[bk.status]}
                           </span>
                         </div>
-                        <div className="mt-[0.35rem] text-[1.35rem] font-medium text-white">
+                        <div className="mt-[0.2187rem] text-[0.875rem] font-medium text-white">
                           {bk.service_name}
                           {bk.plate_number ? ` · ${bk.plate_number}` : ""}
                         </div>
-                        <div className="mt-[0.2rem] text-[1.2rem] text-white/65">
+                        <div className="mt-[0.125rem] text-[0.8125rem] text-white/65">
                           {formatWibDisplay(
                             bk.confirmed_start_at || bk.preferred_start_at,
                           )}

@@ -435,11 +435,11 @@ export default function InvoicesPanel({
   }
 
   return (
-    <div className="space-y-[2rem]">
+    <div className="space-y-[1.25rem]">
       {banner ? (
         <div
           role={banner.kind === "error" ? "alert" : "status"}
-          className={`rounded-[0.5rem] border px-[1.6rem] py-[1.2rem] text-[1.35rem] ${
+          className={`rounded-[0.3125rem] border px-[1rem] py-[0.75rem] text-[0.875rem] ${
             banner.kind === "error"
               ? "border-red-400/40 bg-red-500/15 text-red-100"
               : "border-[#eaff00]/40 bg-[#eaff00]/10 text-[#f3ff9c]"
@@ -449,17 +449,17 @@ export default function InvoicesPanel({
         </div>
       ) : null}
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-        <h2 className="text-[2rem] font-semibold text-white">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+        <h2 className="text-[1.25rem] font-semibold text-white">
           Invoice &amp; Pembayaran Manual
         </h2>
-        <p className="mt-[0.35rem] text-[1.3rem] text-white/65">
+        <p className="mt-[0.2187rem] text-[0.875rem] text-white/65">
           Seluruh nominal menggunakan integer IDR. Finalisasi hanya diizinkan
           setelah QC Work Order lulus (D28). Pembayaran penuh/parsial hanya
           untuk invoice final (D29).
         </p>
 
-        <div className="mt-[1.4rem] flex flex-wrap items-center gap-[0.8rem]">
+        <div className="mt-[0.875rem] flex flex-wrap items-center gap-[0.5rem]">
           {[
             ["", "Semua"],
             ["draft", "Draft"],
@@ -470,7 +470,7 @@ export default function InvoicesPanel({
               key={value || "all"}
               type="button"
               onClick={() => setStatusFilter(value)}
-              className={`cursor-pointer rounded-[0.4rem] px-[1.2rem] py-[0.6rem] text-[1.25rem] font-medium transition ${
+              className={`cursor-pointer rounded-[0.25rem] px-[0.75rem] py-[0.375rem] text-[0.8125rem] font-medium transition ${
                 statusFilter === value
                   ? "bg-[#eaff00] font-semibold text-black"
                   : "border border-white/15 bg-white/5 text-white/80 hover:border-white/30"
@@ -479,33 +479,33 @@ export default function InvoicesPanel({
               {label}
             </button>
           ))}
-          <label className="ml-[0.6rem] flex cursor-pointer items-center gap-[0.6rem] text-[1.25rem] text-white/80">
+          <label className="ml-[0.375rem] flex cursor-pointer items-center gap-[0.375rem] text-[0.8125rem] text-white/80">
             <input
               type="checkbox"
               checked={unpaidOnly}
               onChange={(e) => setUnpaidOnly(e.target.checked)}
-              className="h-[1.5rem] w-[1.5rem] accent-[#eaff00]"
+              className="h-[0.9375rem] w-[0.9375rem] accent-[#eaff00]"
             />
             <span>Belum Lunas saja</span>
           </label>
         </div>
       </section>
 
-      <div className="grid gap-[2rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
-          <h3 className="text-[1.65rem] font-semibold text-white">
+      <div className="grid gap-[1.25rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
+          <h3 className="text-[1.0312rem] font-semibold text-white">
             Daftar Invoice ({invoices.length})
           </h3>
           {loading ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Memuat daftar invoice...
             </p>
           ) : invoices.length === 0 ? (
-            <p className="mt-[1.4rem] text-[1.35rem] text-white/60">
+            <p className="mt-[0.875rem] text-[0.875rem] text-white/60">
               Belum ada invoice pada filter ini.
             </p>
           ) : (
-            <ul className="mt-[1.4rem] space-y-[0.9rem]">
+            <ul className="mt-[0.875rem] space-y-[0.5625rem]">
               {invoices.map((inv) => {
                 const statusInfo = INV_STATUS_META[inv.status];
                 const isSelected = inv.id === selectedId;
@@ -514,29 +514,29 @@ export default function InvoicesPanel({
                     <button
                       type="button"
                       onClick={() => setSelectedId(inv.id)}
-                      className={`w-full cursor-pointer rounded-[0.55rem] border p-[1.3rem] text-left transition ${
+                      className={`w-full cursor-pointer rounded-[0.3438rem] border p-[0.8125rem] text-left transition ${
                         isSelected
                           ? "border-[#eaff00] bg-[#eaff00]/10"
                           : "border-white/10 bg-[#18181c] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-[0.6rem]">
-                        <span className="font-mono text-[1.2rem] text-[#eaff00]">
+                      <div className="flex flex-wrap items-center justify-between gap-[0.375rem]">
+                        <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                           {inv.invoice_number || "DRAFT (Belum Bernomor)"}
                         </span>
                         <span
-                          className={`rounded-[0.3rem] px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] uppercase ${statusInfo.badgeClass}`}
+                          className={`rounded-[0.1875rem] px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] uppercase ${statusInfo.badgeClass}`}
                         >
                           {statusInfo.label}
                         </span>
                       </div>
-                      <div className="mt-[0.35rem] text-[1.4rem] font-semibold text-white">
+                      <div className="mt-[0.2187rem] text-[0.9375rem] font-semibold text-white">
                         {formatIdr(inv.total_idr)}{" "}
-                        <span className="text-[1.2rem] font-normal text-white/70">
+                        <span className="text-[0.8125rem] font-normal text-white/70">
                           · Sisa {formatIdr(inv.balance_idr)}
                         </span>
                       </div>
-                      <div className="mt-[0.25rem] text-[1.2rem] text-white/65">
+                      <div className="mt-[0.1563rem] text-[0.8125rem] text-white/65">
                         {inv.wo_number} · {inv.customer_name || "-"} ·{" "}
                         {inv.plate_number || "-"}
                       </div>
@@ -548,74 +548,74 @@ export default function InvoicesPanel({
           )}
         </section>
 
-        <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2rem]">
+        <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.25rem]">
           {!selectedId ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Pilih invoice untuk mengedit draft, menerbitkan invoice final,
               cetak/unduh PDF, atau mencatat pembayaran manual.
             </p>
           ) : detailLoading || !detail ? (
-            <p className="text-[1.4rem] text-white/60">
+            <p className="text-[0.9375rem] text-white/60">
               Memuat detail invoice...
             </p>
           ) : (
-            <div className="space-y-[2rem]">
-              <div className="flex flex-wrap items-start justify-between gap-[1rem]">
+            <div className="space-y-[1.25rem]">
+              <div className="flex flex-wrap items-start justify-between gap-[0.625rem]">
                 <div>
-                  <span className="font-mono text-[1.25rem] text-[#eaff00]">
+                  <span className="font-mono text-[0.8125rem] text-[#eaff00]">
                     {detail.invoice.invoice_number || "DRAFT (Belum Bernomor)"}
                   </span>
-                  <h3 className="mt-[0.3rem] text-[2rem] font-semibold text-white">
+                  <h3 className="mt-[0.1875rem] text-[1.25rem] font-semibold text-white">
                     {detail.customer?.full_name || "-"} ·{" "}
                     {detail.vehicle?.plate_number || "-"}
                   </h3>
-                  <p className="mt-[0.2rem] text-[1.25rem] text-white/70">
+                  <p className="mt-[0.125rem] text-[0.8125rem] text-white/70">
                     WO: {detail.workOrder?.wo_number || "-"}
                     {detail.invoice.external_pos_reference
                       ? ` · Ref POS: ${detail.invoice.external_pos_reference}`
                       : ""}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-[0.7rem]">
+                <div className="flex flex-wrap gap-[0.4375rem]">
                   <a
                     href={`/api/os/invoices/${encodeURIComponent(detail.invoice.id)}/print`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-[0.4rem] border border-white/20 px-[1.2rem] py-[0.65rem] text-[1.25rem] text-white hover:border-[#eaff00] hover:text-[#eaff00]"
+                    className="rounded-[0.25rem] border border-white/20 px-[0.75rem] py-[0.4063rem] text-[0.8125rem] text-white hover:border-[#eaff00] hover:text-[#eaff00]"
                   >
                     Cetak HTML
                   </a>
                   <a
                     href={`/api/os/invoices/${encodeURIComponent(detail.invoice.id)}/pdf`}
-                    className="rounded-[0.4rem] bg-white/15 px-[1.2rem] py-[0.65rem] text-[1.25rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black"
+                    className="rounded-[0.25rem] bg-white/15 px-[0.75rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-white hover:bg-[#eaff00] hover:text-black"
                   >
                     Unduh PDF
                   </a>
                 </div>
               </div>
 
-              <div className="grid gap-[1rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.4rem] text-[1.3rem] sm:grid-cols-3">
+              <div className="grid gap-[0.625rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.875rem] text-[0.875rem] sm:grid-cols-3">
                 <div>
-                  <span className="block text-[1.1rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Total
                   </span>
-                  <strong className="text-[1.6rem] text-white">
+                  <strong className="text-[1rem] text-white">
                     {formatIdr(detail.invoice.total_idr)}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[1.1rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Terbayar
                   </span>
-                  <strong className="text-[1.6rem] text-emerald-300">
+                  <strong className="text-[1rem] text-emerald-300">
                     {formatIdr(detail.invoice.paid_idr)}
                   </strong>
                 </div>
                 <div>
-                  <span className="block text-[1.1rem] text-white/55 uppercase">
+                  <span className="block text-[0.75rem] text-white/55 uppercase">
                     Sisa Tagihan
                   </span>
-                  <strong className="text-[1.6rem] text-[#eaff00]">
+                  <strong className="text-[1rem] text-[#eaff00]">
                     {formatIdr(detail.invoice.balance_idr)}
                   </strong>
                 </div>
@@ -623,7 +623,7 @@ export default function InvoicesPanel({
 
               {detail.invoice.status === "void" &&
               detail.invoice.void_reason ? (
-                <div className="rounded-[0.5rem] border border-red-400/40 bg-red-500/15 p-[1.2rem] text-[1.25rem] text-red-100">
+                <div className="rounded-[0.3125rem] border border-red-400/40 bg-red-500/15 p-[0.75rem] text-[0.8125rem] text-red-100">
                   <strong>Invoice Void:</strong> {detail.invoice.void_reason}
                 </div>
               ) : null}
@@ -631,15 +631,15 @@ export default function InvoicesPanel({
               {detail.invoice.status === "draft" && canWrite ? (
                 <form
                   onSubmit={handleSaveDraft}
-                  className="space-y-[1.2rem] rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.6rem]"
+                  className="space-y-[0.75rem] rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[1rem]"
                 >
-                  <h4 className="text-[1.5rem] font-semibold text-white">
+                  <h4 className="text-[1rem] font-semibold text-white">
                     Edit Item Draft Invoice
                   </h4>
                   {draftLines.map((line, idx) => (
                     <div
                       key={line.key}
-                      className="grid gap-[0.8rem] sm:grid-cols-[1fr_8rem_14rem_auto]"
+                      className="grid gap-[0.5rem] sm:grid-cols-[1fr_8rem_14rem_auto]"
                     >
                       <input
                         type="text"
@@ -700,7 +700,7 @@ export default function InvoicesPanel({
                         onClick={() =>
                           setDraftLines(draftLines.filter((_, i) => i !== idx))
                         }
-                        className="cursor-pointer rounded-[0.4rem] border border-red-400/35 px-[1rem] py-[0.6rem] text-[1.2rem] text-red-200 disabled:opacity-40"
+                        className="cursor-pointer rounded-[0.25rem] border border-red-400/35 px-[0.625rem] py-[0.375rem] text-[0.8125rem] text-red-200 disabled:opacity-40"
                       >
                         Hapus
                       </button>
@@ -719,14 +719,14 @@ export default function InvoicesPanel({
                         },
                       ])
                     }
-                    className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.2rem] py-[0.55rem] text-[1.2rem] text-white"
+                    className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.75rem] py-[0.3438rem] text-[0.8125rem] text-white"
                   >
                     + Tambah Baris Item
                   </button>
 
-                  <div className="grid gap-[1rem] sm:grid-cols-3">
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                  <div className="grid gap-[0.625rem] sm:grid-cols-3">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Diskon (IDR)
                       </span>
                       <input
@@ -738,8 +738,8 @@ export default function InvoicesPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Pajak (IDR)
                       </span>
                       <input
@@ -751,8 +751,8 @@ export default function InvoicesPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-white/70">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-white/70">
                         Ref POS Eksternal (opsional)
                       </span>
                       <input
@@ -766,11 +766,11 @@ export default function InvoicesPanel({
                     </label>
                   </div>
 
-                  <div className="flex flex-wrap gap-[0.9rem]">
+                  <div className="flex flex-wrap gap-[0.5625rem]">
                     <button
                       type="submit"
                       disabled={savingDraft}
-                      className="cursor-pointer rounded-[0.4rem] bg-white/15 px-[1.4rem] py-[0.75rem] text-[1.25rem] font-semibold text-white hover:bg-white/25 disabled:opacity-60"
+                      className="cursor-pointer rounded-[0.25rem] bg-white/15 px-[0.875rem] py-[0.4688rem] text-[0.8125rem] font-semibold text-white hover:bg-white/25 disabled:opacity-60"
                     >
                       {savingDraft ? "Menyimpan..." : "Simpan Draft"}
                     </button>
@@ -787,7 +787,7 @@ export default function InvoicesPanel({
                             : undefined
                       }
                       onClick={() => void handleFinalize()}
-                      className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.5rem] py-[0.75rem] text-[1.25rem] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50"
+                      className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[0.9375rem] py-[0.4688rem] text-[0.8125rem] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {finalizing
                         ? "Menerbitkan..."
@@ -795,7 +795,7 @@ export default function InvoicesPanel({
                     </button>
                   </div>
                   {draftDirty ? (
-                    <p className="text-[1.2rem] text-amber-200">
+                    <p className="text-[0.8125rem] text-amber-200">
                       Ada perubahan draft belum disimpan. Klik &quot;Simpan
                       Draft&quot; terlebih dahulu sebelum menerbitkan invoice
                       final.
@@ -803,18 +803,18 @@ export default function InvoicesPanel({
                   ) : null}
                 </form>
               ) : (
-                <div className="overflow-x-auto rounded-[0.6rem] border border-white/10 bg-[#18181c] p-[1.4rem]">
-                  <table className="w-full border-collapse text-left text-[1.25rem]">
+                <div className="overflow-x-auto rounded-[0.375rem] border border-white/10 bg-[#18181c] p-[0.875rem]">
+                  <table className="w-full border-collapse text-left text-[0.8125rem]">
                     <thead>
                       <tr className="border-b border-white/10 text-white/60">
-                        <th className="py-[0.7rem] pr-[1rem]">Item</th>
-                        <th className="py-[0.7rem] pr-[1rem] text-right">
+                        <th className="py-[0.4375rem] pr-[0.625rem]">Item</th>
+                        <th className="py-[0.4375rem] pr-[0.625rem] text-right">
                           Qty
                         </th>
-                        <th className="py-[0.7rem] pr-[1rem] text-right">
+                        <th className="py-[0.4375rem] pr-[0.625rem] text-right">
                           Harga
                         </th>
-                        <th className="py-[0.7rem] text-right">Jumlah</th>
+                        <th className="py-[0.4375rem] text-right">Jumlah</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -823,16 +823,16 @@ export default function InvoicesPanel({
                           key={line.id || idx}
                           className="border-b border-white/5 text-white/90"
                         >
-                          <td className="py-[0.7rem] pr-[1rem]">
+                          <td className="py-[0.4375rem] pr-[0.625rem]">
                             {line.description}
                           </td>
-                          <td className="py-[0.7rem] pr-[1rem] text-right font-mono">
+                          <td className="py-[0.4375rem] pr-[0.625rem] text-right font-mono">
                             {line.quantity}
                           </td>
-                          <td className="py-[0.7rem] pr-[1rem] text-right font-mono">
+                          <td className="py-[0.4375rem] pr-[0.625rem] text-right font-mono">
                             {formatIdr(line.unit_price_idr)}
                           </td>
-                          <td className="py-[0.7rem] text-right font-mono">
+                          <td className="py-[0.4375rem] text-right font-mono">
                             {formatIdr(line.line_total_idr)}
                           </td>
                         </tr>
@@ -847,14 +847,14 @@ export default function InvoicesPanel({
               canWritePayment ? (
                 <form
                   onSubmit={handleRecordPayment}
-                  className="space-y-[1.1rem] rounded-[0.6rem] border border-emerald-400/30 bg-emerald-500/10 p-[1.5rem]"
+                  className="space-y-[0.6875rem] rounded-[0.375rem] border border-emerald-400/30 bg-emerald-500/10 p-[0.9375rem]"
                 >
-                  <h4 className="text-[1.5rem] font-semibold text-emerald-100">
+                  <h4 className="text-[1rem] font-semibold text-emerald-100">
                     Catat Pembayaran Manual
                   </h4>
-                  <div className="grid gap-[1rem] sm:grid-cols-3">
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-emerald-100/80">
+                  <div className="grid gap-[0.625rem] sm:grid-cols-3">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-emerald-100/80">
                         Nominal (IDR)
                       </span>
                       <input
@@ -867,8 +867,8 @@ export default function InvoicesPanel({
                         className="pw-input"
                       />
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-emerald-100/80">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-emerald-100/80">
                         Metode
                       </span>
                       <select
@@ -885,8 +885,8 @@ export default function InvoicesPanel({
                         <option value="other">Lainnya</option>
                       </select>
                     </label>
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.2rem] text-emerald-100/80">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] text-emerald-100/80">
                         Referensi (opsional)
                       </span>
                       <input
@@ -902,29 +902,29 @@ export default function InvoicesPanel({
                   <button
                     type="submit"
                     disabled={savingPay}
-                    className="cursor-pointer rounded-[0.4rem] bg-emerald-400 px-[1.5rem] py-[0.75rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                    className="cursor-pointer rounded-[0.25rem] bg-emerald-400 px-[0.9375rem] py-[0.4688rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                   >
                     {savingPay ? "Menyimpan..." : "Simpan Pembayaran"}
                   </button>
                 </form>
               ) : null}
 
-              <div className="space-y-[1rem]">
-                <h4 className="text-[1.5rem] font-semibold text-white">
+              <div className="space-y-[0.625rem]">
+                <h4 className="text-[1rem] font-semibold text-white">
                   Riwayat Pembayaran ({detail.payments.length})
                 </h4>
                 {detail.payments.length === 0 ? (
-                  <p className="text-[1.25rem] text-white/60">
+                  <p className="text-[0.8125rem] text-white/60">
                     Belum ada pembayaran tercatat.
                   </p>
                 ) : (
-                  <ul className="space-y-[0.7rem]">
+                  <ul className="space-y-[0.4375rem]">
                     {detail.payments.map((p) => (
                       <li
                         key={p.id}
-                        className="rounded-[0.5rem] border border-white/10 bg-[#18181c] p-[1.2rem] text-[1.25rem]"
+                        className="rounded-[0.3125rem] border border-white/10 bg-[#18181c] p-[0.75rem] text-[0.8125rem]"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-[0.8rem]">
+                        <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
                           <div>
                             <strong
                               className={
@@ -936,13 +936,13 @@ export default function InvoicesPanel({
                               {formatIdr(p.amount_idr)} ·{" "}
                               {p.method.toUpperCase()}
                             </strong>
-                            <span className="ml-[0.8rem] font-mono text-[1.1rem] text-white/60">
+                            <span className="ml-[0.5rem] font-mono text-[0.75rem] text-white/60">
                               {formatWibDisplay(p.paid_at)}
                             </span>
                           </div>
-                          <div className="flex items-center gap-[0.7rem]">
+                          <div className="flex items-center gap-[0.4375rem]">
                             <span
-                              className={`rounded-[0.25rem] px-[0.6rem] py-[0.15rem] font-mono text-[1.05rem] uppercase ${
+                              className={`rounded-[0.1563rem] px-[0.375rem] py-[0.0937rem] font-mono text-[0.75rem] uppercase ${
                                 p.status === "voided"
                                   ? "bg-red-500/20 text-red-200"
                                   : "bg-emerald-500/20 text-emerald-200"
@@ -957,7 +957,7 @@ export default function InvoicesPanel({
                                   setVoidingPaymentId(p.id);
                                   setVoidPayReason("");
                                 }}
-                                className="cursor-pointer rounded-[0.35rem] border border-red-400/40 px-[0.9rem] py-[0.3rem] text-[1.15rem] text-red-200 hover:bg-red-500/15"
+                                className="cursor-pointer rounded-[0.2187rem] border border-red-400/40 px-[0.5625rem] py-[0.1875rem] text-[0.75rem] text-red-200 hover:bg-red-500/15"
                               >
                                 Void
                               </button>
@@ -965,12 +965,12 @@ export default function InvoicesPanel({
                           </div>
                         </div>
                         {p.reference ? (
-                          <p className="mt-[0.25rem] text-white/65">
+                          <p className="mt-[0.1563rem] text-white/65">
                             Ref: {p.reference}
                           </p>
                         ) : null}
                         {p.void_reason ? (
-                          <p className="mt-[0.25rem] text-red-200">
+                          <p className="mt-[0.1563rem] text-red-200">
                             Alasan void: {p.void_reason}
                           </p>
                         ) : null}
@@ -982,10 +982,10 @@ export default function InvoicesPanel({
                 {voidingPaymentId ? (
                   <form
                     onSubmit={handleVoidPayment}
-                    className="space-y-[0.9rem] rounded-[0.55rem] border border-red-400/40 bg-red-500/10 p-[1.3rem]"
+                    className="space-y-[0.5625rem] rounded-[0.3438rem] border border-red-400/40 bg-red-500/10 p-[0.8125rem]"
                   >
-                    <label className="grid gap-[0.35rem]">
-                      <span className="text-[1.25rem] font-semibold text-red-100">
+                    <label className="grid gap-[0.2187rem]">
+                      <span className="text-[0.8125rem] font-semibold text-red-100">
                         Alasan Void Pembayaran (Wajib — Owner)
                       </span>
                       <input
@@ -998,18 +998,18 @@ export default function InvoicesPanel({
                         className="pw-input"
                       />
                     </label>
-                    <div className="flex gap-[0.8rem]">
+                    <div className="flex gap-[0.5rem]">
                       <button
                         type="submit"
                         disabled={savingVoidPay}
-                        className="cursor-pointer rounded-[0.4rem] bg-red-400 px-[1.3rem] py-[0.6rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                        className="cursor-pointer rounded-[0.25rem] bg-red-400 px-[0.8125rem] py-[0.375rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                       >
                         Konfirmasi Void Pembayaran
                       </button>
                       <button
                         type="button"
                         onClick={() => setVoidingPaymentId(null)}
-                        className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white"
+                        className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white"
                       >
                         Batal
                       </button>
@@ -1019,22 +1019,22 @@ export default function InvoicesPanel({
               </div>
 
               {canVoidInvoice && detail.invoice.status !== "void" ? (
-                <div className="border-t border-white/10 pt-[1.4rem]">
+                <div className="border-t border-white/10 pt-[0.875rem]">
                   {!showVoidInvoice ? (
                     <button
                       type="button"
                       onClick={() => setShowVoidInvoice(true)}
-                      className="cursor-pointer rounded-[0.4rem] border border-red-400/40 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-red-200 hover:bg-red-500/15"
+                      className="cursor-pointer rounded-[0.25rem] border border-red-400/40 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-red-200 hover:bg-red-500/15"
                     >
                       Void Invoice (Owner)
                     </button>
                   ) : (
                     <form
                       onSubmit={handleVoidInvoice}
-                      className="space-y-[1rem] rounded-[0.55rem] border border-red-400/40 bg-red-500/10 p-[1.4rem]"
+                      className="space-y-[0.625rem] rounded-[0.3438rem] border border-red-400/40 bg-red-500/10 p-[0.875rem]"
                     >
-                      <label className="grid gap-[0.35rem]">
-                        <span className="text-[1.25rem] font-semibold text-red-100">
+                      <label className="grid gap-[0.2187rem]">
+                        <span className="text-[0.8125rem] font-semibold text-red-100">
                           Alasan Void Invoice (Wajib)
                         </span>
                         <input
@@ -1047,31 +1047,31 @@ export default function InvoicesPanel({
                           className="pw-input"
                         />
                       </label>
-                      <label className="flex cursor-pointer items-center gap-[0.65rem] text-[1.25rem] text-white/90">
+                      <label className="flex cursor-pointer items-center gap-[0.4063rem] text-[0.8125rem] text-white/90">
                         <input
                           type="checkbox"
                           checked={voidCreateReplacement}
                           onChange={(e) =>
                             setVoidCreateReplacement(e.target.checked)
                           }
-                          className="h-[1.45rem] w-[1.45rem] accent-[#eaff00]"
+                          className="h-[0.9062rem] w-[0.9062rem] accent-[#eaff00]"
                         />
                         <span>
                           Buat draft pengganti pada Work Order yang sama
                         </span>
                       </label>
-                      <div className="flex gap-[0.8rem]">
+                      <div className="flex gap-[0.5rem]">
                         <button
                           type="submit"
                           disabled={voidingInv}
-                          className="cursor-pointer rounded-[0.4rem] bg-red-400 px-[1.3rem] py-[0.6rem] text-[1.25rem] font-semibold text-black disabled:opacity-60"
+                          className="cursor-pointer rounded-[0.25rem] bg-red-400 px-[0.8125rem] py-[0.375rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
                         >
                           Konfirmasi Void Invoice
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowVoidInvoice(false)}
-                          className="cursor-pointer rounded-[0.4rem] border border-white/20 px-[1.2rem] py-[0.6rem] text-[1.25rem] text-white"
+                          className="cursor-pointer rounded-[0.25rem] border border-white/20 px-[0.75rem] py-[0.375rem] text-[0.8125rem] text-white"
                         >
                           Batal
                         </button>

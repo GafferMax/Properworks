@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +15,8 @@ import { fileURLToPath } from "node:url";
 
 import membershipHandler from "../api/membership-signup-form.js";
 import spaceRentalHandler from "../api/space-rental-form.js";
+import { buildFinanceTrend } from "../src/components/overview/analytics.ts";
+import { renderInvoicePrintHtml } from "../src/os/pdf.mjs";
 import { toWibDateString } from "../src/os/time.mjs";
 import { createRequestHandler, resetRateLimiter } from "../src/server-app.mjs";
 
@@ -88,6 +96,7 @@ for (const route of routes) {
     );
     assert.ok(res.headers.get("permissions-policy"));
     const html = await res.text();
+    assert.match(html, /<meta\s+name="text-scale"\s+content="scale"/u);
     assert.match(html, /id="swup"[^>]*tabindex="-1"/u);
     assert.match(html, /PROTOTYPE/u);
     assert.match(html, /By Sentra Artificial Intelligence/u);
@@ -442,4 +451,166 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
   });
   assert.equal(okRental.statusCode, 200);
   assert.equal(typeof okRental.json?.message?.messageHeader, "string");
+});
+
+test("internal OS and Overview routes enforce noindex, text-scale, and security headers", async () => {
+  for (const route of ["/dashboard/overview/", "/os/"]) {
+    const res = await fetch(`${baseUrl}${route}`);
+    assert.equal(res.status, 200, `Expected 200 on ${route}`);
+    assert.match(res.headers.get("content-type") || "", /^text\/html/u);
+    assert.equal(res.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(res.headers.get("x-frame-options"), "DENY");
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
+    const html = await res.text();
+    assert.match(
+      html,
+      /<meta\s+name="text-scale"\s+content="scale"/u,
+      `Missing text-scale meta on ${route}`,
+    );
+    assert.match(
+      html,
+      /<meta\s+name="robots"\s+content="noindex,\s*nofollow"/u,
+      `Missing noindex meta on ${route}`,
+    );
+  }
+});
+
+test("typography stylesheets, components, and invoice print HTML enforce Modern Web Guidance standards", () => {
+  function collectFiles(dir, extensions) {
+    const results = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        results.push(...collectFiles(fullPath, extensions));
+      } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
+        results.push(fullPath);
+      }
+    }
+    return results;
+  }
+
+  const styleFiles = collectFiles(path.join(capsule, "src", "styles"), [
+    ".css",
+  ]);
+  for (const file of styleFiles) {
+    const rel = path.relative(capsule, file);
+    const css = readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      css,
+      /(?:^|\n)\s*(?:html|:root)\s*\{[^}]*font(?:-size)?\s*:/su,
+      `${rel} must not override root font-size on html or :root`,
+    );
+    assert.doesNotMatch(
+      css,
+      /font-size\s*:\s*\d+(?:\.\d+)?px/u,
+      `${rel} must not use hardcoded px font-size`,
+    );
+    assert.doesNotMatch(
+      css,
+      /font\s*:\s*[^;]*\b\d+(?:\.\d+)?px/u,
+      `${rel} must not use px in font shorthand`,
+    );
+    assert.doesNotMatch(
+      css,
+      /font-size\s*:\s*0\.[0-6]\d*rem\b/u,
+      `${rel} must not declare sub-12px (< 0.75rem) font-size`,
+    );
+    assert.doesNotMatch(
+      css,
+      /font-size\s*:\s*clamp\(\s*[^,]+,\s*\d+(?:\.\d+)?vw\s*,/u,
+      `${rel} clamp() font-size must combine rem/em + vw (not pure vw)`,
+    );
+  }
+
+  const uiFiles = collectFiles(path.join(capsule, "src"), [".astro", ".tsx"]);
+  for (const file of uiFiles) {
+    const rel = path.relative(capsule, file);
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      source,
+      /text-\[0\.[0-6]\d*rem\]/u,
+      `${rel} must not use sub-12px (< 0.75rem) Tailwind text classes`,
+    );
+    assert.doesNotMatch(
+      source,
+      /text-\[clamp\([^,]+,\s*\d+(?:\.\d+)?vw\s*,/u,
+      `${rel} clamp() typography must combine rem/em + vw`,
+    );
+  }
+
+  const printHtml = renderInvoicePrintHtml({
+    invoice: {
+      id: "inv-check",
+      invoice_number: "INV-PW-202612-0099",
+      status: "final",
+      subtotal_idr: 500_000,
+      discount_idr: 0,
+      tax_idr: 0,
+      total_idr: 500_000,
+      paid_idr: 500_000,
+      balance_idr: 0,
+      issued_at: "2026-12-27T05:00:00.000Z",
+    },
+    lines: [
+      {
+        description: "Premium Wash",
+        quantity: 1,
+        unit_price_idr: 500_000,
+        line_total_idr: 500_000,
+      },
+    ],
+    workOrder: {
+      wo_number: "WO-PW-202612-0099",
+      service_summary: "Premium Wash",
+    },
+    customer: { full_name: "Demo Client", phone_display: "0812-0000-0000" },
+    vehicle: {
+      plate_number: "AG 9999 PW",
+      make_model: "Demo Car",
+      color: "Hitam",
+    },
+    payments: [],
+  });
+  assert.match(printHtml, /<meta\s+name="text-scale"\s+content="scale"/u);
+  assert.doesNotMatch(printHtml, /font-size\s*:\s*\d+(?:\.\d+)?px/u);
+  assert.doesNotMatch(printHtml, /font\s*:\s*[^;]*\b\d+(?:\.\d+)?px/u);
+
+  const bins = buildFinanceTrend(
+    [
+      {
+        status: "final",
+        issued_at: "2026-12-27T05:00:00.000Z",
+        total_idr: 1_500_000,
+      },
+      {
+        status: "void",
+        issued_at: "2026-12-27T05:00:00.000Z",
+        total_idr: 9_999_999,
+      },
+    ],
+    [
+      {
+        status: "valid",
+        paid_at: "2026-12-27T06:00:00.000Z",
+        amount_idr: 600_000,
+      },
+      {
+        status: "voided",
+        paid_at: "2026-12-27T06:00:00.000Z",
+        amount_idr: 999_000,
+      },
+    ],
+    "2026-12-21",
+    "week",
+  );
+  assert.equal(bins.length, 7);
+  assert.equal(
+    bins.reduce((sum, b) => sum + b.billedIdr, 0),
+    1_500_000,
+  );
+  assert.equal(
+    bins.reduce((sum, b) => sum + b.paidIdr, 0),
+    600_000,
+  );
 });

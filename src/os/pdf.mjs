@@ -489,31 +489,33 @@ export function renderInvoicePrintHtml(invoiceDetail) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="text-scale" content="scale" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Invoice ${escapeHtml(titleNumber)} — Properworks Autodetailing Kediri</title>
   <style>
     :root { color-scheme: light; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; background: #f4f4f5; }
-    .sheet { max-width: 820px; margin: 0 auto; background: #fff; padding: 32px; border: 1px solid #e4e4e7; border-radius: 6px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #18181b; padding-bottom: 16px; }
-    h1 { margin: 0; font-size: 20px; }
-    .muted { color: #52525b; font-size: 13px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: #f4f4f5; border: 1px solid #d4d4d8; }
-    .banner { margin-top: 16px; padding: 10px 14px; border-radius: 4px; font-weight: 700; font-size: 13px; letter-spacing: 0.03em; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
+    body { margin: 0; padding: 1.5rem; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 0.9375rem; line-height: 1.5; color: #111; background: #f4f4f5; }
+    .sheet { max-width: 51.25rem; margin: 0 auto; background: #fff; padding: 2rem; border: 1px solid #e4e4e7; border-radius: 6px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; border-bottom: 2px solid #18181b; padding-bottom: 1rem; }
+    h1 { margin: 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.25; text-wrap: balance; }
+    .muted { color: #52525b; font-size: 0.875rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.625rem; border-radius: 4px; font-size: 0.75rem; line-height: 1.35; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: #f4f4f5; border: 1px solid #d4d4d8; }
+    .banner { margin-top: 1rem; padding: 0.625rem 0.875rem; border-radius: 4px; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.03em; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
     .banner.void { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; font-size: 13px; }
-    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #71717a; margin-bottom: 4px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; }
-    th, td { border-bottom: 1px solid #e4e4e7; padding: 10px 8px; text-align: left; vertical-align: top; }
-    th { background: #f4f4f5; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr)); gap: 1rem; margin-top: 1.25rem; font-size: 0.875rem; }
+    .label { font-size: 0.75rem; line-height: 1.35; text-transform: uppercase; letter-spacing: 0.06em; color: #52525b; margin-bottom: 0.25rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.25rem; font-size: 0.875rem; }
+    th, td { border-bottom: 1px solid #e4e4e7; padding: 0.625rem 0.5rem; text-align: left; vertical-align: top; }
+    th { background: #f4f4f5; font-size: 0.75rem; line-height: 1.35; text-transform: uppercase; letter-spacing: 0.04em; text-wrap: balance; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .totals { margin-left: auto; margin-top: 18px; width: 320px; max-width: 100%; }
-    .totals td { padding: 6px 8px; }
-    .totals tr.grand td { font-weight: 700; font-size: 15px; background: #f4f4f5; border-top: 1px solid #18181b; }
-    .section-title { margin-top: 26px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #3f3f46; }
-    .footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e4e4e7; font-size: 12px; color: #52525b; }
+    .totals { margin-left: auto; margin-top: 1.125rem; width: 20rem; max-width: 100%; }
+    .totals td { padding: 0.375rem 0.5rem; }
+    .totals tr.grand td { font-weight: 700; font-size: 1rem; background: #f4f4f5; border-top: 1px solid #18181b; }
+    .section-title { margin-top: 1.625rem; font-size: 0.875rem; line-height: 1.35; text-transform: uppercase; letter-spacing: 0.05em; color: #3f3f46; text-wrap: balance; }
+    .footer { margin-top: 1.75rem; padding-top: 0.75rem; border-top: 1px solid #e4e4e7; font-size: 0.75rem; line-height: 1.45; color: #52525b; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; padding: 0; font-size: 0.875rem; }
       .sheet { border: none; padding: 0; max-width: none; }
     }
   </style>
@@ -527,7 +529,7 @@ export function renderInvoicePrintHtml(invoiceDetail) {
       </div>
       <div style="text-align:right;">
         <span class="badge">${escapeHtml(invoice.status === "final" ? "INVOICE FINAL" : invoice.status === "void" ? "VOID" : "DRAFT")}</span>
-        <div style="margin-top:6px;font-weight:700;font-size:15px;">${escapeHtml(invoice.invoice_number || "DRAFT (Belum Bernomor)")}</div>
+        <div style="margin-top:0.375rem;font-weight:700;font-size:0.9375rem;font-variant-numeric:tabular-nums;">${escapeHtml(invoice.invoice_number || "DRAFT (Belum Bernomor)")}</div>
         <div class="muted">${escapeHtml(dateLabel)}</div>
       </div>
     </header>

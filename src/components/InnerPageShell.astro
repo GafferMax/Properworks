@@ -17,7 +17,7 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
 <div class="pw-page-frame relative">
   <div class="mb-4 flex items-center gap-3 lg:absolute lg:top-0 lg:left-0 lg:z-30 lg:mb-0">
     <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
-      <a href={SITE.routes.home} class="flex h-[6.4rem] w-[6.4rem] items-center justify-center lg:h-[8rem] lg:w-[8rem]">
+      <a href={SITE.routes.home} class="flex h-[4rem] w-[4rem] items-center justify-center lg:h-[5rem] lg:w-[5rem]">
         <Icons name="logo" />
         <span class="sr-only">Properworks Autodetailing Kediri</span>
       </a>
@@ -33,7 +33,7 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
       data-scroll-use-window-events="true"
       class="scrollbar-thin w-full text-white lg:absolute lg:inset-0 lg:h-full lg:overflow-y-auto lg:overflow-x-hidden"
     >
-      <div data-scroll-content="" class="flex flex-col gap-12 p-6 md:p-10 lg:p-14 lg:pl-[11rem]">
+      <div data-scroll-content="" class="flex flex-col gap-12 p-6 md:p-10 lg:p-14 lg:pl-[6.875rem]">
         <section
           class="relative overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50"
         >
@@ -43,10 +43,10 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
                 <span class="pw-dot"></span>
                 {eyebrow}
               </span>
-              <h1 class="m-0 text-[3.4rem] leading-[1.04] font-semibold tracking-tight text-white md:text-[4.8rem]">
+              <h1 class="m-0 text-[2.125rem] leading-[1.04] font-semibold tracking-tight text-white md:text-[3rem]">
                 {heading}
               </h1>
-              <p class="m-0 max-w-[46ch] text-[1.5rem] leading-relaxed text-white/80">
+              <p class="m-0 max-w-[46ch] text-[1rem] leading-relaxed text-white/80">
                 {lead}
               </p>
               {ctaLabel && ctaHref && (
@@ -58,11 +58,11 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
                 </div>
               )}
             </div>
-            <div class="relative aspect-[16/10] w-full overflow-hidden lg:col-span-6 lg:aspect-auto lg:h-full lg:min-h-[34rem]">
+            <div class="relative aspect-[16/10] w-full overflow-hidden lg:col-span-6 lg:aspect-auto lg:h-full lg:min-h-[21.25rem]">
               <img
                 src={heroImage.src}
                 srcset={heroImage.srcset}
-                sizes={heroImage.srcset ? "(min-width: 64rem) 45vw, 92vw" : undefined}
+                sizes={heroImage.srcset ? "(min-width: 64em) 45vw, 92vw" : undefined}
                 alt={heroImage.alt}
                 loading="eager"
                 fetchpriority="high"

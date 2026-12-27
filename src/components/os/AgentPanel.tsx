@@ -184,23 +184,23 @@ export default function AgentPanel({
     return (
       <div
         key={key}
-        className="rounded-[0.6rem] border border-amber-400/35 bg-amber-500/10 p-[1.4rem]"
+        className="rounded-[0.375rem] border border-amber-400/35 bg-amber-500/10 p-[0.875rem]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-[0.8rem]">
-          <span className="font-semibold text-[1.4rem] text-white">
+        <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
+          <span className="font-semibold text-[0.9375rem] text-white">
             {draft.title}
           </span>
-          <span className="rounded-[0.25rem] border border-amber-400/40 bg-black/40 px-[0.7rem] py-[0.2rem] font-mono text-[1.05rem] text-amber-200 uppercase">
+          <span className="rounded-[0.1563rem] border border-amber-400/40 bg-black/40 px-[0.4375rem] py-[0.125rem] font-mono text-[0.75rem] text-amber-200 uppercase">
             Draft AI — Belum Disimpan / Dikirim
           </span>
         </div>
-        <p className="mt-[0.5rem] text-[1.2rem] text-amber-100/90">
+        <p className="mt-[0.3125rem] text-[0.8125rem] text-amber-100/90">
           {draft.disclaimer}
         </p>
 
         {isBooking ? (
-          <div className="mt-[1.1rem] space-y-[0.8rem] text-[1.25rem] text-white/85">
-            <div className="rounded-[0.4rem] border border-white/10 bg-[#121215] p-[1rem]">
+          <div className="mt-[0.6875rem] space-y-[0.5rem] text-[0.8125rem] text-white/85">
+            <div className="rounded-[0.25rem] border border-white/10 bg-[#121215] p-[0.625rem]">
               <div>
                 <strong>Layanan:</strong>{" "}
                 {String(draft.payload.serviceName || "-")}
@@ -223,21 +223,21 @@ export default function AgentPanel({
               onClick={() =>
                 onApplyBookingDraft(toBookingPrefill(draft.payload))
               }
-              className="cursor-pointer rounded-[0.4rem] bg-[#eaff00] px-[1.4rem] py-[0.75rem] text-[1.3rem] font-semibold text-black transition hover:bg-[#f4ff5c]"
+              className="cursor-pointer rounded-[0.25rem] bg-[#eaff00] px-[0.875rem] py-[0.4688rem] text-[0.875rem] font-semibold text-black transition hover:bg-[#f4ff5c]"
             >
               Buka di Form Booking
             </button>
           </div>
         ) : (
-          <div className="mt-[1.1rem] space-y-[0.9rem]">
-            <pre className="whitespace-pre-wrap rounded-[0.4rem] border border-white/10 bg-[#121215] p-[1rem] font-sans text-[1.25rem] text-white/90">
+          <div className="mt-[0.6875rem] space-y-[0.5625rem]">
+            <pre className="whitespace-pre-wrap rounded-[0.25rem] border border-white/10 bg-[#121215] p-[0.625rem] font-sans text-[0.8125rem] text-white/90">
               {waText}
             </pre>
-            <div className="flex flex-wrap gap-[0.8rem]">
+            <div className="flex flex-wrap gap-[0.5rem]">
               <button
                 type="button"
                 onClick={() => void handleCopyDraft(key, waText)}
-                className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-white/10 px-[1.3rem] py-[0.7rem] text-[1.25rem] text-white hover:border-[#eaff00] hover:text-[#eaff00]"
+                className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-white/10 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] text-white hover:border-[#eaff00] hover:text-[#eaff00]"
               >
                 {copiedId === key ? "Tersalin!" : "Salin Pesan"}
               </button>
@@ -246,7 +246,7 @@ export default function AgentPanel({
                   href={waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center rounded-[0.4rem] bg-emerald-500/20 px-[1.3rem] py-[0.7rem] text-[1.25rem] font-semibold text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30"
+                  className="inline-flex items-center rounded-[0.25rem] bg-emerald-500/20 px-[0.8125rem] py-[0.4375rem] text-[0.8125rem] font-semibold text-emerald-200 border border-emerald-400/40 hover:bg-emerald-500/30"
                 >
                   Buka WA Manual
                 </a>
@@ -259,29 +259,29 @@ export default function AgentPanel({
   }
 
   return (
-    <div className="space-y-[2rem]">
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
-        <div className="inline-flex items-center gap-[0.8rem] rounded-[0.35rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[1rem] py-[0.35rem] font-mono text-[1.05rem] text-[#eaff00] uppercase">
+    <div className="space-y-[1.25rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
+        <div className="inline-flex items-center gap-[0.5rem] rounded-[0.2187rem] border border-[#eaff00]/30 bg-[#eaff00]/10 px-[0.625rem] py-[0.2187rem] font-mono text-[0.75rem] text-[#eaff00] uppercase">
           Khusus Internal Staf — D32 Read-Only &amp; Draft-Only
         </div>
-        <h2 className="mt-[1.1rem] text-[2.2rem] font-semibold text-white">
+        <h2 className="mt-[0.6875rem] text-[1.375rem] font-semibold text-white">
           Properworks Internal AI Agent
         </h2>
-        <p className="mt-[0.5rem] text-[1.35rem] text-white/70">
+        <p className="mt-[0.3125rem] text-[0.875rem] text-white/70">
           Asisten operasional internal dengan 6 alat baca terotorisasi (tanpa
           akses tulis database dan tanpa pengiriman pesan otomatis). Jika API
           LLM tidak aktif atau batas token tercapai, sistem otomatis beralih ke
           mode <strong>Fallback Manual</strong>.
         </p>
 
-        <div className="mt-[1.6rem] flex flex-wrap gap-[0.8rem]">
+        <div className="mt-[1rem] flex flex-wrap gap-[0.5rem]">
           {STARTER_CHIPS.map((chip) => (
             <button
               key={chip.label}
               type="button"
               disabled={sending}
               onClick={() => void sendMessage(chip.prompt)}
-              className="cursor-pointer rounded-[0.4rem] border border-white/15 bg-[#18181c] px-[1.2rem] py-[0.7rem] text-[1.25rem] text-white/85 transition hover:border-[#eaff00] hover:text-[#eaff00] disabled:opacity-50"
+              className="cursor-pointer rounded-[0.25rem] border border-white/15 bg-[#18181c] px-[0.75rem] py-[0.4375rem] text-[0.8125rem] text-white/85 transition hover:border-[#eaff00] hover:text-[#eaff00] disabled:opacity-50"
             >
               {chip.label}
             </button>
@@ -289,19 +289,19 @@ export default function AgentPanel({
         </div>
       </section>
 
-      <section className="rounded-[0.8rem] border border-white/10 bg-[#121215] p-[2.4rem]">
+      <section className="rounded-[0.5rem] border border-white/10 bg-[#121215] p-[1.5rem]">
         {error ? (
           <div
             role="alert"
-            className="mb-[1.6rem] rounded-[0.5rem] border border-red-400/40 bg-red-500/15 px-[1.4rem] py-[1rem] text-[1.35rem] text-red-100"
+            className="mb-[1rem] rounded-[0.3125rem] border border-red-400/40 bg-red-500/15 px-[0.875rem] py-[0.625rem] text-[0.875rem] text-red-100"
           >
             {error}
           </div>
         ) : null}
 
-        <div className="min-h-[26rem] space-y-[1.6rem]">
+        <div className="min-h-[16.25rem] space-y-[1rem]">
           {messages.length === 0 ? (
-            <p className="py-[4rem] text-center text-[1.4rem] text-white/50">
+            <p className="py-[2.5rem] text-center text-[0.9375rem] text-white/50">
               Pilih salah satu pintasan di atas atau tulis pertanyaan
               operasional staf.
             </p>
@@ -310,7 +310,7 @@ export default function AgentPanel({
               if (msg.role === "user") {
                 return (
                   <div key={msg.id} className="flex justify-end">
-                    <div className="max-w-[75%] rounded-[0.6rem] bg-[#eaff00] px-[1.5rem] py-[1rem] text-[1.35rem] font-medium text-black">
+                    <div className="max-w-[75%] rounded-[0.375rem] bg-[#eaff00] px-[0.9375rem] py-[0.625rem] text-[0.875rem] font-medium text-black">
                       {msg.text}
                     </div>
                   </div>
@@ -322,26 +322,26 @@ export default function AgentPanel({
               return (
                 <div
                   key={msg.id}
-                  className="space-y-[1.1rem] rounded-[0.65rem] border border-white/10 bg-[#18181c] p-[1.6rem]"
+                  className="space-y-[0.6875rem] rounded-[0.4063rem] border border-white/10 bg-[#18181c] p-[1rem]"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-[0.8rem]">
-                    <span className="font-mono text-[1.1rem] text-white/60 uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-[0.5rem]">
+                    <span className="font-mono text-[0.75rem] text-white/60 uppercase">
                       Properworks AI Agent
                     </span>
                     {badge ? (
                       <span
-                        className={`rounded-[0.25rem] border px-[0.75rem] py-[0.2rem] font-mono text-[1.05rem] uppercase ${badge.className}`}
+                        className={`rounded-[0.1563rem] border px-[0.4688rem] py-[0.125rem] font-mono text-[0.75rem] uppercase ${badge.className}`}
                       >
                         {badge.label}
                       </span>
                     ) : null}
                   </div>
-                  <p className="whitespace-pre-wrap text-[1.35rem] leading-[1.6] text-white/90">
+                  <p className="whitespace-pre-wrap text-[0.875rem] leading-[1.6] text-white/90">
                     {msg.text}
                   </p>
 
                   {msg.response?.notices.length ? (
-                    <ul className="space-y-[0.4rem] rounded-[0.45rem] border border-white/10 bg-[#121215] px-[1.2rem] py-[0.9rem] text-[1.2rem] text-white/70">
+                    <ul className="space-y-[0.25rem] rounded-[0.2813rem] border border-white/10 bg-[#121215] px-[0.75rem] py-[0.5625rem] text-[0.8125rem] text-white/70">
                       {msg.response.notices.map((note) => (
                         <li key={note}>• {note}</li>
                       ))}
@@ -349,8 +349,8 @@ export default function AgentPanel({
                   ) : null}
 
                   {msg.response?.citations.length ? (
-                    <div className="flex flex-wrap items-center gap-[0.7rem]">
-                      <span className="font-mono text-[1.05rem] text-white/50 uppercase">
+                    <div className="flex flex-wrap items-center gap-[0.4375rem]">
+                      <span className="font-mono text-[0.75rem] text-white/50 uppercase">
                         Sumber:
                       </span>
                       {msg.response.citations.map((cit) => (
@@ -362,7 +362,7 @@ export default function AgentPanel({
                               ? onSelectCitation(cit)
                               : onNavigate(cit.routeSection)
                           }
-                          className="cursor-pointer rounded-[0.3rem] border border-white/15 bg-white/5 px-[0.9rem] py-[0.35rem] font-mono text-[1.15rem] text-[#eaff00] transition hover:border-[#eaff00] hover:bg-[#eaff00]/10"
+                          className="cursor-pointer rounded-[0.1875rem] border border-white/15 bg-white/5 px-[0.5625rem] py-[0.2187rem] font-mono text-[0.75rem] text-[#eaff00] transition hover:border-[#eaff00] hover:bg-[#eaff00]/10"
                         >
                           {cit.label} →
                         </button>
@@ -371,7 +371,7 @@ export default function AgentPanel({
                   ) : null}
 
                   {msg.response?.drafts.length ? (
-                    <div className="space-y-[1rem] pt-[0.4rem]">
+                    <div className="space-y-[0.625rem] pt-[0.25rem]">
                       {msg.response.drafts.map((draft, idx) =>
                         renderDraftCard(draft, `${msg.id}-draft-${idx}`),
                       )}
@@ -385,7 +385,7 @@ export default function AgentPanel({
 
         <form
           onSubmit={handleSubmit}
-          className="mt-[2rem] flex flex-wrap gap-[1rem] border-t border-white/10 pt-[1.6rem]"
+          className="mt-[1.25rem] flex flex-wrap gap-[0.625rem] border-t border-white/10 pt-[1rem]"
         >
           <input
             type="text"
@@ -394,12 +394,12 @@ export default function AgentPanel({
             onChange={(e) => setInputText(e.target.value)}
             maxLength={1000}
             placeholder="Contoh: Invoice mana yang masih belum lunas?"
-            className="pw-input min-w-[24rem] flex-1"
+            className="pw-input min-w-[15rem] flex-1"
           />
           <button
             type="submit"
             disabled={sending || !inputText.trim()}
-            className="cursor-pointer rounded-[0.45rem] bg-[#eaff00] px-[1.8rem] py-[0.95rem] text-[1.35rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-[0.2813rem] bg-[#eaff00] px-[1.125rem] py-[0.5937rem] text-[0.875rem] font-semibold text-black transition hover:bg-[#f4ff5c] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {sending ? "Memproses..." : "Kirim"}
           </button>

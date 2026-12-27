@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -58,9 +60,16 @@ async function unusedPort() {
 
 async function verifyBuiltServer(dist) {
   const port = await unusedPort();
+  const tempDbDir = mkdtempSync(path.join(os.tmpdir(), "pw-dist-smoke-"));
   const child = spawn(process.execPath, ["server.js"], {
     cwd: dist,
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
+    env: {
+      ...process.env,
+      HOST: "127.0.0.1",
+      PORT: String(port),
+      PW_DB_PATH: path.join(tempDbDir, "smoke.sqlite"),
+      PW_SESSION_SECRET: "smoke-test-only-ephemeral-secret",
+    },
     shell: false,
     stdio: "ignore",
     windowsHide: true,
@@ -71,6 +80,7 @@ async function verifyBuiltServer(dist) {
   });
   try {
     const deadline = Date.now() + 5000;
+    let homeReady = false;
     while (Date.now() < deadline) {
       if (spawnError) throw spawnError;
       if (child.exitCode !== null) {
@@ -81,13 +91,33 @@ async function verifyBuiltServer(dist) {
           signal: AbortSignal.timeout(500),
         });
         await response.body?.cancel();
-        if (response.status === 200) return;
+        if (response.status === 200) {
+          homeReady = true;
+          break;
+        }
       } catch {
         // Server may still be starting inside the bounded deadline.
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
-    throw new Error("Built server did not pass HTTP smoke within 5 seconds.");
+    if (!homeReady) {
+      throw new Error("Built server did not pass HTTP smoke within 5 seconds.");
+    }
+
+    for (const route of ["/dashboard/overview/", "/os/"]) {
+      const pageRes = await fetch(`http://127.0.0.1:${port}${route}`, {
+        signal: AbortSignal.timeout(2000),
+      });
+      const body = await pageRes.text();
+      assert.equal(pageRes.status, 200, `Built server failed ${route}`);
+      assert.match(body, /<meta\s+name="text-scale"\s+content="scale"/u);
+    }
+    const authRes = await fetch(`http://127.0.0.1:${port}/api/os/auth/me`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    assert.equal(authRes.status, 401);
+    const authJson = await authRes.json();
+    assert.equal(authJson?.error?.code, "UNAUTHORIZED");
   } finally {
     if (child.exitCode === null) child.kill();
     await new Promise((resolve) => {
@@ -103,6 +133,7 @@ async function verifyBuiltServer(dist) {
       child.once("close", onClose);
     });
     if (child.exitCode === null) child.kill("SIGKILL");
+    rmSync(tempDbDir, { recursive: true, force: true });
   }
 }
 

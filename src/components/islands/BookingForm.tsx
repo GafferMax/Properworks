@@ -136,14 +136,14 @@ export default function BookingForm() {
       className="grid gap-5 rounded-[var(--radius-md)] border border-white/15 bg-black/60 p-6 backdrop-blur-md"
       noValidate
     >
-      <p className="m-0 rounded-[0.4rem] border border-yellow/35 bg-yellow/10 px-4 py-3 text-[1.25rem] text-white/90">
+      <p className="m-0 rounded-[0.25rem] border border-yellow/35 bg-yellow/10 px-4 py-3 text-[0.8125rem] text-white/90">
         Semua perawatan di Properworks Kediri dilakukan melalui reservasi
         (booking).
       </p>
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Nama Lengkap *
           </span>
           <input
@@ -157,7 +157,7 @@ export default function BookingForm() {
           />
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Email *
           </span>
           <input
@@ -174,7 +174,7 @@ export default function BookingForm() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             WhatsApp / Telepon *
           </span>
           <input
@@ -188,7 +188,7 @@ export default function BookingForm() {
           />
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Kontak Pilihan *
           </span>
           <select
@@ -207,7 +207,7 @@ export default function BookingForm() {
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Pilihan Layanan *
           </span>
           <select
@@ -229,7 +229,7 @@ export default function BookingForm() {
           </select>
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Preferensi Tanggal *
           </span>
           <input
@@ -241,7 +241,7 @@ export default function BookingForm() {
           />
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Preferensi Jam (WIB)
           </span>
           <select
@@ -257,7 +257,7 @@ export default function BookingForm() {
           </select>
         </label>
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Jumlah Kendaraan *
           </span>
           <input
@@ -275,7 +275,7 @@ export default function BookingForm() {
 
       <div className="grid gap-5 md:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Sumber Info (Opsional)
           </span>
           <select
@@ -290,10 +290,10 @@ export default function BookingForm() {
           </select>
         </label>
         <div className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Opsi Pick-up &amp; Antar (Opsional)
           </span>
-          <div className="flex flex-wrap gap-4 rounded-[0.4rem] border border-white/15 bg-black/40 px-4 py-3 text-[1.25rem] text-white/90">
+          <div className="flex flex-wrap gap-4 rounded-[0.25rem] border border-white/15 bg-black/40 px-4 py-3 text-[0.8125rem] text-white/90">
             <label className="flex cursor-pointer items-center gap-2">
               <input
                 type="checkbox"
@@ -317,7 +317,7 @@ export default function BookingForm() {
               <span>Ajukan permintaan antar selesai</span>
             </label>
           </div>
-          <p className="m-0 text-[1.15rem] text-white/65">
+          <p className="m-0 text-[0.75rem] text-white/65">
             Permintaan jemput/antar dikonfirmasi manual oleh staf sesuai area,
             bukan penjadwalan otomatis.
           </p>
@@ -326,7 +326,7 @@ export default function BookingForm() {
 
       {pickupRequested || deliveryRequested ? (
         <label className="grid gap-2">
-          <span className="text-[1.3rem] font-medium text-white/85">
+          <span className="text-[0.875rem] font-medium text-white/85">
             Catatan Lokasi Jemput/Antar (Opsional, maks. 500 karakter)
           </span>
           <textarea
@@ -340,7 +340,7 @@ export default function BookingForm() {
       ) : null}
 
       <label className="grid gap-2">
-        <span className="text-[1.3rem] font-medium text-white/85">
+        <span className="text-[0.875rem] font-medium text-white/85">
           Tipe Mobil &amp; Catatan Kondisi *
         </span>
         <textarea
@@ -365,7 +365,7 @@ export default function BookingForm() {
         </label>
       </div>
 
-      <p className="m-0 text-[1.25rem] text-white/70">
+      <p className="m-0 text-[0.8125rem] text-white/70">
         Pengajuan berstatus <strong>pending</strong> — bukan konfirmasi slot
         otomatis. Staf Properworks Kediri akan memeriksa kalender workshop dan
         menghubungi Anda secara manual via WhatsApp/telepon.
@@ -374,7 +374,7 @@ export default function BookingForm() {
       {feedback && (
         <div
           role={status === "error" ? "alert" : "status"}
-          className={`rounded-[0.45rem] border p-4 text-[1.35rem] ${
+          className={`rounded-[0.2813rem] border p-4 text-[0.875rem] ${
             status === "success"
               ? "border-yellow/60 bg-yellow/10 text-white"
               : "border-red-400/60 bg-red-500/15 text-red-100"
@@ -382,7 +382,7 @@ export default function BookingForm() {
         >
           <strong className="block font-semibold">{feedback.header}</strong>
           {feedback.referenceCode ? (
-            <span className="mt-2 inline-block rounded-[0.3rem] border border-yellow/60 bg-black/50 px-3 py-1 font-mono text-[1.35rem] tracking-[0.06em] text-yellow">
+            <span className="mt-2 inline-block rounded-[0.1875rem] border border-yellow/60 bg-black/50 px-3 py-1 font-mono text-[0.875rem] tracking-[0.06em] text-yellow">
               Ref: {feedback.referenceCode}
             </span>
           ) : null}
