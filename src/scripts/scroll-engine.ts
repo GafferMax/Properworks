@@ -2,13 +2,6 @@ import gsap from "gsap";
 import Lenis from "lenis";
 import { isReducedMotion, reducedMotionQuery } from "./motion-prefs";
 
-declare global {
-  interface Window {
-    __LENIS__?: Lenis;
-    __ACTIVE_LENIS__?: Lenis | null;
-  }
-}
-
 type ScrollActivityListener = (active: boolean) => void;
 
 const SCROLL_IDLE_DELAY_MS = 140;
@@ -94,13 +87,6 @@ function destroyActiveLenis(): void {
     activeLenis = null;
   }
   activeMode = null;
-  window.__ACTIVE_LENIS__ = null;
-}
-
-export function destroyInnerLenis(): void {
-  if (activeMode === "inner") {
-    destroyActiveLenis();
-  }
 }
 
 export function refreshLenis(): void {
@@ -168,8 +154,6 @@ export function syncLenisMode(): void {
     });
     activeLenis = instance;
     activeMode = "inner";
-    window.__LENIS__ = instance;
-    window.__ACTIVE_LENIS__ = instance;
     bindScrollActivity(instance, primary);
     bindTicker();
     return;
@@ -186,8 +170,6 @@ export function syncLenisMode(): void {
   });
   activeLenis = instance;
   activeMode = "root";
-  window.__LENIS__ = instance;
-  window.__ACTIVE_LENIS__ = instance;
   bindScrollActivity(instance, window);
   bindTicker();
 }
@@ -199,10 +181,6 @@ export function initScrollEngine(): void {
   window.addEventListener("lenis:refresh", refreshLenis);
   reducedMotionQuery?.addEventListener("change", () => syncLenisMode());
   syncLenisMode();
-}
-
-export function getActiveLenis(): Lenis | null {
-  return window.__ACTIVE_LENIS__ ?? null;
 }
 
 export function resolveAnchorTarget(hash: string): HTMLElement | null {
@@ -268,7 +246,7 @@ export function scrollToAnchor(hash: string, immediate = false): boolean {
 }
 
 export function scrollToTop(): boolean {
-  const active = getActiveLenis();
+  const active = activeLenis;
   if (active && !active.isStopped) {
     active.scrollTo(0, { immediate: true });
   }
@@ -279,18 +257,4 @@ export function scrollToTop(): boolean {
   }
   window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   return true;
-}
-
-export function teardownScrollEngine(): void {
-  if (refreshRafId !== null) {
-    cancelAnimationFrame(refreshRafId);
-    refreshRafId = null;
-  }
-  if (scrollIdleTimer !== null) {
-    window.clearTimeout(scrollIdleTimer);
-    scrollIdleTimer = null;
-  }
-  setScrollActive(false);
-  unbindTicker();
-  destroyActiveLenis();
 }
