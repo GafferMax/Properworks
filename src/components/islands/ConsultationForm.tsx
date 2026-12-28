@@ -71,7 +71,7 @@ export default function ConsultationForm() {
         body: formData,
       });
       const json = (await res.json()) as ApiResponse;
-      if (!res.ok) {
+      if (!res.ok || typeof json.message !== "object" || !json.message) {
         setStatus("error");
         setFeedback({
           header: "Pengiriman Gagal",
@@ -83,16 +83,11 @@ export default function ConsultationForm() {
         return;
       }
 
-      const msg =
-        typeof json.message === "object" && json.message
-          ? json.message
-          : {
-              messageHeader: "Permintaan Konsultasi Diterima",
-              messageBody:
-                "Terima kasih. Tim Properworks Kediri akan segera menghubungi Anda melalui kontak pilihan.",
-            };
       setStatus("success");
-      setFeedback({ header: msg.messageHeader, body: msg.messageBody });
+      setFeedback({
+        header: json.message.messageHeader,
+        body: json.message.messageBody,
+      });
       form.reset();
       window.dispatchEvent(new CustomEvent("lenis:refresh"));
     } catch {

@@ -7,6 +7,7 @@ import {
   validateGuestBookingInput,
 } from "./os/bookings.mjs";
 import { OsError } from "./os/errors.mjs";
+import { logUnexpectedError } from "./os/log.mjs";
 import { createOsApiHandler, createOsContext } from "./os/router.mjs";
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -319,12 +320,9 @@ export async function handleFormPost(req, res, pathname, options = {}) {
       "contact_preference",
     ]);
     if (err) return sendJson(res, 400, { message: err });
-    return sendJson(res, 200, {
-      message: {
-        messageHeader: "Permintaan Konsultasi Diterima",
-        messageBody:
-          "Terima kasih telah menghubungi Properworks. Tim kami akan menghubungi Anda melalui kontak pilihan untuk membantu memilih layanan yang sesuai.",
-      },
+    return sendJson(res, 503, {
+      message:
+        "Permintaan belum tersimpan karena formulir konsultasi belum aktif. Silakan hubungi kami lewat Instagram @properworks.id.",
     });
   }
 
@@ -370,7 +368,8 @@ export async function handleFormPost(req, res, pathname, options = {}) {
       try {
         booking = createGuestBooking(options.osContext.getDb(), bookingInput);
       } catch (error) {
-        if (error instanceof OsError) {
+        logUnexpectedError("public.reservation", error);
+        if (error instanceof OsError && error.statusCode !== 500) {
           return sendJson(res, error.statusCode, { message: error.message });
         }
         return sendJson(res, 500, {
@@ -385,13 +384,9 @@ export async function handleFormPost(req, res, pathname, options = {}) {
         },
       });
     }
-    return sendJson(res, 200, {
-      referenceCode: null,
-      message: {
-        messageHeader: "Permintaan Reservasi Diterima",
-        messageBody:
-          "Permintaan reservasi diterima (status: pending). Jadwal belum dikonfirmasi oleh Properworks. Staf akan memeriksa kalender workshop dan menghubungi Anda secara manual via WhatsApp/telepon.",
-      },
+    return sendJson(res, 503, {
+      message:
+        "Reservasi belum tersimpan karena sistem booking belum aktif di situs ini. Silakan hubungi kami lewat Instagram @properworks.id.",
     });
   }
 

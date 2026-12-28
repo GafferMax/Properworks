@@ -4,7 +4,7 @@ import { recordAudit } from "./audit.mjs";
 import { withTransaction } from "./db.mjs";
 import { OsError } from "./errors.mjs";
 import { requirePermission } from "./rbac.mjs";
-import { nowIso, toWibDateString } from "./time.mjs";
+import { nowIso, parseWibLocalToIso, toWibDateString } from "./time.mjs";
 
 const INVOICE_STATUSES = new Set(["draft", "final", "void"]);
 const PAYMENT_METHODS = new Set(["cash", "transfer", "qris", "card", "other"]);
@@ -925,4 +925,58 @@ export function voidPayment(db, actor, paymentId, input = {}) {
 
     return { payment: updatedPayment, invoice: updatedInvoice };
   });
+}
+
+export function listPayments(db, actor, filter = {}) {
+  requirePermission(actor, "payments:read");
+  const conditions = [];
+  const params = [];
+
+  const fromDate =
+    typeof filter.fromDate === "string" ? filter.fromDate.trim() : "";
+  const toDate = typeof filter.toDate === "string" ? filter.toDate.trim() : "";
+  if (fromDate || toDate) {
+    const fromIso = fromDate ? parseWibLocalToIso(fromDate, "00:00") : null;
+    const toIso = toDate
+      ? new Date(
+          Date.parse(parseWibLocalToIso(toDate, "23:59")) + 59_999,
+        ).toISOString()
+      : null;
+    if (fromIso && toIso && Date.parse(fromIso) > Date.parse(toIso)) {
+      throw new OsError(
+        400,
+        "INVALID_DATE_RANGE",
+        "Rentang tanggal filter tidak valid.",
+      );
+    }
+    if (fromIso) {
+      conditions.push("p.paid_at >= ?");
+      params.push(fromIso);
+    }
+    if (toIso) {
+      conditions.push("p.paid_at <= ?");
+      params.push(toIso);
+    }
+  }
+
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+
+  return db
+    .prepare(`
+      SELECT
+        p.*,
+        i.invoice_number,
+        i.status AS invoice_status,
+        u.name AS recorded_by_name,
+        u.email AS recorded_by_email
+      FROM payments p
+      JOIN invoices i ON i.id = p.invoice_id
+      LEFT JOIN users u ON u.id = p.recorded_by_user_id
+      ${whereClause}
+      ORDER BY p.paid_at DESC, p.rowid DESC
+      LIMIT 300
+    `)
+    .all(...params);
 }

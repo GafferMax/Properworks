@@ -695,7 +695,7 @@ export const PACKAGES_CONTENT = {
   ] satisfies ServiceTierComparison[],
   formHeading: "Formulir Konsultasi Layanan",
   formIntro:
-    "Ceritakan kondisi mobil Anda dan layanan yang ingin didiskusikan. Tim Properworks Kediri akan menghubungi melalui saluran pilihan Anda.",
+    "Ceritakan kondisi mobil Anda dan layanan yang ingin didiskusikan.",
   portfolioHeading: "Ikuti portofolio kami di Instagram",
   portfolioImages: [
     {

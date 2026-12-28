@@ -36,6 +36,7 @@ import {
   finalizeInvoice,
   getInvoiceDetail,
   listInvoices,
+  listPayments,
   recordPayment,
   updateDraftInvoice,
   voidInvoice,
@@ -47,6 +48,7 @@ import {
   searchKnowledge,
   updateKnowledge,
 } from "./knowledge.mjs";
+import { logUnexpectedError } from "./log.mjs";
 import { getOperationsProfile } from "./operations-profile.mjs";
 import { renderInvoicePdfBuffer, renderInvoicePrintHtml } from "./pdf.mjs";
 import { getRolePermissions, requirePermission } from "./rbac.mjs";
@@ -1023,23 +1025,11 @@ function buildPhase3Routes() {
       path: "/api/os/payments",
       auth: "required",
       permission: "payments:read",
-      async handler({ res, ctx }) {
-        const payments = ctx
-          .getDb()
-          .prepare(`
-            SELECT
-              p.*,
-              i.invoice_number,
-              i.status AS invoice_status,
-              u.name AS recorded_by_name,
-              u.email AS recorded_by_email
-            FROM payments p
-            JOIN invoices i ON i.id = p.invoice_id
-            LEFT JOIN users u ON u.id = p.recorded_by_user_id
-            ORDER BY p.paid_at DESC, p.rowid DESC
-            LIMIT 300
-          `)
-          .all();
+      async handler({ res, user, query, ctx }) {
+        const payments = listPayments(ctx.getDb(), user, {
+          fromDate: query.get("fromDate") || undefined,
+          toDate: query.get("toDate") || undefined,
+        });
         ctx.sendJson(res, 200, { payments });
       },
     },
@@ -1283,6 +1273,7 @@ export function createOsApiHandler(ctx, extraRoutes = []) {
         ctx,
       });
     } catch (error) {
+      logUnexpectedError("os.router", error);
       const formatted = formatOsError(error);
       ctx.sendJson(res, formatted.statusCode, formatted.body);
     }

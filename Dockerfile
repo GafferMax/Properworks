@@ -12,5 +12,8 @@ ENV HOST=0.0.0.0
 ENV PORT=4174
 ENV NODE_ENV=production
 EXPOSE 4174
+RUN ["install", "-d", "-o", "node", "-g", "node", "/data"]
+ENV PW_DATA_DIR=/data
+VOLUME ["/data"]
 USER node
 CMD ["node", "server.js"]

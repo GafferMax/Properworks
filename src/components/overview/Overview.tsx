@@ -457,6 +457,7 @@ export default function Overview() {
     services: ServiceItem[];
     from: string;
     end: string;
+    period: Period;
     revision: number;
   } | null>(null);
   const [error, setError] = useState("");
@@ -525,6 +526,7 @@ export default function Overview() {
             services: svcRes.services,
             from,
             end,
+            period,
             revision,
           });
         }
@@ -545,7 +547,7 @@ export default function Overview() {
     }
     void load();
     return () => controller.abort();
-  }, [from, end, revision]);
+  }, [from, end, period, revision]);
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -910,15 +912,16 @@ export default function Overview() {
                 workOrders={workOrders}
                 invoices={invoices}
                 payments={payments}
-                bookingBins={trend(rows, data.from, period)}
+                bookingBins={trend(rows, data.from, data.period)}
                 financeBins={buildFinanceTrend(
                   invoices,
                   payments,
                   data.from,
-                  period,
+                  data.period,
                 )}
                 canViewFinance={canViewFinance}
                 period={period}
+                dataPeriod={data.period}
                 setPeriod={setPeriod}
                 from={data.from}
                 end={data.end}

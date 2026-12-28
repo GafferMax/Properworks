@@ -7,7 +7,8 @@ import {
   addDaysWibDateInput,
   isoToWibInputParts,
   osFetch,
-} from "../os/api-client";
+} from "../os/api-client.ts";
+import { resolveBinIndex } from "./analytics.ts";
 
 export const periods = {
   day: "Harian",
@@ -93,11 +94,8 @@ export function trend(rows: BookingItem[], from: string, period: Period) {
     return { label, web: 0, manual: 0 };
   });
   for (const row of rows) {
-    const { date, time } = isoToWibInputParts(scheduledAt(row));
-    let index = (Date.parse(date) - Date.parse(from)) / 86400000;
-    if (period === "day") index = Number(time.slice(0, 2));
-    if (period === "year")
-      index = (Number(date.slice(5, 7)) - Number(from.slice(5, 7)) + 12) % 12;
+    const index = resolveBinIndex(scheduledAt(row), from, period, count);
+    if (index < 0) continue;
     if (row.source === "guest_web") bins[index].web++;
     else bins[index].manual++;
   }
@@ -134,7 +132,12 @@ export async function loadPaymentsRange(
     `/api/os/payments?${params}`,
     { signal, cache: "no-store" },
   );
-  if (payments.length === 500 && from < to) {
+  if (payments.length === 300) {
+    if (from === to) {
+      throw new Error(
+        "Batas 300 pembayaran per hari tercapai. Ringkasan tidak lengkap.",
+      );
+    }
     const middle = new Date((Date.parse(from) + Date.parse(to)) / 2)
       .toISOString()
       .slice(0, 10);

@@ -1035,3 +1035,29 @@ test("Review Fix #9 & #10: session bootstrap keeps user signed in on transient s
   );
   assert.equal(adminLoaded, true);
 });
+
+test("production refuses to keep the database in a temporary folder", () => {
+  const saved = ["NODE_ENV", "PW_DB_PATH", "PW_DATA_DIR"].map((k) => [
+    k,
+    process.env[k],
+  ]);
+  const fakeDist = mkdtempSync(path.join(os.tmpdir(), "pw-dist-"));
+  writeFileSync(path.join(fakeDist, "build-manifest.json"), "{}");
+  try {
+    process.env.NODE_ENV = "production";
+    unsetEnv("PW_DB_PATH");
+    unsetEnv("PW_DATA_DIR");
+    const refused = (err) => err.code === "DATA_DIR_REQUIRED";
+    assert.throws(() => resolveDbPath({ rootDir: fakeDist }), refused);
+    process.env.PW_DATA_DIR = "   ";
+    assert.throws(() => resolveDbPath({ rootDir: fakeDist }), refused);
+    process.env.PW_DATA_DIR = "/data";
+    assert.equal(
+      resolveDbPath({ rootDir: fakeDist }),
+      path.join("/data", "properworks.sqlite"),
+    );
+  } finally {
+    for (const [k, v] of saved) restoreEnv(k, v);
+    rmSync(fakeDist, { recursive: true, force: true });
+  }
+});

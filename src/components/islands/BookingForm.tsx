@@ -91,7 +91,14 @@ export default function BookingForm() {
         body: formData,
       });
       const json = (await res.json()) as ApiResponse;
-      if (!res.ok) {
+      const referenceCode =
+        typeof json.referenceCode === "string" ? json.referenceCode.trim() : "";
+      if (
+        !res.ok ||
+        !referenceCode ||
+        typeof json.message !== "object" ||
+        !json.message
+      ) {
         setStatus("error");
         setFeedback({
           header: "Reservasi Belum Terkirim",
@@ -103,19 +110,11 @@ export default function BookingForm() {
         return;
       }
 
-      const msg =
-        typeof json.message === "object" && json.message
-          ? json.message
-          : {
-              messageHeader: "Permintaan Reservasi Diterima",
-              messageBody:
-                "Permintaan reservasi diterima (status: pending). Jadwal belum dikonfirmasi oleh Properworks. Staf akan memeriksa kalender workshop dan menghubungi Anda secara manual via WhatsApp/telepon.",
-            };
       setStatus("success");
       setFeedback({
-        header: msg.messageHeader,
-        body: msg.messageBody,
-        referenceCode: json.referenceCode ?? null,
+        header: json.message.messageHeader,
+        body: json.message.messageBody,
+        referenceCode,
       });
       setPickupRequested(false);
       setDeliveryRequested(false);

@@ -167,6 +167,8 @@ test("Docker deployment is pinned and uses exec-form lifecycle commands", async 
     dockerfile,
     /COPY --from=build --chown=node:node \/workspace\/dist\/ \.\//u,
   );
+  assert.match(dockerfile, /ENV PW_DATA_DIR=\/data/u);
+  assert.match(dockerfile, /VOLUME \["\/data"\]/u);
   assert.match(dockerfile, /USER node/u);
   assert.match(dockerfile, /CMD \["node", "server\.js"\]/u);
   assert.doesNotMatch(dockerfile, /\.\.\//u);
@@ -176,28 +178,32 @@ test("capsule lifecycle builds deterministically and dry-run detects tampering",
   const dist = path.join(capsule, "dist");
   const firstBuild = await runScript("scripts/build.mjs");
   assert.equal(firstBuild.exitCode, 0, firstBuild.stderr);
-  await verifyBuiltServer(dist);
-  const firstManifest = await read("dist/build-manifest.json");
+  try {
+    await verifyBuiltServer(dist);
+    const firstManifest = await read("dist/build-manifest.json");
 
-  const deploy = await runScript("scripts/deploy-dry-run.mjs");
-  assert.equal(deploy.exitCode, 0, deploy.stderr);
-  assert.match(deploy.stdout, /no external write/u);
+    const deploy = await runScript("scripts/deploy-dry-run.mjs");
+    assert.equal(deploy.exitCode, 0, deploy.stderr);
+    assert.match(deploy.stdout, /no external write/u);
 
-  await writeFile(path.join(dist, "undeclared.txt"), "unexpected\n");
-  const undeclared = await runScript("scripts/deploy-dry-run.mjs");
-  assert.notEqual(undeclared.exitCode, 0);
-  assert.match(undeclared.stderr, /undeclared files/u);
+    await writeFile(path.join(dist, "undeclared.txt"), "unexpected\n");
+    const undeclared = await runScript("scripts/deploy-dry-run.mjs");
+    assert.notEqual(undeclared.exitCode, 0);
+    assert.match(undeclared.stderr, /undeclared files/u);
 
-  const restoredBuild = await runScript("scripts/build.mjs");
-  assert.equal(restoredBuild.exitCode, 0, restoredBuild.stderr);
-  await writeFile(path.join(dist, "index.html"), "tampered\n");
-  const rejected = await runScript("scripts/deploy-dry-run.mjs");
-  assert.notEqual(rejected.exitCode, 0);
-  assert.match(rejected.stderr, /integrity mismatch/u);
+    const restoredBuild = await runScript("scripts/build.mjs");
+    assert.equal(restoredBuild.exitCode, 0, restoredBuild.stderr);
+    await writeFile(path.join(dist, "index.html"), "tampered\n");
+    const rejected = await runScript("scripts/deploy-dry-run.mjs");
+    assert.notEqual(rejected.exitCode, 0);
+    assert.match(rejected.stderr, /integrity mismatch/u);
 
-  const secondBuild = await runScript("scripts/build.mjs");
-  assert.equal(secondBuild.exitCode, 0, secondBuild.stderr);
-  assert.equal(await read("dist/build-manifest.json"), firstManifest);
-
-  await rm(path.join(dist, "undeclared.txt"), { force: true });
+    const secondBuild = await runScript("scripts/build.mjs");
+    assert.equal(secondBuild.exitCode, 0, secondBuild.stderr);
+    assert.equal(await read("dist/build-manifest.json"), firstManifest);
+  } finally {
+    await rm(path.join(dist, "undeclared.txt"), { force: true });
+    const cleanBuild = await runScript("scripts/build.mjs");
+    assert.equal(cleanBuild.exitCode, 0, cleanBuild.stderr);
+  }
 });
