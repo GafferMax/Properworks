@@ -713,7 +713,7 @@ test("Built dist/ HTML across all 8 public routes leaks zero unverified claims a
 });
 
 test("Final Review Fix #1: manual booking omits stale hidden pickupNotes when pickup and delivery are both unchecked", async () => {
-  const apiClient = await import("../src/components/os/api-client.ts");
+  const apiClient = await import("../src/components/overview/api-client.ts");
   assert.equal(typeof apiClient.resolveManualPickupNotes, "function");
   assert.equal(
     apiClient.resolveManualPickupNotes(false, false, "Jl. Rahasia Lama No. 1"),
@@ -732,9 +732,9 @@ test("Final Review Fix #1: manual booking omits stale hidden pickupNotes when pi
     undefined,
   );
 
-  const bookingsPanelSrc = readFileSync(
-    path.join(capsuleDir, "src/components/os/BookingsPanel.tsx"),
+  const bookingsViewSrc = readFileSync(
+    path.join(capsuleDir, "src/components/overview/BookingsView.tsx"),
     "utf8",
   );
-  assert.match(bookingsPanelSrc, /resolveManualPickupNotes\(/u);
+  assert.match(bookingsViewSrc, /resolveManualPickupNotes\(/u);
 });

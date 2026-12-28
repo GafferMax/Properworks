@@ -22,6 +22,7 @@ export const PERMISSIONS = Object.freeze([
   "knowledge:read",
   "knowledge:write",
   "users:manage",
+  "services:manage",
   "backup:manage",
   "audit:read",
   "agent:use",

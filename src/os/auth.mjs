@@ -271,9 +271,17 @@ export function listUsers(db) {
   }));
 }
 
-export function createUser(db, actor, input) {
-  requirePermission(actor, "users:manage");
+function assertPasswordStrength(password) {
+  if (password.length < 10 || password.length > 128) {
+    throw new OsError(
+      400,
+      "WEAK_PASSWORD",
+      "Kata sandi minimal 10 karakter (maksimal 128 karakter).",
+    );
+  }
+}
 
+function normalizeUserInput(input) {
   const email =
     typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
   const name = typeof input?.name === "string" ? input.name.trim() : "";
@@ -301,13 +309,14 @@ export function createUser(db, actor, input) {
       "Peran staf harus salah satu dari: owner, staff, atau technician.",
     );
   }
-  if (password.length < 10 || password.length > 128) {
-    throw new OsError(
-      400,
-      "WEAK_PASSWORD",
-      "Kata sandi minimal 10 karakter (maksimal 128 karakter).",
-    );
-  }
+  assertPasswordStrength(password);
+
+  return { email, name, role, password };
+}
+
+/** Shared by createUser and the first-owner command; caller owns the transaction. */
+export function insertUser(db, input, actor = null) {
+  const { email, name, role, password } = normalizeUserInput(input);
 
   const duplicate = db
     .prepare("SELECT id FROM users WHERE email = ?")
@@ -324,20 +333,18 @@ export function createUser(db, actor, input) {
   const timestamp = nowIso();
   const passwordHash = hashPassword(password);
 
-  withTransaction(db, () => {
-    db.prepare(`
-      INSERT INTO users (id, email, name, role, password_hash, active, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-    `).run(id, email, name, role, passwordHash, timestamp, timestamp);
+  db.prepare(`
+    INSERT INTO users (id, email, name, role, password_hash, active, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+  `).run(id, email, name, role, passwordHash, timestamp, timestamp);
 
-    recordAudit(db, {
-      actorUserId: actor.id,
-      actorRole: actor.role,
-      action: "user.create",
-      entityType: "user",
-      entityId: id,
-      metadata: { email, name, role },
-    });
+  recordAudit(db, {
+    actorUserId: actor?.id ?? null,
+    actorRole: actor?.role ?? "system",
+    action: "user.create",
+    entityType: "user",
+    entityId: id,
+    metadata: { email, name, role },
   });
 
   return {
@@ -347,6 +354,122 @@ export function createUser(db, actor, input) {
     role,
     active: true,
   };
+}
+
+export function createUser(db, actor, input) {
+  requirePermission(actor, "users:manage");
+  return withTransaction(db, () => insertUser(db, input, actor));
+}
+
+export function changeOwnPassword(db, actor, input) {
+  const currentPassword =
+    typeof input?.currentPassword === "string" ? input.currentPassword : "";
+  const newPassword =
+    typeof input?.newPassword === "string" ? input.newPassword : "";
+  const row = db
+    .prepare("SELECT password_hash FROM users WHERE id = ? AND active = 1")
+    .get(actor?.id ?? "");
+  if (!row) {
+    throw new OsError(
+      401,
+      "UNAUTHORIZED",
+      "Sesi tidak valid atau telah berakhir. Silakan masuk kembali.",
+    );
+  }
+
+  // 403 instead of 401: the session is valid, so the UI must not sign out.
+  if (!verifyPassword(currentPassword, row.password_hash)) {
+    recordAudit(db, {
+      actorUserId: actor.id,
+      actorRole: actor.role,
+      action: "user.password_change_failed",
+      entityType: "user",
+      entityId: actor.id,
+    });
+    throw new OsError(
+      403,
+      "INVALID_CURRENT_PASSWORD",
+      "Kata sandi saat ini tidak cocok.",
+    );
+  }
+  assertPasswordStrength(newPassword);
+  if (newPassword === currentPassword) {
+    throw new OsError(
+      400,
+      "SAME_PASSWORD",
+      "Kata sandi baru harus berbeda dari kata sandi saat ini.",
+    );
+  }
+
+  const passwordHash = hashPassword(newPassword);
+  const currentTokenHash = sha256Hex(String(input?.sessionToken ?? ""));
+  return withTransaction(db, () => {
+    db.prepare(
+      "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
+    ).run(passwordHash, nowIso(), actor.id);
+    const ended = db
+      .prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?")
+      .run(actor.id, currentTokenHash);
+    const endedSessions = Number(ended.changes);
+    recordAudit(db, {
+      actorUserId: actor.id,
+      actorRole: actor.role,
+      action: "user.password_change",
+      entityType: "user",
+      entityId: actor.id,
+      metadata: { endedSessions },
+    });
+    return { endedSessions };
+  });
+}
+
+/** Shared by the owner screen and the server command; the caller checks authority. */
+export function replacePassword(db, target, newPassword, actor = null) {
+  assertPasswordStrength(newPassword);
+  const passwordHash = hashPassword(newPassword);
+  return withTransaction(db, () => {
+    db.prepare(
+      "UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?",
+    ).run(passwordHash, nowIso(), target.id);
+    const ended = db
+      .prepare("DELETE FROM sessions WHERE user_id = ?")
+      .run(target.id);
+    const endedSessions = Number(ended.changes);
+    recordAudit(db, {
+      actorUserId: actor?.id ?? null,
+      actorRole: actor?.role ?? "system",
+      action: "user.password_reset",
+      entityType: "user",
+      entityId: target.id,
+      metadata: { email: target.email, role: target.role, endedSessions },
+    });
+    return { endedSessions };
+  });
+}
+
+/** For a person who forgot their password: the owner types a new one. */
+export function resetUserPassword(db, actor, userId, newPassword) {
+  requirePermission(actor, "users:manage");
+  // Otherwise an unattended owner session could skip the current-password check.
+  if (actor.id === userId) {
+    throw new OsError(
+      400,
+      "SELF_RESET_FORBIDDEN",
+      "Ganti kata sandi Anda sendiri lewat menu Akun Saya.",
+    );
+  }
+  const target = db
+    .prepare("SELECT id, email, role FROM users WHERE id = ?")
+    .get(userId);
+  if (!target) {
+    throw new OsError(404, "USER_NOT_FOUND", "Akun staf tidak ditemukan.");
+  }
+  return replacePassword(
+    db,
+    target,
+    typeof newPassword === "string" ? newPassword : "",
+    actor,
+  );
 }
 
 export function setUserActive(db, actor, userId, active) {

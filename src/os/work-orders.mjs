@@ -227,6 +227,8 @@ function mapWorkOrderRow(row, includeCustomerPii) {
     plate_number: row.plate_number ?? null,
     make_model: row.make_model ?? null,
     vehicle_color: row.vehicle_color ?? null,
+    pickup_requested: row.pickup_requested === 1,
+    delivery_requested: row.delivery_requested === 1,
   };
   if (!includeCustomerPii) {
     return base;
@@ -273,9 +275,12 @@ function selectWorkOrderWithJoins(db, woId, includeCustomerPii = true) {
           wo.updated_at,
           v.plate_number,
           v.make_model,
-          v.color AS vehicle_color
+          v.color AS vehicle_color,
+          b.pickup_requested,
+          b.delivery_requested
         FROM work_orders wo
         JOIN vehicles v ON v.id = wo.vehicle_id
+        LEFT JOIN bookings b ON b.id = wo.booking_id
         WHERE wo.id = ?
       `)
       .get(woId);
@@ -288,10 +293,13 @@ function selectWorkOrderWithJoins(db, woId, includeCustomerPii = true) {
         c.phone_display AS customer_phone,
         v.plate_number,
         v.make_model,
-        v.color AS vehicle_color
+        v.color AS vehicle_color,
+        b.pickup_requested,
+        b.delivery_requested
       FROM work_orders wo
       JOIN customers c ON c.id = wo.customer_id
       JOIN vehicles v ON v.id = wo.vehicle_id
+      LEFT JOIN bookings b ON b.id = wo.booking_id
       WHERE wo.id = ?
     `)
     .get(woId);
@@ -321,6 +329,92 @@ function selectInvoiceForWorkOrder(db, workOrderId) {
   );
 }
 
+function normalizeArrivalCondition(raw) {
+  if (raw === undefined || raw === null) {
+    return { scratches: null, dents: null, belongings: null };
+  }
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    throw new OsError(
+      400,
+      "INVALID_INPUT",
+      "Kondisi mobil saat datang tidak valid.",
+    );
+  }
+  return {
+    scratches: normalizeText(raw.scratches, "Baret saat datang") || null,
+    dents: normalizeText(raw.dents, "Penyok saat datang") || null,
+    belongings: normalizeText(raw.belongings, "Barang di dalam mobil") || null,
+  };
+}
+
+function selectArrivalCondition(db, workOrderId) {
+  const row = db
+    .prepare(`
+      SELECT
+        wo.arrival_scratches, wo.arrival_dents, wo.arrival_belongings,
+        wo.arrival_recorded_at, u.name AS recorded_by_name
+      FROM work_orders wo
+      LEFT JOIN users u ON u.id = wo.arrival_recorded_by_user_id
+      WHERE wo.id = ?
+    `)
+    .get(workOrderId);
+  if (!row.arrival_scratches && !row.arrival_dents && !row.arrival_belongings) {
+    return null;
+  }
+  return {
+    scratches: row.arrival_scratches ?? "",
+    dents: row.arrival_dents ?? "",
+    belongings: row.arrival_belongings ?? "",
+    recordedByName: row.recorded_by_name ?? null,
+    recordedAt: row.arrival_recorded_at,
+  };
+}
+
+/**
+ * Check-in found an existing job. Keeps the typed condition when that job has
+ * none yet and work has not moved on. Returns false when typed text was not
+ * stored, so the screen can tell the person who typed it.
+ */
+function keepArrivalForExistingJob(db, actor, existing, arrival) {
+  if (!arrival.scratches && !arrival.dents && !arrival.belongings) return true;
+  if (
+    existing.arrival_scratches ||
+    existing.arrival_dents ||
+    existing.arrival_belongings
+  ) {
+    return (
+      existing.arrival_scratches === arrival.scratches &&
+      existing.arrival_dents === arrival.dents &&
+      existing.arrival_belongings === arrival.belongings
+    );
+  }
+  if (existing.status !== "checked_in") return false;
+  const timestamp = nowIso();
+  db.prepare(`
+    UPDATE work_orders
+    SET arrival_scratches = ?, arrival_dents = ?, arrival_belongings = ?,
+        arrival_recorded_by_user_id = ?, arrival_recorded_at = ?, updated_at = ?
+    WHERE id = ?
+  `).run(
+    arrival.scratches,
+    arrival.dents,
+    arrival.belongings,
+    actor.id,
+    timestamp,
+    timestamp,
+    existing.id,
+  );
+  recordAudit(db, {
+    actorUserId: actor.id,
+    actorRole: actor.role,
+    action: "work_order.arrival_condition",
+    entityType: "work_order",
+    entityId: existing.id,
+    metadata: { woNumber: existing.wo_number },
+  });
+  return true;
+}
+
 export function checkInWorkOrder(db, actor, input = {}) {
   requirePermission(actor, "work_orders:checkin");
 
@@ -329,6 +423,7 @@ export function checkInWorkOrder(db, actor, input = {}) {
       ? input.bookingId.trim()
       : null;
   const idempotencyKey = normalizeOptionalIdempotencyKey(input.idempotencyKey);
+  const arrival = normalizeArrivalCondition(input.arrivalCondition);
 
   return withTransaction(db, () => {
     const existingByBooking = bookingId
@@ -385,12 +480,19 @@ export function checkInWorkOrder(db, actor, input = {}) {
 
     const existing = existingByBooking || existingByKey;
     if (existing) {
+      const arrivalConditionSaved = keepArrivalForExistingJob(
+        db,
+        actor,
+        existing,
+        arrival,
+      );
       const joined = selectWorkOrderWithJoins(db, existing.id, true);
       const draftInvoice = selectInvoiceForWorkOrder(db, existing.id);
       return {
         workOrder: mapWorkOrderRow(joined, true),
         draftInvoice,
         created: false,
+        arrivalConditionSaved,
       };
     }
 
@@ -506,6 +608,9 @@ export function checkInWorkOrder(db, actor, input = {}) {
     const woNumber = generateWoNumber(db);
     const invoiceId = randomUUID();
     const timestamp = nowIso();
+    const hasArrival = Boolean(
+      arrival.scratches || arrival.dents || arrival.belongings,
+    );
 
     db.prepare(`
       INSERT INTO work_orders (
@@ -514,9 +619,11 @@ export function checkInWorkOrder(db, actor, input = {}) {
         job_approved, approved_by_name, approval_note, approved_at, approved_by_user_id,
         qc_passed, qc_checklist_json, qc_notes, qc_by_user_id, qc_at,
         handover_receiver_name, handover_notes, handed_over_by_user_id, handed_over_at,
-        checked_in_by_user_id, checked_in_at, created_at, updated_at
+        checked_in_by_user_id, checked_in_at, created_at, updated_at,
+        arrival_scratches, arrival_dents, arrival_belongings,
+        arrival_recorded_by_user_id, arrival_recorded_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'checked_in', ?, ?, 0, NULL, '', NULL, NULL, 0, ?, '', NULL, NULL, NULL, '', NULL, NULL, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'checked_in', ?, ?, 0, NULL, '', NULL, NULL, 0, ?, '', NULL, NULL, NULL, '', NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       woId,
       woNumber,
@@ -532,6 +639,11 @@ export function checkInWorkOrder(db, actor, input = {}) {
       timestamp,
       timestamp,
       timestamp,
+      arrival.scratches,
+      arrival.dents,
+      arrival.belongings,
+      hasArrival ? actor.id : null,
+      hasArrival ? timestamp : null,
     );
 
     if (bookingId) {
@@ -662,10 +774,13 @@ export function listWorkOrders(db, actor, filter = {}) {
         c.phone_display AS customer_phone,
         v.plate_number,
         v.make_model,
-        v.color AS vehicle_color
+        v.color AS vehicle_color,
+        b.pickup_requested,
+        b.delivery_requested
       FROM work_orders wo
       JOIN customers c ON c.id = wo.customer_id
       JOIN vehicles v ON v.id = wo.vehicle_id
+      LEFT JOIN bookings b ON b.id = wo.booking_id
       ${whereClause}
       ORDER BY wo.checked_in_at DESC, wo.created_at DESC
       LIMIT 300
@@ -696,9 +811,12 @@ export function listWorkOrders(db, actor, filter = {}) {
         wo.updated_at,
         v.plate_number,
         v.make_model,
-        v.color AS vehicle_color
+        v.color AS vehicle_color,
+        b.pickup_requested,
+        b.delivery_requested
       FROM work_orders wo
       JOIN vehicles v ON v.id = wo.vehicle_id
+      LEFT JOIN bookings b ON b.id = wo.booking_id
       ${whereClause}
       ORDER BY wo.checked_in_at DESC, wo.created_at DESC
       LIMIT 300
@@ -745,6 +863,13 @@ export function getWorkOrderById(db, actor, woId) {
         .get(row.customer_id) || null
     : null;
 
+  // The note can hold a home address, so it follows the customer permission.
+  const pickupNotes = includeCustomerPii
+    ? (db
+        .prepare("SELECT pickup_notes FROM bookings WHERE id = ?")
+        .get(row.booking_id ?? "")?.pickup_notes ?? "")
+    : null;
+
   const invoiceRow = includeFinancials
     ? selectInvoiceForWorkOrder(db, row.id)
     : null;
@@ -764,6 +889,8 @@ export function getWorkOrderById(db, actor, woId) {
     workOrder: mapWorkOrderRow(row, includeCustomerPii),
     vehicle,
     customer,
+    pickupNotes,
+    arrivalCondition: selectArrivalCondition(db, row.id),
     invoiceSummary,
   };
 }

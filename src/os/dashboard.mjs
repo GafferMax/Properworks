@@ -95,10 +95,13 @@ export function getDashboardSummary(db, actor, options = {}) {
         w.qc_passed,
         v.plate_number,
         v.make_model,
-        c.full_name AS customer_name
+        c.full_name AS customer_name,
+        b.pickup_requested,
+        b.delivery_requested
       FROM work_orders w
       LEFT JOIN vehicles v ON v.id = w.vehicle_id
       LEFT JOIN customers c ON c.id = w.customer_id
+      LEFT JOIN bookings b ON b.id = w.booking_id
       WHERE w.status IN (${woPlaceholders})
       ORDER BY
         CASE WHEN w.estimated_end_at IS NULL THEN 1 ELSE 0 END ASC,
@@ -116,6 +119,8 @@ export function getDashboardSummary(db, actor, options = {}) {
     qc_passed: row.qc_passed === 1,
     plate_number: row.plate_number ?? null,
     make_model: row.make_model ?? null,
+    pickup_requested: row.pickup_requested === 1,
+    delivery_requested: row.delivery_requested === 1,
     ...(canReadCustomerPii ? { customer_name: row.customer_name ?? null } : {}),
   });
 

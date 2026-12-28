@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
+import { Caption } from "./Charts";
+import { Icon } from "./Icon";
+import { WO_STATUS_LABELS, invoiceDisplayStatus } from "./analytics";
 import {
   type BookingItem,
   type InvoiceItem,
   type WorkOrderItem,
   formatIdr,
   formatWibDisplay,
-} from "../os/api-client";
-import { Caption } from "./Charts";
-import { Icon } from "./Icon";
-import { WO_STATUS_LABELS, invoiceDisplayStatus } from "./analytics";
+} from "./api-client";
 import { scheduledAt, statuses } from "./bookings";
 
 export type LedgerTab = "invoices" | "work-orders" | "bookings";
@@ -144,6 +144,8 @@ interface Props {
   onOpenWorkOrder: (woId: string) => void;
   onOpenInvoice: (invoiceId: string) => void;
   onStartCheckIn: (bookingId: string) => void;
+  onNewBooking: () => void;
+  onOpenBooking: (bookingId: string) => void;
 }
 
 export function Transactions({
@@ -160,6 +162,8 @@ export function Transactions({
   onOpenWorkOrder,
   onOpenInvoice,
   onStartCheckIn,
+  onNewBooking,
+  onOpenBooking,
 }: Props) {
   const [tab, setTab] = useState<LedgerTab>(
     canViewFinance ? "invoices" : "work-orders",
@@ -708,10 +712,10 @@ export function Transactions({
           />
         </label>
         {canWrite && (
-          <a className="primary" href="/os/?section=bookings&action=new">
+          <button type="button" className="primary" onClick={onNewBooking}>
             <Icon name="plus" size={18} />
             Input booking
-          </a>
+          </button>
         )}
         <button
           type="button"
@@ -821,13 +825,14 @@ export function Transactions({
                         <Icon name="wrench" size={16} />
                       </button>
                     )}
-                    <a
+                    <button
+                      type="button"
                       className="row-action"
                       aria-label={`Detail ${row.reference_code}`}
-                      href={`/os/?section=bookings&booking=${encodeURIComponent(row.id)}`}
+                      onClick={() => onOpenBooking(row.id)}
                     >
                       <Icon name="right" size={18} />
-                    </a>
+                    </button>
                   </div>
                 </td>
               </tr>

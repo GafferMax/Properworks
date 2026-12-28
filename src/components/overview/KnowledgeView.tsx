@@ -1,13 +1,13 @@
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { Icon } from "./Icon";
 import {
   type KnowledgeArticleItem,
   type KnowledgeCategory,
   OsApiError,
   formatWibDisplay,
   osFetch,
-} from "../os/api-client";
-import { Icon } from "./Icon";
+} from "./api-client";
 
 interface Props {
   permissions: string[];
@@ -242,6 +242,11 @@ export function KnowledgeView({ permissions, search }: Props) {
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="sop-coating-resmi"
                 />
+                <small className="ov-hint">
+                  Panduan perawatan di ringkasan servis memakai slug
+                  perawatan-pw-wash, perawatan-pw-detail, perawatan-pw-coat,
+                  atau perawatan-pw-ppf.
+                </small>
               </label>
               <label className="ov-field">
                 <span>Kategori *</span>

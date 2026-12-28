@@ -1,6 +1,7 @@
 import { getStaffCalendar } from "./bookings.mjs";
 import { getDashboardSummary } from "./dashboard.mjs";
 import { OsError } from "./errors.mjs";
+import { listFollowupCandidates } from "./followups.mjs";
 import { searchKnowledge } from "./knowledge.mjs";
 import { CLIENT_DATA_GAPS } from "./operations-profile.mjs";
 import { formatIdrPlain } from "./pdf.mjs";
@@ -253,108 +254,40 @@ function runCalendarAndBookingDraft(db, actor, params) {
 }
 
 function runFollowupCandidatesAndWaDraft(db, actor) {
-  requirePermission(actor, "customers:read");
-
-  const optOutRow = db
-    .prepare(`
-      SELECT COUNT(*) AS n
-      FROM customers c
-      WHERE c.promo_opt_out = 1
-        AND EXISTS (
-          SELECT 1 FROM work_orders w
-          WHERE w.customer_id = c.id
-            AND w.status IN ('ready', 'handed_over')
-        )
-    `)
-    .get();
-  const excludedOptOutCount = Number(optOutRow?.n ?? 0);
-
-  const rows = db
-    .prepare(`
-      SELECT
-        c.id,
-        c.full_name,
-        c.phone_display,
-        c.phone_normalized,
-        c.promo_consent,
-        c.promo_opt_out,
-        (
-          SELECT MAX(COALESCE(w.handed_over_at, w.qc_at, w.updated_at))
-          FROM work_orders w
-          WHERE w.customer_id = c.id
-            AND w.status IN ('ready', 'handed_over')
-        ) AS last_service_at,
-        (
-          SELECT w.service_summary
-          FROM work_orders w
-          WHERE w.customer_id = c.id
-            AND w.status IN ('ready', 'handed_over')
-          ORDER BY COALESCE(w.handed_over_at, w.qc_at, w.updated_at) DESC
-          LIMIT 1
-        ) AS last_service_summary,
-        (
-          SELECT COUNT(*)
-          FROM work_orders w
-          WHERE w.customer_id = c.id
-            AND w.status IN ('ready', 'handed_over')
-        ) AS completed_wo_count
-      FROM customers c
-      WHERE c.promo_opt_out = 0
-        AND EXISTS (
-          SELECT 1 FROM work_orders w
-          WHERE w.customer_id = c.id
-            AND w.status IN ('ready', 'handed_over')
-        )
-      ORDER BY last_service_at ASC, c.updated_at ASC
-      LIMIT 5
-    `)
-    .all();
-
-  const candidates = [];
-  const citations = [];
-  const drafts = [];
-
-  for (const row of rows) {
-    candidates.push({
-      customerId: row.id,
-      fullName: row.full_name,
-      lastServiceAt: row.last_service_at ?? null,
-      lastServiceSummary: row.last_service_summary || "Perawatan workshop",
-      completedWoCount: Number(row.completed_wo_count ?? 0),
-      promoConsent: row.promo_consent === 1,
-    });
-    citations.push({
-      kind: "customer",
-      id: row.id,
-      label: row.full_name,
-      routeSection: "customers",
-    });
-
-    const serviceLabel = row.last_service_summary || "perawatan kendaraan";
-    const message = `Halo Kak ${row.full_name}, salam dari Properworks Autodetailing. Bagaimana kondisi hasil ${serviceLabel} kendaraan Kakak sejauh ini? Bila perlu pengecekan atau jadwal perawatan berikutnya (wajib booking), silakan balas pesan ini. Terima kasih.`;
-    drafts.push({
-      type: "whatsapp_message",
-      title: `Draft WA Follow-up: ${row.full_name}`,
-      disclaimer: DRAFT_DISCLAIMER,
-      payload: {
-        customerId: row.id,
-        customerName: row.full_name,
-        phoneDisplay: row.phone_display,
-        whatsappUrl: `https://wa.me/${row.phone_normalized}?text=${encodeURIComponent(message)}`,
-        message,
-      },
-    });
-  }
-
+  const { candidates, ...counts } = listFollowupCandidates(db, actor, {
+    limit: 5,
+  });
   return {
     tool: "get_followup_candidates_and_wa_draft",
     data: {
-      eligibleCount: candidates.length,
-      excludedOptOutCount,
-      candidates,
+      ...counts,
+      candidates: candidates.map((candidate) => ({
+        customerId: candidate.customerId,
+        fullName: candidate.fullName,
+        lastServiceAt: candidate.lastServiceAt,
+        lastServiceSummary: candidate.lastServiceSummary,
+        completedWoCount: candidate.completedWoCount,
+        promoConsent: candidate.promoConsent,
+      })),
     },
-    citations,
-    drafts,
+    citations: candidates.map((candidate) => ({
+      kind: "customer",
+      id: candidate.customerId,
+      label: candidate.fullName,
+      routeSection: "customers",
+    })),
+    drafts: candidates.map((candidate) => ({
+      type: "whatsapp_message",
+      title: `Draft WA Follow-up: ${candidate.fullName}`,
+      disclaimer: DRAFT_DISCLAIMER,
+      payload: {
+        customerId: candidate.customerId,
+        customerName: candidate.fullName,
+        phoneDisplay: candidate.phoneDisplay,
+        whatsappUrl: candidate.whatsappUrl,
+        message: candidate.message,
+      },
+    })),
   };
 }
 

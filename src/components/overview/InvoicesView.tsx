@@ -1,5 +1,7 @@
 import type React from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { PAYMENT_METHOD_LABELS, invoiceDisplayStatus } from "./analytics";
 import {
   type InvoiceDetailResponse,
   type InvoiceItem,
@@ -10,9 +12,8 @@ import {
   generateIdempotencyKey,
   isDraftInvoiceDirty,
   osFetch,
-} from "../os/api-client";
-import { Icon } from "./Icon";
-import { PAYMENT_METHOD_LABELS, invoiceDisplayStatus } from "./analytics";
+} from "./api-client";
+import { defaultPaymentAmount, isPaymentFormDirty } from "./detail-forms";
 
 interface Props {
   invoices: InvoiceItem[];
@@ -51,6 +52,9 @@ export function InvoicesView({
   );
   const [detail, setDetail] = useState<InvoiceDetailResponse | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const detailReqRef = useRef(0);
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
   const [saving, setSaving] = useState(false);
   const [banner, setBanner] = useState<{
     kind: "ok" | "err";
@@ -82,45 +86,84 @@ export function InvoicesView({
     if (initialInvoiceId) setSelectedId(initialInvoiceId);
   }, [initialInvoiceId]);
 
-  const loadDetail = useCallback(async (invoiceId: string) => {
-    setLoadingDetail(true);
-    setShowVoidInvoice(false);
-    setVoidingPaymentId(null);
-    try {
-      const res = await osFetch<InvoiceDetailResponse>(
-        `/api/os/invoices/${encodeURIComponent(invoiceId)}`,
-        { cache: "no-store" },
-      );
-      setDetail(res);
-      setDraftLines(
-        res.lines.map((l, idx) => ({
-          key: l.id || `line-${idx}`,
-          description: l.description,
-          quantity: String(l.quantity),
-          unitPriceIdr: String(l.unit_price_idr),
-        })),
-      );
-      setDraftDiscount(String(res.invoice.discount_idr));
-      setDraftTax(String(res.invoice.tax_idr));
-      setDraftPosRef(res.invoice.external_pos_reference || "");
-      setPayAmount(
-        res.invoice.balance_idr > 0 ? String(res.invoice.balance_idr) : "",
-      );
-      setPayRef("");
-      setPayKey(generateIdempotencyKey("pay"));
-    } catch (err) {
-      setDetail(null);
-      setBanner({
-        kind: "err",
-        text:
-          err instanceof OsApiError
-            ? err.message
-            : "Gagal memuat detail invoice.",
-      });
-    } finally {
-      setLoadingDetail(false);
-    }
-  }, []);
+  const draftDirty =
+    detail?.invoice.status === "draft" &&
+    isDraftInvoiceDirty(
+      {
+        lines: detail.lines,
+        discountIdr: detail.invoice.discount_idr,
+        taxIdr: detail.invoice.tax_idr,
+        externalPosReference: detail.invoice.external_pos_reference || "",
+      },
+      {
+        lines: draftLines,
+        discount: draftDiscount,
+        tax: draftTax,
+        externalPosReference: draftPosRef,
+      },
+    );
+  const openIdRef = useRef<string | null>(null);
+  openIdRef.current = detail?.invoice.id ?? null;
+  const loadingIdRef = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  dirtyRef.current =
+    draftDirty ||
+    (detail !== null && isPaymentFormDirty(detail.invoice, payAmount, payRef));
+
+  /** A background load refreshes the open invoice but never typed input. */
+  const loadDetail = useCallback(
+    async (invoiceId: string, background = false) => {
+      if (selectedIdRef.current !== invoiceId) return;
+      // The full load already on its way brings the same fresh answer.
+      if (background && loadingIdRef.current === invoiceId) return;
+      loadingIdRef.current = background ? null : invoiceId;
+      const reqId = ++detailReqRef.current;
+      if (!background) {
+        setLoadingDetail(true);
+        setShowVoidInvoice(false);
+        setVoidingPaymentId(null);
+      }
+      try {
+        const res = await osFetch<InvoiceDetailResponse>(
+          `/api/os/invoices/${encodeURIComponent(invoiceId)}`,
+          { cache: "no-store" },
+        );
+        if (reqId !== detailReqRef.current) return;
+        if (background && dirtyRef.current) return;
+        setDetail(res);
+        setDraftLines(
+          res.lines.map((l, idx) => ({
+            key: l.id || `line-${idx}`,
+            description: l.description,
+            quantity: String(l.quantity),
+            unitPriceIdr: String(l.unit_price_idr),
+          })),
+        );
+        setDraftDiscount(String(res.invoice.discount_idr));
+        setDraftTax(String(res.invoice.tax_idr));
+        setDraftPosRef(res.invoice.external_pos_reference || "");
+        setPayAmount(defaultPaymentAmount(res.invoice));
+        setPayRef("");
+        setPayKey(generateIdempotencyKey("pay"));
+      } catch (err) {
+        if (reqId !== detailReqRef.current) return;
+        if (!(background && dirtyRef.current)) setDetail(null);
+        setBanner({
+          kind: "err",
+          text:
+            err instanceof OsApiError
+              ? err.message
+              : "Gagal memuat detail invoice.",
+        });
+      } finally {
+        if (reqId === detailReqRef.current) {
+          loadingIdRef.current = null;
+          setLoadingDetail(false);
+        }
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!selectedId && invoices.length > 0) {
@@ -128,9 +171,11 @@ export function InvoicesView({
       return;
     }
     if (selectedId) {
-      void loadDetail(selectedId);
+      void loadDetail(selectedId, openIdRef.current === selectedId);
     } else {
+      detailReqRef.current += 1;
       setDetail(null);
+      setLoadingDetail(false);
     }
   }, [selectedId, invoices, loadDetail]);
 
@@ -195,23 +240,7 @@ export function InvoicesView({
 
   async function handleFinalize() {
     if (!detail) return;
-    if (
-      detail.invoice.status === "draft" &&
-      isDraftInvoiceDirty(
-        {
-          lines: detail.lines,
-          discountIdr: detail.invoice.discount_idr,
-          taxIdr: detail.invoice.tax_idr,
-          externalPosReference: detail.invoice.external_pos_reference || "",
-        },
-        {
-          lines: draftLines,
-          discount: draftDiscount,
-          tax: draftTax,
-          externalPosReference: draftPosRef,
-        },
-      )
-    ) {
+    if (draftDirty) {
       setBanner({
         kind: "err",
         text: "Simpan perubahan draft terlebih dahulu sebelum menerbitkan invoice final.",

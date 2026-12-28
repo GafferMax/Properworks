@@ -35,7 +35,7 @@ const DEMO_USERS = [
   },
 ];
 
-const DEMO_SERVICES = [
+export const DEMO_SERVICES = [
   {
     code: "PW-WASH",
     name: "Premium Wash",

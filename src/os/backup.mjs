@@ -45,6 +45,13 @@ const REQUIRED_V4_TABLES = Object.freeze([
   "invoice_sequences",
   "payments",
 ]);
+const REQUIRED_V7_WORK_ORDER_COLUMNS = Object.freeze([
+  "arrival_scratches",
+  "arrival_dents",
+  "arrival_belongings",
+  "arrival_recorded_by_user_id",
+  "arrival_recorded_at",
+]);
 const REQUIRED_V5_TABLES = Object.freeze(["knowledge_articles", "agent_logs"]);
 
 function formatFilenameTimestamp(date = new Date()) {
@@ -229,6 +236,33 @@ export function verifyBackupFile(filePath) {
             "Skema Properworks OS v5 tidak lengkap pada file backup.",
           );
         }
+      }
+    }
+    if (
+      Number(migration.max_version) >= 6 &&
+      !tables.has("customer_contact_logs")
+    ) {
+      throw new OsError(
+        400,
+        "INVALID_BACKUP",
+        "Skema Properworks OS v6 tidak lengkap pada file backup.",
+      );
+    }
+    if (Number(migration.max_version) >= 7) {
+      const workOrderCols = new Set(
+        roDb
+          .prepare("PRAGMA table_info(work_orders)")
+          .all()
+          .map((row) => row.name),
+      );
+      if (
+        REQUIRED_V7_WORK_ORDER_COLUMNS.some((col) => !workOrderCols.has(col))
+      ) {
+        throw new OsError(
+          400,
+          "INVALID_BACKUP",
+          "Skema Properworks OS v7 tidak lengkap pada file backup.",
+        );
       }
     }
   } catch (error) {

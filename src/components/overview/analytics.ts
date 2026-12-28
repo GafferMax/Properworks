@@ -4,7 +4,7 @@ import type {
   PaymentMethod,
   WorkOrderItem,
   WorkOrderStatus,
-} from "../os/api-client";
+} from "./api-client";
 import type { Period } from "./bookings";
 
 const wibDateFormatter = new Intl.DateTimeFormat("en-CA", {
@@ -231,4 +231,16 @@ export function groupWorkOrdersByStatus(
   return Array.from(counts.entries())
     .map(([label, count]) => ({ label, value: count, count }))
     .sort((a, b) => b.value - a.value);
+}
+
+export function isWorkOrderOverdue(
+  wo: Pick<WorkOrderItem, "status" | "estimated_end_at">,
+  nowMs: number,
+): boolean {
+  return (
+    wo.status !== "handed_over" &&
+    wo.status !== "cancelled" &&
+    wo.estimated_end_at !== null &&
+    Date.parse(wo.estimated_end_at) < nowMs
+  );
 }

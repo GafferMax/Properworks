@@ -1,19 +1,22 @@
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
+import { Icon } from "./Icon";
+import { safeWhatsappUrl, toBookingPrefill } from "./agent-draft";
 import {
   type AgentChatResponse,
   type AgentCitationItem,
   type AgentDraftItem,
   type AgentLogEntry,
+  type BookingPrefillDraft,
   OsApiError,
   formatWibDisplay,
   osFetch,
-} from "../os/api-client";
-import { Icon } from "./Icon";
+} from "./api-client";
 
 interface Props {
   permissions: string[];
   onNavigateCitation: (citation: AgentCitationItem) => void;
+  onApplyBookingDraft: (draft: BookingPrefillDraft) => void;
 }
 
 interface ChatTurn {
@@ -87,29 +90,11 @@ const STARTER_PROMPTS: Array<{
   },
 ];
 
-function buildBookingPrefillUrl(payload: Record<string, unknown>): string {
-  const params = new URLSearchParams({
-    section: "bookings",
-    action: "new",
-  });
-  for (const key of [
-    "serviceName",
-    "startDate",
-    "startTime",
-    "estimatedEndDate",
-    "estimatedEndTime",
-    "referralChannel",
-    "staffNotes",
-  ]) {
-    const val = payload[key];
-    if (typeof val === "string" && val.trim()) {
-      params.set(`pf_${key}`, val.trim());
-    }
-  }
-  return `/os/?${params.toString()}`;
-}
-
-export function AgentView({ permissions, onNavigateCitation }: Props) {
+export function AgentView({
+  permissions,
+  onNavigateCitation,
+  onApplyBookingDraft,
+}: Props) {
   const canReadLogs = permissions.includes("audit:read");
 
   const [input, setInput] = useState("");
@@ -343,10 +328,7 @@ export function AgentView({ permissions, onNavigateCitation }: Props) {
                               const waMessage = String(
                                 draft.payload.message || "",
                               );
-                              const waUrl =
-                                typeof draft.payload.whatsappUrl === "string"
-                                  ? draft.payload.whatsappUrl
-                                  : null;
+                              const waUrl = safeWhatsappUrl(draft.payload);
                               return (
                                 <div key={draftKey} className="ov-draft-card">
                                   <div className="ov-draft-disclaimer">
@@ -368,15 +350,18 @@ export function AgentView({ permissions, onNavigateCitation }: Props) {
                                         WIB
                                       </p>
                                       <div className="ov-actions">
-                                        <a
+                                        <button
+                                          type="button"
                                           className="primary ov-btn-sm"
-                                          href={buildBookingPrefillUrl(
-                                            draft.payload,
-                                          )}
+                                          onClick={() =>
+                                            onApplyBookingDraft(
+                                              toBookingPrefill(draft.payload),
+                                            )
+                                          }
                                         >
                                           <Icon name="calendar" size={15} />
-                                          Buka di Form Booking Manual
-                                        </a>
+                                          Buka di Form Booking
+                                        </button>
                                       </div>
                                     </>
                                   ) : (

@@ -8,11 +8,11 @@
 flowchart LR
   Source["src/ (Astro 5 + TS + Tailwind v4 + React 19 + Node 24 OS)"] --> Build["node scripts/build.mjs -> dist/ (130 deterministic files)"]
   Build --> Server["server.js / src/server-app.mjs (Node 24 :4174)"]
-  Server --> Public["8 Public Indonesian Routes + 6 Legacy 301 Redirects + sitemap/robots"]
-  Server --> Internal["2 Protected Internal Routes (/dashboard/overview/ & /os/)"]
+  Server --> Public["8 Public Indonesian Routes + 7 Legacy 301 Redirects + sitemap/robots"]
+  Server --> Internal["Protected Internal Route (/dashboard/overview/)"]
   Server --> Assets["_astro/ + images/ (50 unique) + fonts/ + videos/ (Range 206)"]
   Server --> PublicApi["GET /api/{weather,events,car-of-the-month}/ + POST booking/consultation"]
-  Server --> OsApi["Authenticated /api/os/* -> src/os/*.mjs + SQLite (v1-v5)"]
+  Server --> OsApi["Authenticated /api/os/* -> src/os/*.mjs + SQLite (v1-v7)"]
 ```
 
 ## Routes, Redirects & Surfaces
@@ -27,21 +27,23 @@ flowchart LR
 | `/paket/` | `/membership/` | `src/pages/paket/index.astro` | `BenefitsTable` + `ConsultationForm` (`POST /api/membership-signup-form/`) |
 | `/reservasi/` | `/rent-the-space/` | `src/pages/reservasi/index.astro` | `BookingForm` (`POST /api/space-rental-form/`, persists `pending` request to SQLite when OS runtime is active) |
 | `/edukasi/` | `/upcoming-events/` | `src/pages/edukasi/index.astro` | `EventsList` (`GET /api/events/`) |
-| `/dashboard/overview/` | — | `src/pages/dashboard/overview.astro` | `noindex, nofollow` full-viewport operational Dashboard (`Overview.tsx`: Ringkasan KPIs/revenue charts, Work Order, Invoice & Bayar, AI Agent, Knowledge & SOP) |
-| `/os/` | — | `src/pages/os/index.astro` | `noindex, nofollow` Staff OS workspace (`StaffOsApp.tsx`: Login, Operational Summary, Bookings & Calendar, CRM & Vehicles, Work Orders, Invoices & Payments, Knowledge Base, AI Agent, Users/Backup/Audit) |
+| `/dashboard/overview/` | `/os/` | `src/pages/dashboard/overview.astro` | `noindex, nofollow` full-viewport operational Dashboard (`Overview.tsx`), the only staff screen: login, Ringkasan KPIs/revenue charts, Booking & Kalender, Work Order, Pelanggan & Mobil with follow-up, Invoice & Bayar, AI Agent, Knowledge & SOP, Pengaturan (prices, staff accounts, backup, activity log) and own password |
 | `/sitemap.xml` | — | `src/pages/sitemap.xml.ts` | XML sitemap for the 8 public canonical routes |
 
 ## Properworks OS Backend (`src/os/`)
 
 All backend capabilities run purely on Node.js 24 built-in modules (`node:sqlite`, `node:crypto`, `node:fs`, `node:http`, native `fetch`) with zero extra npm dependencies:
 
-- `schema.mjs` & `db.mjs` — SQLite WAL migrations `v1`–`v5`, isolated DB resolution (`PW_DB_PATH` / `PW_DATA_DIR`, never writing inside `dist/`), and synthetic demo seeding (blocked in `NODE_ENV=production` without explicit `PW_DEMO_PASSWORD` or `PW_SKIP_SEED=1`).
+- `schema.mjs` & `db.mjs` — SQLite WAL migrations `v1`–`v7`, isolated DB resolution (`PW_DB_PATH` / `PW_DATA_DIR`, never writing inside `dist/`), and synthetic demo seeding (blocked in `NODE_ENV=production` without explicit `PW_DEMO_PASSWORD` or `PW_SKIP_SEED=1`).
 - `auth.mjs`, `rbac.mjs`, `audit.mjs`, `errors.mjs`, `time.mjs` — `scrypt` password hashing, `HttpOnly` cookie sessions, CSRF header validation, 3-role RBAC (`owner`, `staff`, `technician`), WIB (`Asia/Jakarta`) date utilities, and audit logging.
 - `bookings.mjs`, `customers.mjs`, `operations-profile.mjs` — Public & walk-in booking queue (`pending` → manual staff confirmation), customer/vehicle CRM, referral channels, manual pickup/delivery notes (redacted from technician), and SPDS v2.5 operational workflow/G2 readiness registry.
 - `work-orders.mjs`, `invoices.mjs`, `pdf.mjs` — Atomic idempotent check-in to single Work Order with workflow-seeded QC checklists, job approval, handover, Draft/Final immutable sequential invoices, native `%PDF-1.4` binary generator, accessible Print HTML view, and full/partial manual payment ledger with auditable voiding.
+- `followups.mjs` — Follow-up list of promo-consented customers without a recent contact or an upcoming booking, plus the contact log behind it.
+- `service-record.mjs` — Printable service record for a job that is ready for pickup or handed over, with PIC-verified aftercare text and without customer phone, QC notes or arrival condition.
+- `services.mjs`, `create-owner.mjs` — Owner-only service prices, durations and active state, and the server command that creates the first owner on an empty database or, with `--reset`, sets a new password for an active owner.
 - `dashboard.mjs`, `knowledge.mjs` — Deterministic operational summary (`U10`) with technician financial/PII redaction and versioned PIC-managed Knowledge Base CRUD (`knowledge_articles`).
 - `agent.mjs`, `agent-guard.mjs`, `agent-tools.mjs`, `agent-provider.mjs` — Read-only Internal AI Agent (`D32`, `U14a`–`U14c`) with 6 allowlisted RBAC tools, draft-only booking/WhatsApp handoffs, `promo_opt_out` exclusion, `CLIENT_DATA_GAPS` honest refusal, prompt-injection defense, outbound PII redaction, token budget cap, and deterministic `fallback_manual` mode.
-- `backup.mjs` & `router.mjs` — Hot SQLite backup/verification/restore (`v1`–`v5` backward compatible) and `/api/os/*` HTTP router.
+- `backup.mjs` & `router.mjs` — Hot SQLite backup/verification/restore (`v1`–`v7` backward compatible) and `/api/os/*` HTTP router.
 
 ## Client Motion, WebGL & Typography
 

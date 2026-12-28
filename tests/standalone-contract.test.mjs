@@ -104,7 +104,7 @@ async function verifyBuiltServer(dist) {
       throw new Error("Built server did not pass HTTP smoke within 5 seconds.");
     }
 
-    for (const route of ["/dashboard/overview/", "/os/"]) {
+    for (const route of ["/dashboard/overview/"]) {
       const pageRes = await fetch(`http://127.0.0.1:${port}${route}`, {
         signal: AbortSignal.timeout(2000),
       });

@@ -1,4 +1,10 @@
 import { type SyntheticEvent, useState } from "react";
+import ChatFallback from "./ChatFallback";
+import {
+  buildConsultationMessage,
+  formDataToFields,
+  shouldOfferChatFallback,
+} from "./chat-fallback";
 
 interface ApiResponse {
   message?: string | { messageHeader: string; messageBody: string };
@@ -22,10 +28,12 @@ export default function ConsultationForm() {
     header: string;
     body: string;
   } | null>(null);
+  const [chatMessage, setChatMessage] = useState<string | null>(null);
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
+    setChatMessage(null);
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -64,6 +72,9 @@ export default function ConsultationForm() {
 
     setInvalidFields({});
     setStatus("submitting");
+    const fallbackMessage = buildConsultationMessage(
+      formDataToFields(formData),
+    );
 
     try {
       const res = await fetch("/api/membership-signup-form/", {
@@ -80,6 +91,9 @@ export default function ConsultationForm() {
               ? json.message
               : "Mohon periksa kembali seluruh kolom yang wajib diisi.",
         });
+        if (shouldOfferChatFallback(res.status)) {
+          setChatMessage(fallbackMessage);
+        }
         return;
       }
 
@@ -96,6 +110,7 @@ export default function ConsultationForm() {
         header: "Koneksi Terputus",
         body: "Tidak dapat menghubungi server saat ini. Silakan coba beberapa saat lagi.",
       });
+      setChatMessage(fallbackMessage);
     }
   }
 
@@ -211,6 +226,8 @@ export default function ConsultationForm() {
           <span className="mt-1 block text-white/85">{feedback.body}</span>
         </div>
       )}
+
+      {chatMessage ? <ChatFallback message={chatMessage} /> : null}
 
       <div>
         <button

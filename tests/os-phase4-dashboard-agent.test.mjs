@@ -11,7 +11,7 @@ import {
   canRescheduleBooking,
   canSaveQc,
   canStartWork,
-} from "../src/components/os/api-client.ts";
+} from "../src/components/overview/api-client.ts";
 import {
   checkMonthlyTokenBudget,
   detectPromptInjection,
@@ -95,6 +95,21 @@ function getSeededActors(db) {
     byRole[row.role] = { ...row, active: row.active === 1 };
   }
   return byRole;
+}
+
+/**
+ * Follow-ups start 14 days after the car went home, for customers who allowed
+ * promo messages and have no open booking. Puts finished jobs in that state.
+ */
+function makeFollowupDue(db, actor, consentingCustomerId) {
+  db.prepare(
+    "UPDATE work_orders SET status = 'handed_over', handed_over_at = ? WHERE status = 'ready'",
+  ).run(new Date(Date.now() - 20 * 86_400_000).toISOString());
+  db.prepare("UPDATE bookings SET status = 'cancelled'").run();
+  updateCustomerConsent(db, actor, consentingCustomerId, {
+    promoConsent: true,
+    promoOptOut: false,
+  });
 }
 
 function wibDateOffset(daysOffset) {
@@ -282,7 +297,7 @@ test("Migration v5 creates knowledge_articles & agent_logs and seeds unverified 
     const mig = db
       .prepare("SELECT MAX(version) AS max_version FROM schema_migrations")
       .get();
-    assert.equal(mig.max_version, 5);
+    assert.equal(mig.max_version, MIGRATIONS.at(-1).version);
 
     const tables = new Set(
       db
@@ -585,34 +600,6 @@ test("Task 2: all 6 read-only tools return deterministic data, citations, discla
     assert.equal((techCal.drafts || []).length, 0);
     assert.ok(!JSON.stringify(techCal.data).includes("0812-1111-2222"));
 
-    // 3. get_followup_candidates_and_wa_draft (must exclude promo_opt_out = 1)
-    // Technician forbidden
-    assert.throws(
-      () =>
-        executeAgentTool(
-          db,
-          technician,
-          "get_followup_candidates_and_wa_draft",
-        ),
-      (err) => err.statusCode === 403 && err.code === "FORBIDDEN",
-    );
-    const followup = executeAgentTool(
-      db,
-      staff,
-      "get_followup_candidates_and_wa_draft",
-    );
-    assert.ok(followup.data.excludedOptOutCount >= 1);
-    const draftPayloads = (followup.drafts || []).filter(
-      (d) => d.type === "whatsapp_message",
-    );
-    assert.equal(draftPayloads.length, 1);
-    assert.equal(draftPayloads[0].payload.customerId, fixture.customerA.id);
-    assert.ok(
-      draftPayloads[0].disclaimer.toLowerCase().includes("belum disimpan"),
-    );
-    assert.ok(!JSON.stringify(followup).includes(fixture.customerB.full_name));
-    assert.ok(!JSON.stringify(followup).includes("0813-9999-0000"));
-
     // 4. get_workshop_status (read-only)
     const woStatusesBefore = db
       .prepare("SELECT id, status FROM work_orders ORDER BY id")
@@ -711,6 +698,42 @@ test("Task 2: all 6 read-only tools return deterministic data, citations, discla
     });
     assert.equal(kbMiss.data.found, false);
     assert.deepEqual(kbMiss.data.articles, []);
+
+    // 3. get_followup_candidates_and_wa_draft (must exclude promo_opt_out = 1).
+    // Last, because it moves finished jobs into the past.
+    // Technician forbidden
+    assert.throws(
+      () =>
+        executeAgentTool(
+          db,
+          technician,
+          "get_followup_candidates_and_wa_draft",
+        ),
+      (err) => err.statusCode === 403 && err.code === "FORBIDDEN",
+    );
+    // A car that is only just ready is not a follow-up yet
+    assert.equal(
+      executeAgentTool(db, staff, "get_followup_candidates_and_wa_draft").data
+        .eligibleCount,
+      0,
+    );
+    makeFollowupDue(db, staff, fixture.customerA.id);
+    const followup = executeAgentTool(
+      db,
+      staff,
+      "get_followup_candidates_and_wa_draft",
+    );
+    assert.ok(followup.data.excludedOptOutCount >= 1);
+    const draftPayloads = (followup.drafts || []).filter(
+      (d) => d.type === "whatsapp_message",
+    );
+    assert.equal(draftPayloads.length, 1);
+    assert.equal(draftPayloads[0].payload.customerId, fixture.customerA.id);
+    assert.ok(
+      draftPayloads[0].disclaimer.toLowerCase().includes("belum disimpan"),
+    );
+    assert.ok(!JSON.stringify(followup).includes(fixture.customerB.full_name));
+    assert.ok(!JSON.stringify(followup).includes("0813-9999-0000"));
   } finally {
     db.close();
   }
@@ -885,6 +908,7 @@ test("Task 3 (U14a/U14b): runAgentChat uses mocked LLM with PII redaction, deter
     );
 
     // U14b: Follow-up WA draft respects promo_opt_out
+    makeFollowupDue(db, staff, fixture.customerA.id);
     const followupRes = await runAgentChat(
       db,
       staff,
@@ -1594,6 +1618,7 @@ test("Systematic Debugging #2: get_followup_candidates_and_wa_draft excludes opt
       status: "ready",
     });
 
+    makeFollowupDue(db, staff, eligibleCust.id);
     const followup = executeAgentTool(
       db,
       staff,
