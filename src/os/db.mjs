@@ -92,13 +92,25 @@ export function resolveDbPath(options = {}) {
     isDistDirectory(options.rootDir) &&
     path.dirname(path.resolve(options.rootDir)) !== capsuleRoot;
 
+  const configuredDataDir =
+    typeof process.env.PW_DATA_DIR === "string"
+      ? process.env.PW_DATA_DIR.trim()
+      : "";
+
   if (capsuleIsDist || rootDirIsExternalDist) {
+    if (!configuredDataDir && process.env.NODE_ENV === "production") {
+      throw new OsError(
+        500,
+        "DATA_DIR_REQUIRED",
+        "PW_DATA_DIR or PW_DB_PATH must be set in production when running from dist/.",
+      );
+    }
     const baseDir =
-      process.env.PW_DATA_DIR || path.join(os.tmpdir(), "properworks-os");
+      configuredDataDir || path.join(os.tmpdir(), "properworks-os");
     return path.join(baseDir, "properworks.sqlite");
   }
 
-  const baseDir = process.env.PW_DATA_DIR || path.join(capsuleRoot, "data");
+  const baseDir = configuredDataDir || path.join(capsuleRoot, "data");
   return path.join(baseDir, "properworks.sqlite");
 }
 

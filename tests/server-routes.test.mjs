@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  rmSync,
-} from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -16,6 +10,10 @@ import { fileURLToPath } from "node:url";
 import membershipHandler from "../api/membership-signup-form.js";
 import spaceRentalHandler from "../api/space-rental-form.js";
 import { buildFinanceTrend } from "../src/components/overview/analytics.ts";
+import {
+  loadPaymentsRange,
+  trend,
+} from "../src/components/overview/bookings.ts";
 import { renderInvoicePrintHtml } from "../src/os/pdf.mjs";
 import { toWibDateString } from "../src/os/time.mjs";
 import { createRequestHandler, resetRateLimiter } from "../src/server-app.mjs";
@@ -38,13 +36,11 @@ function futureWibDate(daysAhead = 3) {
 }
 
 before(async () => {
-  if (!existsSync(path.join(distDir, "index.html"))) {
-    const built = spawnSync(process.execPath, ["scripts/build.mjs"], {
-      cwd: capsule,
-      stdio: "inherit",
-    });
-    assert.equal(built.status, 0, "Build must succeed before route tests");
-  }
+  const built = spawnSync(process.execPath, ["scripts/build.mjs"], {
+    cwd: capsule,
+    stdio: "inherit",
+  });
+  assert.equal(built.status, 0, "Build must succeed before route tests");
   resetRateLimiter();
   tempDir = mkdtempSync(path.join(os.tmpdir(), "pw-routes-test-"));
   handler = createRequestHandler(distDir, {
@@ -233,10 +229,11 @@ test("POST /api/membership-signup-form/ validates fields, honeypot, and returns 
     method: "POST",
     body: validForm,
   });
-  assert.equal(okRes.status, 200);
-  const okJson = await okRes.json();
-  assert.equal(typeof okJson?.message?.messageHeader, "string");
-  assert.equal(typeof okJson?.message?.messageBody, "string");
+  assert.equal(okRes.status, 503);
+  assert.match(
+    (await okRes.json()).message,
+    /belum tersimpan.*@properworks\.id/u,
+  );
 
   const botForm = new FormData();
   botForm.set("name", "Spam Bot");
@@ -413,8 +410,8 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
       secret_field: "",
     },
   });
-  assert.equal(okMembership.statusCode, 200);
-  assert.equal(typeof okMembership.json?.message?.messageHeader, "string");
+  assert.equal(okMembership.statusCode, 503);
+  assert.match(okMembership.json.message, /belum tersimpan.*@properworks\.id/u);
 
   const getRental = await invokeVercelHandler(spaceRentalHandler, {
     method: "GET",
@@ -449,8 +446,8 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
       secret_field: "",
     },
   });
-  assert.equal(okRental.statusCode, 200);
-  assert.equal(typeof okRental.json?.message?.messageHeader, "string");
+  assert.equal(okRental.statusCode, 503);
+  assert.match(okRental.json.message, /belum tersimpan.*@properworks\.id/u);
 });
 
 test("internal OS and Overview routes enforce noindex, text-scale, and security headers", async () => {
@@ -668,4 +665,47 @@ test("dashboard scroll pipeline avoids live full-screen video blur, WebGL backdr
     /setScrollPaused/u,
     "automotive-scene.ts must pause WebGL rendering while scrolling is active",
   );
+});
+
+test("loadPaymentsRange splits a full page and refuses an incomplete day", async (t) => {
+  const page = (n, tag) =>
+    Array.from({ length: n }, (_, i) => ({ id: `${tag}-${i}` }));
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const query = new URL(url, "http://localhost").searchParams;
+    const from = query.get("fromDate");
+    const to = query.get("toDate");
+    calls.push(`${from}..${to}`);
+    if (from !== to) return Response.json({ payments: page(300, "full") });
+    return Response.json({
+      payments: page(from === "2026-12-09" ? 300 : 2, from),
+    });
+  });
+  const rows = await loadPaymentsRange("2026-12-01", "2026-12-02");
+  assert.deepEqual(calls, [
+    "2026-12-01..2026-12-02",
+    "2026-12-01..2026-12-01",
+    "2026-12-02..2026-12-02",
+  ]);
+  assert.equal(rows.length, 4);
+  await assert.rejects(
+    loadPaymentsRange("2026-12-09", "2026-12-09"),
+    /Batas 300 pembayaran per hari tercapai/u,
+  );
+});
+
+test("trend ignores bookings outside the drawn range", () => {
+  const row = (iso) => ({
+    preferred_start_at: iso,
+    confirmed_start_at: null,
+    source: "guest_web",
+  });
+  const total = (bins) => bins.reduce((sum, b) => sum + b.web + b.manual, 0);
+  const inside = row("2026-12-03T03:00:00.000Z");
+  const later = row("2026-12-20T03:00:00.000Z");
+  const earlier = row("2026-11-20T03:00:00.000Z");
+  const lastYear = row("2025-12-03T03:00:00.000Z");
+  assert.equal(total(trend([inside, later, earlier], "2026-12-01", "week")), 1);
+  assert.equal(total(trend([inside, lastYear], "2026-12-01", "year")), 1);
+  assert.equal(total(trend([inside], "2026-12-01", "day")), 0);
 });

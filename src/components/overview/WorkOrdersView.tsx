@@ -1,5 +1,5 @@
 import type React from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type BookingItem,
   type CustomerItem,
@@ -10,6 +10,7 @@ import {
   type WorkOrderDetailResponse,
   type WorkOrderItem,
   type WorkOrderStatus,
+  canSaveQc,
   formatIdr,
   formatWibDisplay,
   generateIdempotencyKey,
@@ -67,6 +68,7 @@ export function WorkOrdersView({
   );
   const [detail, setDetail] = useState<WorkOrderDetailResponse | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const detailReqRef = useRef(0);
   const [banner, setBanner] = useState<{
     kind: "ok" | "err";
     text: string;
@@ -83,7 +85,6 @@ export function WorkOrdersView({
   const [ciCustomerId, setCiCustomerId] = useState("");
   const [ciVehicleId, setCiVehicleId] = useState("");
   const [ciServiceId, setCiServiceId] = useState(services[0]?.id || "");
-  const [ciNotes, setCiNotes] = useState("");
   const [ciIdempotencyKey, setCiIdempotencyKey] = useState(() =>
     generateIdempotencyKey("ci"),
   );
@@ -96,6 +97,9 @@ export function WorkOrdersView({
   const [approvedByName, setApprovedByName] = useState("");
   const [approvalNote, setApprovalNote] = useState("");
   const [savingAction, setSavingAction] = useState(false);
+  const [confirmCancelWoId, setConfirmCancelWoId] = useState<string | null>(
+    null,
+  );
 
   // QC checklist draft state
   const [qcItems, setQcItems] = useState<QcChecklistItem[]>([]);
@@ -137,12 +141,15 @@ export function WorkOrdersView({
   }, [hasCustomers]);
 
   const loadDetail = useCallback(async (woId: string) => {
+    const reqId = ++detailReqRef.current;
     setLoadingDetail(true);
+    setConfirmCancelWoId(null);
     try {
       const res = await osFetch<WorkOrderDetailResponse>(
         `/api/os/work-orders/${encodeURIComponent(woId)}`,
         { cache: "no-store" },
       );
+      if (reqId !== detailReqRef.current) return;
       setDetail(res);
       let parsedChecklist: QcChecklistItem[] = [];
       try {
@@ -172,6 +179,7 @@ export function WorkOrdersView({
       );
       setHandoverNotes(res.workOrder.handover_notes || "");
     } catch (err) {
+      if (reqId !== detailReqRef.current) return;
       setDetail(null);
       setBanner({
         kind: "err",
@@ -181,7 +189,7 @@ export function WorkOrdersView({
             : "Gagal memuat detail Work Order.",
       });
     } finally {
-      setLoadingDetail(false);
+      if (reqId === detailReqRef.current) setLoadingDetail(false);
     }
   }, []);
 
@@ -193,7 +201,10 @@ export function WorkOrdersView({
     if (selectedId) {
       void loadDetail(selectedId);
     } else {
+      detailReqRef.current += 1;
       setDetail(null);
+      setLoadingDetail(false);
+      setConfirmCancelWoId(null);
     }
   }, [selectedId, workOrders, loadDetail]);
 
@@ -218,14 +229,12 @@ export function WorkOrdersView({
                 selectedBookingObj?.customer_id || ciCustomerId || undefined,
               vehicleId:
                 selectedBookingObj?.vehicle_id || ciVehicleId || undefined,
-              notes: ciNotes.trim() || undefined,
               idempotencyKey: ciIdempotencyKey,
             }
           : {
               customerId: ciCustomerId,
               vehicleId: ciVehicleId,
               serviceId: ciServiceId || undefined,
-              notes: ciNotes.trim() || undefined,
               idempotencyKey: ciIdempotencyKey,
             };
       const res = await osFetch<{
@@ -237,7 +246,6 @@ export function WorkOrdersView({
         body: JSON.stringify(body),
       });
       setShowCheckIn(false);
-      setCiNotes("");
       setCiBookingId("");
       setCiIdempotencyKey(generateIdempotencyKey("ci"));
       onClearInitialCheckIn();
@@ -300,13 +308,16 @@ export function WorkOrdersView({
 
   async function handleStatusChange(
     nextStatus: "in_progress" | "qc" | "ready" | "cancelled",
+    expectedWoId?: string,
   ) {
     if (!detail) return;
+    if (expectedWoId && detail.workOrder.id !== expectedWoId) return;
+    const targetWo = detail.workOrder;
     setBanner(null);
     setSavingAction(true);
     try {
       await osFetch(
-        `/api/os/work-orders/${encodeURIComponent(detail.workOrder.id)}/status`,
+        `/api/os/work-orders/${encodeURIComponent(targetWo.id)}/status`,
         {
           method: "POST",
           body: JSON.stringify({ status: nextStatus }),
@@ -314,10 +325,10 @@ export function WorkOrdersView({
       );
       setBanner({
         kind: "ok",
-        text: `Status ${detail.workOrder.wo_number} diperbarui ke ${WO_STATUS_LABELS[nextStatus]}.`,
+        text: `Status ${targetWo.wo_number} diperbarui ke ${WO_STATUS_LABELS[nextStatus]}.`,
       });
       onRefreshAll();
-      await loadDetail(detail.workOrder.id);
+      await loadDetail(targetWo.id);
     } catch (err) {
       setBanner({
         kind: "err",
@@ -606,16 +617,6 @@ export function WorkOrdersView({
                   </label>
                 </>
               )}
-
-              <label className="ov-field ov-span-2">
-                <span>Catatan Penerimaan (opsional)</span>
-                <input
-                  type="text"
-                  value={ciNotes}
-                  onChange={(e) => setCiNotes(e.target.value)}
-                  placeholder="Kondisi fisik awal atau permintaan khusus pelanggan"
-                />
-              </label>
 
               <div className="ov-actions ov-span-2">
                 <button
@@ -912,16 +913,48 @@ export function WorkOrdersView({
                             Periksa Ulang QC
                           </button>
                         )}
-                        {canCheckIn && (
-                          <button
-                            type="button"
-                            className="ov-btn ov-btn-danger"
-                            disabled={savingAction}
-                            onClick={() => void handleStatusChange("cancelled")}
-                          >
-                            Batalkan WO
-                          </button>
-                        )}
+                        {canCheckIn &&
+                          confirmCancelWoId !== detail.workOrder.id && (
+                            <button
+                              type="button"
+                              className="ov-btn ov-btn-danger"
+                              disabled={savingAction}
+                              onClick={() =>
+                                setConfirmCancelWoId(detail.workOrder.id)
+                              }
+                            >
+                              Batalkan WO
+                            </button>
+                          )}
+                        {canCheckIn &&
+                          confirmCancelWoId === detail.workOrder.id && (
+                            <div className="ov-actions">
+                              <span>Yakin batalkan WO ini?</span>
+                              <button
+                                type="button"
+                                className="ov-btn ov-btn-danger"
+                                disabled={savingAction}
+                                onClick={() => {
+                                  const targetId = confirmCancelWoId;
+                                  setConfirmCancelWoId(null);
+                                  void handleStatusChange(
+                                    "cancelled",
+                                    targetId,
+                                  );
+                                }}
+                              >
+                                Ya, Batalkan WO
+                              </button>
+                              <button
+                                type="button"
+                                className="ov-btn"
+                                disabled={savingAction}
+                                onClick={() => setConfirmCancelWoId(null)}
+                              >
+                                Batal
+                              </button>
+                            </div>
+                          )}
                       </div>
                     </div>
                   )}
@@ -946,8 +979,7 @@ export function WorkOrdersView({
                             type="checkbox"
                             disabled={
                               !canProgress ||
-                              detail.workOrder.status === "handed_over" ||
-                              detail.workOrder.status === "cancelled"
+                              !canSaveQc(detail.workOrder.status)
                             }
                             checked={entry.passed}
                             onChange={(e) => {
@@ -964,38 +996,36 @@ export function WorkOrdersView({
                       </li>
                     ))}
                   </ul>
-                  {canProgress &&
-                    detail.workOrder.status !== "handed_over" &&
-                    detail.workOrder.status !== "cancelled" && (
-                      <div className="ov-qc-footer">
-                        <input
-                          type="text"
-                          className="ov-input"
-                          value={qcNotes}
-                          onChange={(e) => setQcNotes(e.target.value)}
-                          placeholder="Catatan hasil inspeksi QC..."
-                        />
-                        <div className="ov-actions">
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={savingAction}
-                            onClick={() => void handleSaveQc(true)}
-                          >
-                            <Icon name="check" size={16} />
-                            Simpan QC — Lulus
-                          </button>
-                          <button
-                            type="button"
-                            className="ov-btn"
-                            disabled={savingAction}
-                            onClick={() => void handleSaveQc(false)}
-                          >
-                            Simpan — Belum Lulus
-                          </button>
-                        </div>
+                  {canProgress && canSaveQc(detail.workOrder.status) && (
+                    <div className="ov-qc-footer">
+                      <input
+                        type="text"
+                        className="ov-input"
+                        value={qcNotes}
+                        onChange={(e) => setQcNotes(e.target.value)}
+                        placeholder="Catatan hasil inspeksi QC..."
+                      />
+                      <div className="ov-actions">
+                        <button
+                          type="button"
+                          className="primary"
+                          disabled={savingAction}
+                          onClick={() => void handleSaveQc(true)}
+                        >
+                          <Icon name="check" size={16} />
+                          Simpan QC — Lulus
+                        </button>
+                        <button
+                          type="button"
+                          className="ov-btn"
+                          disabled={savingAction}
+                          onClick={() => void handleSaveQc(false)}
+                        >
+                          Simpan — Belum Lulus
+                        </button>
                       </div>
-                    )}
+                    </div>
+                  )}
                 </div>
 
                 {/* 4. Handover */}

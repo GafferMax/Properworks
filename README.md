@@ -14,7 +14,7 @@
   <sub><b>Lifecycle:</b> MVP v2.5 implemented &amp; locally verified (Phases 1–4); live business launch gated on G2 client data sign-off and G3 staging provisioning.</sub><br />
   <sub><b>Boundary:</b> No fabricated pricing, address, WhatsApp number, warranty terms, or star ratings prior to G2; proprietary paid commercial license.</sub><br />
   <img src="https://img.shields.io/badge/NODE-24-5B8CFF?style=flat-square" alt="Node 24" />
-  <img src="https://img.shields.io/badge/TESTS-177%20PASSING-10B981?style=flat-square" alt="177 Passing Tests" />
+  <img src="https://img.shields.io/badge/TESTS-195%20PASSING-10B981?style=flat-square" alt="195 Passing Tests" />
   <img src="https://img.shields.io/badge/SAFRS%20CAPSULE-R1-14B8A6?style=flat-square" alt="SAFRS Capsule R1" />
   <img src="https://img.shields.io/badge/G2%20%2F%20G3-GATED-F59E0B?style=flat-square" alt="G2 and G3 Gated" />
   <img src="https://img.shields.io/badge/LICENSE-PROPRIETARY%20PAID-F59E0B?style=flat-square" alt="Proprietary Paid License" />
@@ -101,7 +101,7 @@ Properworks solves both in one self-contained web and operations capsule for **P
 
 ## 04 / THE ENGINE ROOM
 
-Properworks compiles source-first **Astro 5**, **TypeScript**, **Tailwind CSS v4**, and **React 19** islands into `128` deterministic files under `dist/` (verified with SHA-256 digests in `dist/build-manifest.json`). At runtime, `server.js` and `src/server-app.mjs` serve both the static public storefront and the authenticated `/api/os/*` backend using Node.js 24 built-ins (`node:sqlite`, `node:crypto`, `node:http`, `node:fs`, native `fetch`) with zero external database or PDF dependencies.
+Properworks compiles source-first **Astro 5**, **TypeScript**, **Tailwind CSS v4**, and **React 19** islands into `129` deterministic files under `dist/` (verified with SHA-256 digests in `dist/build-manifest.json`). At runtime, `server.js` and `src/server-app.mjs` serve both the static public storefront and the authenticated `/api/os/*` backend using Node.js 24 built-ins (`node:sqlite`, `node:crypto`, `node:http`, `node:fs`, native `fetch`) with zero external database or PDF dependencies.
 
 Stateless public preview deployments (`vercel.json` + `api/*.js`) serve the 8 public Indonesian routes, static JSON fixtures, and validated public forms without SQLite persistence; persistent Properworks OS operation requires the Node.js 24 + SQLite server runtime (`server.js` or the pinned `Dockerfile`).
 
@@ -227,7 +227,7 @@ Open `http://127.0.0.1:4174/` for the public storefront, `http://127.0.0.1:4174/
 
 ### Verification
 
-All six capsule lifecycle commands are directly executable and verified locally (`177/177` tests passing across 8 suites, `110` files `biome check` 0 errors, `91` files `astro check` 0 errors, `128` deterministic files in `dist/`):
+All six capsule lifecycle commands are directly executable and verified locally (`195/195` tests passing across 8 suites, `111` files `biome check` 0 errors, `92` files `astro check` 0 errors, `129` deterministic files in `dist/`):
 
 ```bash
 node scripts/pnpm.mjs run lint
@@ -238,11 +238,18 @@ node scripts/deploy-dry-run.mjs
 ```
 
 > [!NOTE]
-> Older sibling notes in [docs/architecture.md](docs/architecture.md) (`130` files) and [docs/testing.md](docs/testing.md) (`155` tests) reflect earlier milestones; current verified builds emit `128` deterministic files and execute `177` automated tests (`--test-concurrency=1`).
+> Older sibling notes in [docs/architecture.md](docs/architecture.md) (`130` files) and [docs/testing.md](docs/testing.md) (`155` tests) reflect earlier milestones; current verified builds emit `129` deterministic files and execute `195` automated tests (`--test-concurrency=1`).
 
 ### Deployment and rollback
 
-- **Persistent OS runtime (recommended for full Properworks OS):** Build the pinned non-root container in [Dockerfile](Dockerfile) (`node:24-alpine3.22` pinned by SHA-256, `USER node`, port `4174`) with persistent volume storage mapped to `PW_DATA_DIR` / `PW_DB_PATH`. Before schema upgrades or releases, create an owner backup via `POST /api/os/backups` so rollback restores both the prior image and the verified SQLite snapshot.
+- **Persistent OS runtime (recommended for full Properworks OS):** Build the pinned non-root container in [Dockerfile](Dockerfile) (`node:24-alpine3.22` pinned by SHA-256, `USER node`, port `4174`, `PW_DATA_DIR=/data`, `VOLUME ["/data"]`) and attach a named volume:
+
+  ```bash
+  docker build -t properworks .
+  docker run -d --name properworks -p 4174:4174 -v properworks-data:/data -e PW_SKIP_SEED=1 properworks
+  ```
+
+  Running with `PW_SKIP_SEED=1` creates no accounts (creating real accounts without demo seed data is tracked as item 15 in [docs/TECH-DEBT.md](docs/TECH-DEBT.md)). Without a named volume (`-v properworks-data:/data`), Docker creates an unnamed volume that a replacement container does not reuse. Before schema upgrades or releases, create an owner backup via `POST /api/os/backups` so rollback restores both the prior image and the verified SQLite snapshot.
 - **Stateless public web preview (Vercel):** Configured in [vercel.json](vercel.json) (`node scripts/build.mjs` → `dist/` + `api/*.js`). Public forms validate without SQLite persistence; roll back by re-promoting the previous immutable deployment.
 
 ## 07 / OPERATING STANDARD
@@ -279,7 +286,7 @@ Within the Sentra monorepo, Properworks is governed as SAFRS standalone project 
 </td>
 <td width="50%" valign="top">
   <sub><b><code>VERIFICATION &amp; INFRASTRUCTURE</code></b></sub><br />
-  <sub><b>Quality:</b> Biome <code>^1.9.4</code> (lint &amp; format), <code>@astrojs/check ^0.9.4</code> (typecheck), Node.js native test runner (<code>node --test --test-concurrency=1</code>, 8 suites, 177 tests).<br /><b>Packaging:</b> Deterministic SHA-256 manifest (<code>scripts/build.mjs</code>), tamper-detecting <code>scripts/deploy-dry-run.mjs</code>, pinned <code>node:24-alpine3.22</code> non-root <code>Dockerfile</code>, and stateless <code>vercel.json</code> preview config.</sub>
+  <sub><b>Quality:</b> Biome <code>^1.9.4</code> (lint &amp; format), <code>@astrojs/check ^0.9.4</code> (typecheck), Node.js native test runner (<code>node --test --test-concurrency=1</code>, 8 suites, 195 tests).<br /><b>Packaging:</b> Deterministic SHA-256 manifest (<code>scripts/build.mjs</code>), tamper-detecting <code>scripts/deploy-dry-run.mjs</code>, pinned <code>node:24-alpine3.22</code> non-root <code>Dockerfile</code>, and stateless <code>vercel.json</code> preview config.</sub>
 </td>
 </tr>
 </table>

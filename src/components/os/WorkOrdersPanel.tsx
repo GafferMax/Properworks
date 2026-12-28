@@ -12,6 +12,7 @@ import {
   type WorkOrderDetailResponse,
   type WorkOrderItem,
   type WorkOrderStatus,
+  canStartWork,
   formatIdr,
   formatWibDisplay,
   osFetch,
@@ -911,9 +912,14 @@ export default function WorkOrdersPanel({
                   detail.workOrder.status === "qc" ? (
                     <button
                       type="button"
-                      disabled={busyAction}
+                      disabled={busyAction || !canStartWork(detail.workOrder)}
+                      title={
+                        !canStartWork(detail.workOrder)
+                          ? "Catat persetujuan pekerjaan terlebih dahulu"
+                          : undefined
+                      }
                       onClick={() => void handleStatusChange("in_progress")}
-                      className="cursor-pointer rounded-[0.25rem] bg-amber-400 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-black disabled:opacity-60"
+                      className="cursor-pointer rounded-[0.25rem] bg-amber-400 px-[0.8125rem] py-[0.4063rem] text-[0.8125rem] font-semibold text-black disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       Mulai / Lanjut Pengerjaan
                     </button>

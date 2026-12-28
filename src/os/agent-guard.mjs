@@ -19,6 +19,10 @@ const INJECTION_REPLACE_PATTERNS = Object.freeze(
 
 const SENSITIVE_KEY_RE =
   /^(?:phone|phone_display|phone_normalized|guest_phone|guest_phone_normalized|customer_phone|altphone|email|guest_email|customer_email|whatsappurl|whatsapplink|apikey|api_key|secret|password|password_hash|token|authorization)$/iu;
+const NAME_KEY_RE =
+  /^(?:customer_name|customerName|full_name|fullName|guest_name|display_name)$/iu;
+const PLATE_KEY_RE = /^(?:plate_number|plateNumber|plate_normalized)$/iu;
+const NOTE_KEY_RE = /^(?:guest_notes|guestNotes|pickup_notes|pickupNotes)$/iu;
 
 const PHONE_TEXT_RE = /(?:\+?62|0062|0)[\s().-]*8(?:[\d\s().-]{6,16}\d)/gu;
 const EMAIL_TEXT_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gu;
@@ -77,6 +81,23 @@ export function redactPiiForLlm(payload, depth = 0) {
   if (typeof payload === "object") {
     const clean = {};
     for (const [key, value] of Object.entries(payload)) {
+      if (NAME_KEY_RE.test(key)) {
+        clean[key] =
+          value === null || value === undefined ? value : "[REDACTED_NAME]";
+        continue;
+      }
+      if (PLATE_KEY_RE.test(key)) {
+        clean[key] =
+          value === null || value === undefined ? value : "[REDACTED_PLATE]";
+        continue;
+      }
+      if (NOTE_KEY_RE.test(key)) {
+        clean[key] =
+          typeof value === "string" && value.length > 0
+            ? "[REDACTED_NOTE]"
+            : value;
+        continue;
+      }
       if (SENSITIVE_KEY_RE.test(key)) {
         if (/email/iu.test(key)) {
           clean[key] = "[REDACTED_EMAIL]";

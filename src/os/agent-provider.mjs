@@ -78,6 +78,13 @@ function toNonNegativeInt(value) {
   return Number.isFinite(value) && value >= 0 ? Math.trunc(value) : 0;
 }
 
+export class LlmProviderError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "LlmProviderError";
+  }
+}
+
 export async function callLlmProvider({
   config,
   systemPrompt,
@@ -86,10 +93,10 @@ export async function callLlmProvider({
   timeoutMs = 15_000,
 }) {
   if (!config || config.provider === "disabled" || !config.apiKey) {
-    throw new Error("Provider LLM belum dikonfigurasi.");
+    throw new LlmProviderError("Provider LLM belum dikonfigurasi.");
   }
   if (typeof fetchImpl !== "function") {
-    throw new Error("Implementasi fetch tidak tersedia.");
+    throw new LlmProviderError("Implementasi fetch tidak tersedia.");
   }
 
   const signal = AbortSignal.timeout(timeoutMs);
@@ -113,12 +120,14 @@ export async function callLlmProvider({
       signal,
     });
     if (!res.ok) {
-      throw new Error(`Provider OpenAI mengembalikan HTTP ${res.status}.`);
+      throw new LlmProviderError(
+        `Provider OpenAI mengembalikan HTTP ${res.status}.`,
+      );
     }
     const payload = await res.json();
     const text = payload?.choices?.[0]?.message?.content;
     if (typeof text !== "string" || !text.trim()) {
-      throw new Error("Respons OpenAI kosong atau tidak valid.");
+      throw new LlmProviderError("Respons OpenAI kosong atau tidak valid.");
     }
     return {
       text: text.trim(),
@@ -145,14 +154,16 @@ export async function callLlmProvider({
       signal,
     });
     if (!res.ok) {
-      throw new Error(`Provider Anthropic mengembalikan HTTP ${res.status}.`);
+      throw new LlmProviderError(
+        `Provider Anthropic mengembalikan HTTP ${res.status}.`,
+      );
     }
     const payload = await res.json();
     const textBlock = Array.isArray(payload?.content)
       ? payload.content.find((item) => item?.type === "text" && item?.text)
       : null;
     if (!textBlock || typeof textBlock.text !== "string") {
-      throw new Error("Respons Anthropic kosong atau tidak valid.");
+      throw new LlmProviderError("Respons Anthropic kosong atau tidak valid.");
     }
     return {
       text: textBlock.text.trim(),
@@ -187,12 +198,14 @@ export async function callLlmProvider({
       signal,
     });
     if (!res.ok) {
-      throw new Error(`Provider Gemini mengembalikan HTTP ${res.status}.`);
+      throw new LlmProviderError(
+        `Provider Gemini mengembalikan HTTP ${res.status}.`,
+      );
     }
     const payload = await res.json();
     const text = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof text !== "string" || !text.trim()) {
-      throw new Error("Respons Gemini kosong atau tidak valid.");
+      throw new LlmProviderError("Respons Gemini kosong atau tidak valid.");
     }
     return {
       text: text.trim(),
@@ -203,5 +216,5 @@ export async function callLlmProvider({
     };
   }
 
-  throw new Error("Provider LLM tidak dikenali.");
+  throw new LlmProviderError("Provider LLM tidak dikenali.");
 }

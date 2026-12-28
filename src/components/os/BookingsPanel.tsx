@@ -15,6 +15,7 @@ import {
   type ServiceItem,
   type VehicleItem,
   addDaysWibDateInput,
+  canRescheduleBooking,
   formatWibDisplay,
   isoToWibInputParts,
   osFetch,
@@ -1484,9 +1485,7 @@ export default function BookingsPanel({
                         Konfirmasi Jadwal
                       </button>
                     )}
-                    {(detail.booking.status === "pending" ||
-                      detail.booking.status === "confirmed" ||
-                      detail.booking.status === "rescheduled") && (
+                    {canRescheduleBooking(detail.booking.status) && (
                       <button
                         type="button"
                         disabled={transitioning}

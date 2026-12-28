@@ -74,6 +74,19 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
           {PACKAGES_CONTENT.formIntro}
         </p>
       </div>
+      <p class="m-0 rounded-[0.25rem] border border-yellow/35 bg-yellow/10 px-4 py-3 text-[0.875rem] text-white/90">
+        Formulir ini belum aktif. Untuk konsultasi, hubungi kami lewat
+        Instagram{" "}
+        <a
+          href={SITE.social.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-yellow underline"
+        >
+          {SITE.social.instagramHandle}
+        </a>
+        .
+      </p>
       <ConsultationForm client:load />
     </section>
 

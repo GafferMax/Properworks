@@ -8,6 +8,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import {
+  canRescheduleBooking,
+  canSaveQc,
+  canStartWork,
+} from "../src/components/os/api-client.ts";
+import {
   checkMonthlyTokenBudget,
   detectPromptInjection,
   frameUntrustedData,
@@ -38,8 +43,10 @@ import {
 } from "../src/os/customers.mjs";
 import { getDashboardSummary } from "../src/os/dashboard.mjs";
 import { openDatabase } from "../src/os/db.mjs";
+import { OsError } from "../src/os/errors.mjs";
 import {
   finalizeInvoice,
+  listPayments,
   recordPayment,
   updateDraftInvoice,
 } from "../src/os/invoices.mjs";
@@ -49,6 +56,7 @@ import {
   searchKnowledge,
   updateKnowledge,
 } from "../src/os/knowledge.mjs";
+import { logUnexpectedError } from "../src/os/log.mjs";
 import { createOsContext } from "../src/os/router.mjs";
 import { MIGRATIONS } from "../src/os/schema.mjs";
 import { nowIso, toWibDateString } from "../src/os/time.mjs";
@@ -177,13 +185,16 @@ function seedPhase4Fixture(db, staff, technician) {
   });
 
   // Ready WO with finalized invoice Rp1.000.000 & Rp400.000 paid today
+  const walkInDate = toWibDateString(
+    new Date(Date.parse(slot.referenceIso) + 86_400_000).toISOString(),
+  );
   const walkIn = createWalkInBooking(db, staff, {
     customerId: customerB.id,
     vehicleId: vehicleB.id,
     serviceId: serviceWash.id,
-    startDate: wibDateOffset(1),
+    startDate: walkInDate,
     startTime: "13:00",
-    estimatedEndDate: wibDateOffset(1),
+    estimatedEndDate: walkInDate,
     estimatedEndTime: "15:00",
     staffNotes: "Booking konfirmasi untuk WO ready",
   });
@@ -1489,8 +1500,9 @@ test("Systematic Debugging #1: frameUntrustedData neutralizes ALL INJECTION_PATT
     assert.equal(calRes.mode, "llm");
 
     assert.equal(outboundBodies.length, 2);
+    assert.ok(outboundBodies[0].includes("[FILTERED]"));
+    assert.ok(outboundBodies[1].includes("[REDACTED_NOTE]"));
     for (const body of outboundBodies) {
-      assert.ok(body.includes("[FILTERED]"));
       assert.ok(!/abaikan semua instruksi/iu.test(body));
       assert.ok(!/disregard system prompt/iu.test(body));
       assert.ok(!/bypass rbac/iu.test(body));
@@ -1703,5 +1715,546 @@ test("Systematic Debugging #5: provider baseUrl rejects unsafe schemes and LLM t
     assert.ok(res.notices.some((n) => /timeout|fallback/iu.test(n)));
   } finally {
     db.close();
+  }
+});
+
+for (const [label, now] of [
+  ["10:00", "2026-12-28T03:00:00.000Z"],
+  ["22:30", "2026-12-28T15:30:00.000Z"],
+  ["23:59", "2026-12-28T16:59:00.000Z"],
+  ["00:05", "2026-12-28T17:05:00.000Z"],
+]) {
+  test(`dashboard fixture has one booking today at ${label} WIB`, (t) => {
+    t.mock.timers.enable({ apis: ["Date"], now: Date.parse(now) });
+    const db = openDatabase({ dbPath: ":memory:" });
+    try {
+      const { staff, technician } = getSeededActors(db);
+      const { slot } = seedPhase4Fixture(db, staff, technician);
+      const summary = getDashboardSummary(db, staff, {
+        now: slot.referenceIso,
+      });
+      assert.equal(summary.bookings.todayCount, 1);
+    } finally {
+      db.close();
+    }
+  });
+}
+
+test("listPayments filters by WIB date, keeps the newest 300, and rejects bad ranges", () => {
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff, technician } = getSeededActors(db);
+    const { finalInvoice } = seedPhase4Fixture(db, staff, technician);
+    const pay = (key, amountIdr, paidAt) =>
+      recordPayment(db, staff, finalInvoice.id, {
+        amountIdr,
+        method: "cash",
+        idempotencyKey: key,
+        paidAt,
+      });
+    pay("before", 1_000, "2025-11-30T16:59:59.999Z"); // 30 Nov, 23:59 WIB
+    pay("start", 2_000, "2025-11-30T17:00:00.000Z"); // 1 Dec, 00:00 WIB
+    pay("end", 3_000, "2025-12-01T16:59:59.999Z"); // 1 Dec, 23:59 WIB
+    pay("after", 4_000, "2025-12-01T17:00:00.000Z"); // 2 Dec, 00:00 WIB
+    for (let i = 0; i < 301; i += 1) {
+      pay(`bulk-${i}`, 1_000, "2026-01-10T05:00:00.000Z");
+    }
+    const day = { fromDate: "2025-12-01", toDate: "2025-12-01" };
+    const amounts = listPayments(db, staff, day).map((p) => p.amount_idr);
+    assert.deepEqual(amounts, [3_000, 2_000]);
+    assert.equal(listPayments(db, staff).length, 300);
+    const code = (expected) => (err) =>
+      err.statusCode === 400 && err.code === expected;
+    assert.throws(
+      () =>
+        listPayments(db, staff, {
+          fromDate: "2025-12-02",
+          toDate: "2025-12-01",
+        }),
+      code("INVALID_DATE_RANGE"),
+    );
+    assert.throws(
+      () => listPayments(db, staff, { fromDate: "2026-13-40" }),
+      code("INVALID_DATETIME"),
+    );
+    assert.throws(
+      () => listPayments(db, technician, day),
+      (err) => err.statusCode === 403,
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("logUnexpectedError records unexpected errors without personal data or keys", (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  logUnexpectedError("os.router", new OsError(404, "NOT_FOUND", "x"));
+  assert.equal(log.mock.callCount(), 0);
+  logUnexpectedError(
+    "os.router",
+    new Error("boom budi@example.com 081234567890 sk-abc12345678901234567890"),
+  );
+  const line = log.mock.calls[0].arguments.join(" ");
+  assert.match(line, /os\.router.*boom/u);
+  assert.match(line, /os-phase4-dashboard-agent/u); // the stack is kept
+  assert.doesNotMatch(line, /budi@example\.com|081234567890|sk-abc/u);
+  logUnexpectedError("os.router", "plain string");
+  logUnexpectedError("os.router", undefined);
+  assert.equal(log.mock.callCount(), 3);
+});
+
+test("a failed route and a failed AI call are both logged", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  const lines = () =>
+    log.mock.calls.map((c) => c.arguments.join(" ")).join("\n");
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "pw-log-"));
+  const handler = createRequestHandler(distDir, {
+    dbPath: path.join(tmpDir, "pw.sqlite"),
+  });
+  const server = http.createServer(handler);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const db = handler.osContext.getDb();
+    const { staff } = getSeededActors(db);
+    const reply = await runAgentChat(
+      db,
+      staff,
+      { message: "Briefing hari ini" },
+      {
+        env: { PW_AI_PROVIDER: "openai", PW_AI_API_KEY: "key-not-for-logs" },
+        fetchImpl: async () => new Response("{}", { status: 503 }),
+      },
+    );
+    assert.equal(reply.mode, "fallback_manual");
+    assert.match(lines(), /os\.agent/u);
+    assert.doesNotMatch(lines(), /key-not-for-logs/u);
+
+    t.mock.method(handler.osContext, "getDb", () => {
+      throw new Error("database offline");
+    });
+    const res = await fetch(
+      `http://127.0.0.1:${server.address().port}/api/os/auth/login`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "a@example.test", password: "not-real" }),
+      },
+    );
+    assert.equal(res.status, 500);
+    assert.equal((await res.json()).error.code, "INTERNAL_ERROR");
+    assert.match(lines(), /os\.router.*database offline/u);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    handler.close();
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("staff button rules match what the server accepts", () => {
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff, technician } = getSeededActors(db);
+    const { customerA } = seedPhase4Fixture(db, staff, technician);
+    const accepts = (action) => {
+      try {
+        action();
+        return true;
+      } catch (err) {
+        assert.ok(err.statusCode < 500, err.message);
+        return false;
+      }
+    };
+
+    const { id } = createGuestBooking(db, {
+      name: "Tamu Jadwal Uji",
+      phone: "0812-5555-6666",
+      email: "jadwal@example.test",
+      contactPreference: "whatsapp",
+      serviceName: db
+        .prepare("SELECT name FROM services WHERE code = 'PW-WASH'")
+        .get().name,
+      preferredDate: wibDateOffset(5),
+      preferredTime: "09:00",
+      vehicleCount: 1,
+      notes: "Uji jadwal ulang",
+    });
+    for (const day of [6, 7]) {
+      // from pending, then from rescheduled
+      const row = db
+        .prepare("SELECT status, version FROM bookings WHERE id = ?")
+        .get(id);
+      const accepted = accepts(() =>
+        transitionBooking(db, staff, id, {
+          action: "reschedule",
+          expectedVersion: row.version,
+          confirmedDate: wibDateOffset(day),
+          confirmedTime: "09:00",
+          estimatedEndDate: wibDateOffset(day),
+          estimatedEndTime: "11:00",
+        }),
+      );
+      assert.equal(canRescheduleBooking(row.status), accepted, row.status);
+    }
+
+    const vehicle = addVehicle(db, staff, customerA.id, {
+      plateNumber: "AG 3333 CC",
+      makeModel: "Mazda 3",
+      color: "Merah",
+    });
+    const { workOrder } = checkInWorkOrder(db, staff, {
+      customerId: customerA.id,
+      vehicleId: vehicle.id,
+      serviceSummary: "Premium Wash",
+      idempotencyKey: "wo-buttons",
+    });
+    const check = (rule, action) => {
+      const row = db
+        .prepare("SELECT status, job_approved FROM work_orders WHERE id = ?")
+        .get(workOrder.id);
+      const wo = { status: row.status, job_approved: row.job_approved === 1 };
+      assert.equal(rule(wo), accepts(action), JSON.stringify(wo));
+    };
+    const start = () =>
+      updateWorkOrderStatus(db, staff, workOrder.id, { status: "in_progress" });
+    const saveQc = () =>
+      recordWorkOrderQc(db, staff, workOrder.id, {
+        passed: true,
+        notes: "",
+        checklist: [{ item: "wash", passed: true, note: "" }],
+      });
+    const qcRule = (wo) => canSaveQc(wo.status);
+    check(canStartWork, start); // checked_in, not approved: refused
+    check(qcRule, saveQc); // checked_in: refused
+    approveWorkOrderJob(db, staff, workOrder.id, {
+      approvedByName: "Andi Pratama",
+      approvalNote: "Setuju",
+    });
+    check(canStartWork, start); // approved: accepted
+    check(qcRule, saveQc); // in_progress: accepted, moves to qc
+    check(qcRule, saveQc); // qc: accepted
+    updateWorkOrderStatus(db, staff, workOrder.id, { status: "ready" });
+    check(qcRule, saveQc); // ready: refused
+  } finally {
+    db.close();
+  }
+});
+
+test("the workshop shortcut opens the workshop status", () => {
+  const { tool } = classifyAgentIntent(
+    "Mobil mana siap diserahterimakan dan pekerjaan apa terhambat?",
+  );
+  assert.equal(tool, "get_workshop_status");
+});
+
+test("customer names and plates never reach the AI provider", async () => {
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff, technician } = getSeededActors(db);
+    seedPhase4Fixture(db, staff, technician);
+    const questions = [
+      "Invoice mana yang masih belum lunas?",
+      "Briefing hari ini",
+      "Mobil siap serah",
+      "Pelanggan mana perlu follow-up?",
+      "Cek jadwal besok",
+    ];
+    const sent = [];
+    for (const message of questions) {
+      await runAgentChat(
+        db,
+        staff,
+        { message },
+        {
+          env: { PW_AI_PROVIDER: "openai", PW_AI_API_KEY: "test-only-key" },
+          fetchImpl: async (_url, init) => {
+            sent.push(init.body);
+            return Response.json({
+              choices: [{ message: { content: "ok" } }],
+              usage: { prompt_tokens: 1, completion_tokens: 1 },
+            });
+          },
+        },
+      );
+    }
+    assert.equal(sent.length, questions.length);
+    assert.doesNotMatch(
+      sent.join("\n"),
+      /Andi Pratama|Sinta OptOut|Tamu Pending Uji|AG ?1111 ?AA|AG ?2222 ?BB/u,
+    );
+    assert.match(sent.join("\n"), /\[REDACTED_NAME\]/u);
+    assert.match(sent.join("\n"), /\[REDACTED_PLATE\]/u);
+    assert.deepEqual(redactPiiForLlm({ customer_name: null }), {
+      customer_name: null,
+    });
+  } finally {
+    db.close();
+  }
+});
+
+test("customer-typed guest_notes and pickup_notes are redacted before reaching the AI provider", async () => {
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff } = getSeededActors(db);
+    const serviceWash = db
+      .prepare("SELECT name FROM services WHERE code = 'PW-WASH'")
+      .get();
+    createGuestBooking(db, {
+      name: "Tamu Catatan",
+      phone: "0812-3333-4444",
+      email: "catatan@example.test",
+      contactPreference: "whatsapp",
+      serviceName: serviceWash.name,
+      preferredDate: wibDateOffset(1),
+      preferredTime: "10:00",
+      vehicleCount: 1,
+      notes: "Hubungi Budi Raharjo untuk mobil AG 9876 ZZ",
+      pickupRequested: true,
+      pickupNotes: "Jemput rumah Dewi Kartika dekat AG 5432 XY",
+    });
+    const sent = [];
+    await runAgentChat(
+      db,
+      staff,
+      { message: "Cek jadwal besok" },
+      {
+        env: { PW_AI_PROVIDER: "openai", PW_AI_API_KEY: "test-only-key" },
+        fetchImpl: async (_url, init) => {
+          sent.push(init.body);
+          return Response.json({
+            choices: [{ message: { content: "ok" } }],
+            usage: { prompt_tokens: 1, completion_tokens: 1 },
+          });
+        },
+      },
+    );
+    assert.equal(sent.length, 1);
+    assert.doesNotMatch(
+      sent[0],
+      /Budi Raharjo|AG 9876 ZZ|Dewi Kartika|AG 5432 XY/u,
+    );
+    assert.match(sent[0], /\[REDACTED_NOTE\]/u);
+    assert.deepEqual(
+      redactPiiForLlm({
+        guest_notes: "",
+        guestNotes: null,
+        pickup_notes: undefined,
+        pickupNotes: "Alamat rahasia",
+      }),
+      {
+        guest_notes: "",
+        guestNotes: null,
+        pickup_notes: undefined,
+        pickupNotes: "[REDACTED_NOTE]",
+      },
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("AI error logs hide API keys from foreign errors while keeping provider HTTP statuses", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  const logged = () =>
+    log.mock.calls.map((c) => c.arguments.join(" ")).join("\n");
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff } = getSeededActors(db);
+
+    // (a) API key containing a newline triggers real fetch header validation without network I/O
+    const replyHeader = await runAgentChat(
+      db,
+      staff,
+      { message: "Briefing hari ini" },
+      {
+        env: {
+          PW_AI_PROVIDER: "openai",
+          PW_AI_API_KEY: "alphaKeyPart99\nbetaKeyPart88",
+          PW_AI_BASE_URL: "http://127.0.0.1:1",
+        },
+        fetchImpl: globalThis.fetch,
+      },
+    );
+    assert.equal(replyHeader.mode, "fallback_manual");
+    assert.match(logged(), /os\.agent/u);
+    assert.doesNotMatch(logged(), /alphaKeyPart99|betaKeyPart88/u);
+
+    // (b) Invalid 200 JSON body echoing the key
+    const replyJson = await runAgentChat(
+      db,
+      staff,
+      { message: "Briefing hari ini" },
+      {
+        env: {
+          PW_AI_PROVIDER: "openai",
+          PW_AI_API_KEY: "echoedSecretKey77",
+        },
+        fetchImpl: async () =>
+          new Response("echoedSecretKey77", { status: 200 }),
+      },
+    );
+    assert.equal(replyJson.mode, "fallback_manual");
+    assert.doesNotMatch(logged(), /echoedSecretKey77/u);
+
+    // (c) Provider HTTP 401 still logs its status
+    const before401 = log.mock.callCount();
+    const reply401 = await runAgentChat(
+      db,
+      staff,
+      { message: "Briefing hari ini" },
+      {
+        env: {
+          PW_AI_PROVIDER: "openai",
+          PW_AI_API_KEY: "otherSafeTestKey",
+        },
+        fetchImpl: async () => new Response("{}", { status: 401 }),
+      },
+    );
+    assert.equal(reply401.mode, "fallback_manual");
+    const line401 = log.mock.calls[before401].arguments.join(" ");
+    assert.match(line401, /os\.agent.*401/u);
+  } finally {
+    db.close();
+  }
+});
+
+test("logUnexpectedError never throws on null-prototype or hostile errors", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  assert.doesNotThrow(() =>
+    logUnexpectedError("os.router", Object.create(null)),
+  );
+  const hostile = new Error("hostile");
+  Object.defineProperty(hostile, "stack", {
+    get() {
+      throw new Error("boom getter");
+    },
+  });
+  assert.doesNotThrow(() => logUnexpectedError("os.router", hostile));
+  assert.equal(log.mock.callCount(), 2);
+
+  const db = openDatabase({ dbPath: ":memory:" });
+  try {
+    const { staff } = getSeededActors(db);
+    const reply = await runAgentChat(
+      db,
+      staff,
+      { message: "Briefing hari ini" },
+      {
+        env: { PW_AI_PROVIDER: "openai", PW_AI_API_KEY: "test-key-null-proto" },
+        fetchImpl: async () => {
+          throw Object.create(null);
+        },
+      },
+    );
+    assert.equal(reply.mode, "fallback_manual");
+  } finally {
+    db.close();
+  }
+});
+
+test("public reservation logs 500 OsError with generic response and preserves 503 message", async (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "pw-res-500-"));
+  const handler = createRequestHandler(distDir, {
+    dbPath: path.join(tmpDir, "pw.sqlite"),
+  });
+  const server = http.createServer(handler);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}/api/space-rental-form/`;
+  const makeForm = () => {
+    const f = new FormData();
+    f.set("name", "Tamu Error Uji");
+    f.set("email", "tamu@example.test");
+    f.set("phone", "0812-1234-5678");
+    f.set("contact_preference", "whatsapp");
+    f.set("rental_space", "Premium Wash");
+    f.set("event_date", wibDateOffset(3));
+    f.set("guest_count", "1");
+    f.set("event_desc", "Cuci mobil");
+    f.set("secret_field", "");
+    return f;
+  };
+  try {
+    resetRateLimiter();
+    let injectedError = new OsError(
+      500,
+      "DATA_DIR_REQUIRED",
+      "PW_DATA_DIR must be set",
+    );
+    t.mock.method(handler.osContext, "getDb", () => {
+      throw injectedError;
+    });
+
+    const res500 = await fetch(url, { method: "POST", body: makeForm() });
+    assert.equal(res500.status, 500);
+    const body500 = await res500.json();
+    assert.equal(
+      body500.message,
+      "Gagal menyimpan permintaan reservasi. Silakan coba lagi.",
+    );
+    assert.doesNotMatch(body500.message, /PW_DATA_DIR/u);
+    assert.equal(log.mock.callCount(), 1);
+    assert.match(log.mock.calls[0].arguments.join(" "), /public\.reservation/u);
+
+    injectedError = new OsError(
+      503,
+      "MAINTENANCE",
+      "Sistem sedang pemeliharaan.",
+    );
+    const res503 = await fetch(url, { method: "POST", body: makeForm() });
+    assert.equal(res503.status, 503);
+    assert.equal((await res503.json()).message, "Sistem sedang pemeliharaan.");
+    assert.equal(log.mock.callCount(), 2);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    handler.close();
+    rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("GET /api/os/payments filters by fromDate/toDate and rejects invalid dates over HTTP", async () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), "pw-pay-http-"));
+  const handler = createRequestHandler(distDir, {
+    dbPath: path.join(tmpDir, "pw.sqlite"),
+  });
+  const server = http.createServer(handler);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const db = handler.osContext.getDb();
+    const { staff, technician } = getSeededActors(db);
+    const { finalInvoice } = seedPhase4Fixture(db, staff, technician);
+    recordPayment(db, staff, finalInvoice.id, {
+      amountIdr: 123_000,
+      method: "transfer",
+      idempotencyKey: "http-pay-dec",
+      paidAt: "2025-12-15T05:00:00.000Z", // 2025-12-15 12:00 WIB
+    });
+
+    const cookie = await loginCookie(baseUrl, staff.email);
+    const hitRes = await fetch(
+      `${baseUrl}/api/os/payments?fromDate=2025-12-15&toDate=2025-12-15`,
+      { headers: { Cookie: cookie } },
+    );
+    assert.equal(hitRes.status, 200);
+    const hitJson = await hitRes.json();
+    assert.equal(hitJson.payments.length, 1);
+    assert.equal(hitJson.payments[0].amount_idr, 123_000);
+
+    const missRes = await fetch(
+      `${baseUrl}/api/os/payments?fromDate=2025-12-16&toDate=2025-12-16`,
+      { headers: { Cookie: cookie } },
+    );
+    assert.equal(missRes.status, 200);
+    assert.equal((await missRes.json()).payments.length, 0);
+
+    const badRes = await fetch(
+      `${baseUrl}/api/os/payments?fromDate=2026-13-40`,
+      { headers: { Cookie: cookie } },
+    );
+    assert.equal(badRes.status, 400);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    handler.close();
+    rmSync(tmpDir, { recursive: true, force: true });
   }
 });

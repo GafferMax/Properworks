@@ -68,7 +68,7 @@ export interface FinanceBin {
   paymentCount: number;
 }
 
-function resolveBinIndex(
+export function resolveBinIndex(
   iso: string,
   from: string,
   period: Period,

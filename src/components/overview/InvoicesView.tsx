@@ -8,6 +8,7 @@ import {
   formatIdr,
   formatWibDisplay,
   generateIdempotencyKey,
+  isDraftInvoiceDirty,
   osFetch,
 } from "../os/api-client";
 import { Icon } from "./Icon";
@@ -194,6 +195,29 @@ export function InvoicesView({
 
   async function handleFinalize() {
     if (!detail) return;
+    if (
+      detail.invoice.status === "draft" &&
+      isDraftInvoiceDirty(
+        {
+          lines: detail.lines,
+          discountIdr: detail.invoice.discount_idr,
+          taxIdr: detail.invoice.tax_idr,
+          externalPosReference: detail.invoice.external_pos_reference || "",
+        },
+        {
+          lines: draftLines,
+          discount: draftDiscount,
+          tax: draftTax,
+          externalPosReference: draftPosRef,
+        },
+      )
+    ) {
+      setBanner({
+        kind: "err",
+        text: "Simpan perubahan draft terlebih dahulu sebelum menerbitkan invoice final.",
+      });
+      return;
+    }
     setBanner(null);
     setSaving(true);
     try {
@@ -619,7 +643,7 @@ export function InvoicesView({
                             type="number"
                             required
                             min={0}
-                            step={1000}
+                            step={1}
                             aria-label={`Harga satuan item ${idx + 1}`}
                             value={row.unitPriceIdr}
                             onChange={(e) => {
@@ -673,7 +697,7 @@ export function InvoicesView({
                         <input
                           type="number"
                           min={0}
-                          step={1000}
+                          step={1}
                           value={draftDiscount}
                           onChange={(e) => setDraftDiscount(e.target.value)}
                         />
@@ -683,7 +707,7 @@ export function InvoicesView({
                         <input
                           type="number"
                           min={0}
-                          step={1000}
+                          step={1}
                           value={draftTax}
                           onChange={(e) => setDraftTax(e.target.value)}
                         />

@@ -842,3 +842,21 @@ export function isDraftInvoiceDirty(
   }
   return false;
 }
+
+export function canRescheduleBooking(status: string): boolean {
+  return status === "pending" || status === "confirmed";
+}
+
+export function canStartWork(wo: {
+  status: string;
+  job_approved: boolean;
+}): boolean {
+  return (
+    Boolean(wo.job_approved) &&
+    (wo.status === "checked_in" || wo.status === "qc")
+  );
+}
+
+export function canSaveQc(status: string): boolean {
+  return status === "in_progress" || status === "qc";
+}

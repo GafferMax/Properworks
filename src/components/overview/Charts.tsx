@@ -304,6 +304,7 @@ interface Props {
   financeBins: FinanceBin[];
   canViewFinance: boolean;
   period: Period;
+  dataPeriod: Period;
   setPeriod: (period: Period) => void;
   from: string;
   end: string;
@@ -318,6 +319,7 @@ export function Charts({
   financeBins,
   canViewFinance,
   period,
+  dataPeriod,
   setPeriod,
   from,
   end,
@@ -466,12 +468,12 @@ export function Charts({
           </div>
           {resolvedPlotMode === "finance" ? (
             <FinancePlot
-              key={`fin-${period}-${from}-${end}`}
+              key={`fin-${dataPeriod}-${from}-${end}`}
               bins={financeBins}
             />
           ) : (
             <BookingPlot
-              key={`bk-${period}-${from}-${end}`}
+              key={`bk-${dataPeriod}-${from}-${end}`}
               bins={bookingBins}
             />
           )}

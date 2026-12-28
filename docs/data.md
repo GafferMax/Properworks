@@ -17,7 +17,7 @@ Both endpoints enforce a 64 KB body cap (`413`), 2,000-character per-field limit
 
 ## 3. Properworks OS SQLite Schema (Migrations `v1`–`v5`)
 
-Stored in a local SQLite WAL file (`PW_DB_PATH`, or `data/properworks.sqlite` in dev, or `${PW_DATA_DIR:-$TMPDIR/properworks-os}/properworks.sqlite` when running from extracted `dist/`):
+Stored in a local SQLite WAL file (`PW_DB_PATH`, or `data/properworks.sqlite` in dev, or `${PW_DATA_DIR}/properworks.sqlite` when running from extracted `dist/` — Docker sets `PW_DATA_DIR=/data` on `VOLUME ["/data"]`, and production mode refuses to fall back to `$TMPDIR` when neither `PW_DATA_DIR` nor `PW_DB_PATH` is set):
 
 - **v1 (Foundation):** `schema_migrations`, `users`, `sessions`, `services`, `audit_logs`
 - **v2 / v3 (Booking & CRM):** `customers` (with `promo_opt_out`), `vehicles`, `bookings` (with `referral_channel`, manual `pickup_requested`, `delivery_requested`, `pickup_notes`), `booking_contact_logs`
