@@ -1,5 +1,7 @@
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { WO_STATUS_LABELS, isWorkOrderOverdue } from "./analytics";
 import {
   type BookingItem,
   type CustomerItem,
@@ -15,13 +17,20 @@ import {
   formatWibDisplay,
   generateIdempotencyKey,
   osFetch,
-} from "../os/api-client";
-import { Icon } from "./Icon";
-import { WO_STATUS_LABELS } from "./analytics";
+} from "./api-client";
+import {
+  ARRIVAL_CONDITION_FIELDS,
+  ARRIVAL_CONDITION_MAX_LENGTH,
+  EMPTY_ARRIVAL_CONDITION,
+  arrivalConditionNotSavedMessage,
+} from "./arrival-condition";
+import { isWorkOrderFormDirty, workOrderFormFrom } from "./detail-forms";
+import { logisticsLabels } from "./logistics";
 
 interface Props {
   workOrders: WorkOrderItem[];
-  bookings: BookingItem[];
+  /** Every confirmed booking, not only those in the chosen period. */
+  confirmedBookings: BookingItem[];
   services: ServiceItem[];
   permissions: string[];
   search: string;
@@ -32,8 +41,14 @@ interface Props {
   onRefreshAll: () => void;
 }
 
-const STATUS_FILTERS: Array<{ id: "all" | WorkOrderStatus; label: string }> = [
+/** The server refuses a longer checklist. */
+const QC_MAX_ITEMS = 40;
+
+type StatusFilter = "all" | "overdue" | WorkOrderStatus;
+
+const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
   { id: "all", label: "Semua" },
+  { id: "overdue", label: "Terlambat" },
   { id: "checked_in", label: "Check-in" },
   { id: "in_progress", label: "Dikerjakan" },
   { id: "qc", label: "Tahap QC" },
@@ -44,7 +59,7 @@ const STATUS_FILTERS: Array<{ id: "all" | WorkOrderStatus; label: string }> = [
 
 export function WorkOrdersView({
   workOrders,
-  bookings,
+  confirmedBookings,
   services,
   permissions,
   search,
@@ -60,15 +75,15 @@ export function WorkOrdersView({
   const canViewFinance = permissions.includes("invoices:read");
   const hasCustomers = permissions.includes("customers:read");
 
-  const [statusFilter, setStatusFilter] = useState<"all" | WorkOrderStatus>(
-    "all",
-  );
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(
     initialWoId || workOrders[0]?.id || null,
   );
   const [detail, setDetail] = useState<WorkOrderDetailResponse | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const detailReqRef = useRef(0);
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
   const [banner, setBanner] = useState<{
     kind: "ok" | "err";
     text: string;
@@ -85,9 +100,11 @@ export function WorkOrdersView({
   const [ciCustomerId, setCiCustomerId] = useState("");
   const [ciVehicleId, setCiVehicleId] = useState("");
   const [ciServiceId, setCiServiceId] = useState(services[0]?.id || "");
+  const [ciSummary, setCiSummary] = useState("");
   const [ciIdempotencyKey, setCiIdempotencyKey] = useState(() =>
     generateIdempotencyKey("ci"),
   );
+  const [ciArrival, setCiArrival] = useState(EMPTY_ARRIVAL_CONDITION);
   const [submittingCheckIn, setSubmittingCheckIn] = useState(false);
 
   const [customers, setCustomers] = useState<CustomerItem[]>([]);
@@ -96,6 +113,7 @@ export function WorkOrdersView({
   // Approval state
   const [approvedByName, setApprovedByName] = useState("");
   const [approvalNote, setApprovalNote] = useState("");
+  const [editingApproval, setEditingApproval] = useState(false);
   const [savingAction, setSavingAction] = useState(false);
   const [confirmCancelWoId, setConfirmCancelWoId] = useState<string | null>(
     null,
@@ -104,6 +122,7 @@ export function WorkOrdersView({
   // QC checklist draft state
   const [qcItems, setQcItems] = useState<QcChecklistItem[]>([]);
   const [qcNotes, setQcNotes] = useState("");
+  const [qcNewItem, setQcNewItem] = useState("");
 
   // Handover state
   const [receiverName, setReceiverName] = useState("");
@@ -140,47 +159,54 @@ export function WorkOrdersView({
     };
   }, [hasCustomers]);
 
-  const loadDetail = useCallback(async (woId: string) => {
+  const openIdRef = useRef<string | null>(null);
+  openIdRef.current = detail?.workOrder.id ?? null;
+  const loadingIdRef = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  dirtyRef.current =
+    detail !== null &&
+    (editingApproval ||
+      qcNewItem.trim() !== "" ||
+      isWorkOrderFormDirty(detail, {
+        qcItems,
+        qcNotes,
+        approvedByName,
+        approvalNote,
+        receiverName,
+        handoverNotes,
+      }));
+
+  /** A background load refreshes the open job but never typed input. */
+  const loadDetail = useCallback(async (woId: string, background = false) => {
+    if (selectedIdRef.current !== woId) return;
+    // The full load already on its way brings the same fresh answer.
+    if (background && loadingIdRef.current === woId) return;
+    loadingIdRef.current = background ? null : woId;
     const reqId = ++detailReqRef.current;
-    setLoadingDetail(true);
-    setConfirmCancelWoId(null);
+    if (!background) {
+      setLoadingDetail(true);
+      setConfirmCancelWoId(null);
+    }
     try {
       const res = await osFetch<WorkOrderDetailResponse>(
         `/api/os/work-orders/${encodeURIComponent(woId)}`,
         { cache: "no-store" },
       );
       if (reqId !== detailReqRef.current) return;
+      if (background && dirtyRef.current) return;
       setDetail(res);
-      let parsedChecklist: QcChecklistItem[] = [];
-      try {
-        const raw = JSON.parse(res.workOrder.qc_checklist_json || "[]");
-        if (Array.isArray(raw)) {
-          parsedChecklist = raw.map((item) => ({
-            item: String(item?.item || ""),
-            passed: Boolean(item?.passed),
-            note: typeof item?.note === "string" ? item.note : "",
-          }));
-        }
-      } catch {
-        parsedChecklist = [];
-      }
-      setQcItems(
-        parsedChecklist.length
-          ? parsedChecklist
-          : [{ item: "Inspeksi akhir kendaraan", passed: false, note: "" }],
-      );
-      setQcNotes(res.workOrder.qc_notes || "");
-      setApprovedByName(
-        res.workOrder.approved_by_name || res.customer?.full_name || "",
-      );
-      setApprovalNote(res.workOrder.approval_note || "");
-      setReceiverName(
-        res.workOrder.handover_receiver_name || res.customer?.full_name || "",
-      );
-      setHandoverNotes(res.workOrder.handover_notes || "");
+      const form = workOrderFormFrom(res);
+      setQcItems(form.qcItems);
+      setQcNotes(form.qcNotes);
+      setQcNewItem("");
+      setApprovedByName(form.approvedByName);
+      setApprovalNote(form.approvalNote);
+      setEditingApproval(false);
+      setReceiverName(form.receiverName);
+      setHandoverNotes(form.handoverNotes);
     } catch (err) {
       if (reqId !== detailReqRef.current) return;
-      setDetail(null);
+      if (!(background && dirtyRef.current)) setDetail(null);
       setBanner({
         kind: "err",
         text:
@@ -189,7 +215,10 @@ export function WorkOrdersView({
             : "Gagal memuat detail Work Order.",
       });
     } finally {
-      if (reqId === detailReqRef.current) setLoadingDetail(false);
+      if (reqId === detailReqRef.current) {
+        loadingIdRef.current = null;
+        setLoadingDetail(false);
+      }
     }
   }, []);
 
@@ -199,7 +228,7 @@ export function WorkOrdersView({
       return;
     }
     if (selectedId) {
-      void loadDetail(selectedId);
+      void loadDetail(selectedId, openIdRef.current === selectedId);
     } else {
       detailReqRef.current += 1;
       setDetail(null);
@@ -208,7 +237,11 @@ export function WorkOrdersView({
     }
   }, [selectedId, workOrders, loadDetail]);
 
-  const confirmedBookings = bookings.filter((b) => b.status === "confirmed");
+  const canEditApproval =
+    canCheckIn &&
+    detail !== null &&
+    detail.workOrder.status !== "cancelled" &&
+    detail.workOrder.status !== "handed_over";
   const selectedBookingObj = confirmedBookings.find(
     (b) => b.id === ciBookingId,
   );
@@ -235,18 +268,33 @@ export function WorkOrdersView({
               customerId: ciCustomerId,
               vehicleId: ciVehicleId,
               serviceId: ciServiceId || undefined,
+              serviceSummary: ciSummary.trim() || undefined,
               idempotencyKey: ciIdempotencyKey,
             };
       const res = await osFetch<{
         workOrder: WorkOrderItem;
         draftInvoice: { id: string } | null;
         created: boolean;
+        arrivalConditionSaved?: boolean;
       }>("/api/os/work-orders/check-in", {
         method: "POST",
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, arrivalCondition: ciArrival }),
       });
+      if (res.arrivalConditionSaved === false) {
+        // Keep the form open so the typed text is not lost.
+        setBanner({
+          kind: "err",
+          text: arrivalConditionNotSavedMessage(res.workOrder.wo_number),
+        });
+        onClearInitialCheckIn();
+        setSelectedId(res.workOrder.id);
+        onRefreshAll();
+        return;
+      }
       setShowCheckIn(false);
+      setCiArrival(EMPTY_ARRIVAL_CONDITION);
       setCiBookingId("");
+      setCiSummary("");
       setCiIdempotencyKey(generateIdempotencyKey("ci"));
       onClearInitialCheckIn();
       setBanner({
@@ -342,6 +390,13 @@ export function WorkOrdersView({
     }
   }
 
+  function addQcItem() {
+    const item = qcNewItem.trim();
+    if (item.length < 2) return;
+    setQcItems([...qcItems, { item, passed: false, note: "" }]);
+    setQcNewItem("");
+  }
+
   async function handleSaveQc(passed: boolean) {
     if (!detail) return;
     setBanner(null);
@@ -414,7 +469,11 @@ export function WorkOrdersView({
 
   const term = search.trim().toLowerCase();
   const visibleWorkOrders = workOrders.filter((wo) => {
-    if (statusFilter !== "all" && wo.status !== statusFilter) return false;
+    if (statusFilter === "overdue") {
+      if (!isWorkOrderOverdue(wo, Date.now())) return false;
+    } else if (statusFilter !== "all" && wo.status !== statusFilter) {
+      return false;
+    }
     if (!term) return true;
     return [
       wo.wo_number,
@@ -451,6 +510,7 @@ export function WorkOrdersView({
             className="primary"
             onClick={() => {
               setShowCheckIn((v) => !v);
+              setCiArrival(EMPTY_ARRIVAL_CONDITION);
               setCiIdempotencyKey(generateIdempotencyKey("ci"));
             }}
           >
@@ -602,12 +662,12 @@ export function WorkOrdersView({
                     </select>
                   </label>
                   <label className="ov-field ov-span-2">
-                    <span>Layanan *</span>
+                    <span>Layanan</span>
                     <select
-                      required
                       value={ciServiceId}
                       onChange={(e) => setCiServiceId(e.target.value)}
                     >
+                      <option value="">Kustom / Tanpa Katalog</option>
                       {services.map((svc) => (
                         <option key={svc.id} value={svc.id}>
                           {svc.name} ({formatIdr(svc.estimated_price_idr)})
@@ -615,8 +675,44 @@ export function WorkOrdersView({
                       ))}
                     </select>
                   </label>
+                  <label className="ov-field ov-span-2">
+                    <span>
+                      Ringkasan Pekerjaan{" "}
+                      {ciServiceId
+                        ? "(opsional)"
+                        : "* — harga diisi di invoice"}
+                    </span>
+                    <input
+                      type="text"
+                      required={!ciServiceId}
+                      minLength={2}
+                      maxLength={200}
+                      value={ciSummary}
+                      onChange={(e) => setCiSummary(e.target.value)}
+                      placeholder="Mis. Poles lampu depan"
+                    />
+                  </label>
                 </>
               )}
+
+              {ARRIVAL_CONDITION_FIELDS.map(({ key, label, placeholder }) => (
+                <label key={key} className="ov-field ov-span-2">
+                  <span>{label} (opsional)</span>
+                  <textarea
+                    className="ov-input"
+                    rows={2}
+                    maxLength={ARRIVAL_CONDITION_MAX_LENGTH}
+                    value={ciArrival[key]}
+                    onChange={(e) =>
+                      setCiArrival((current) => ({
+                        ...current,
+                        [key]: e.target.value,
+                      }))
+                    }
+                    placeholder={placeholder}
+                  />
+                </label>
+              ))}
 
               <div className="ov-actions ov-span-2">
                 <button
@@ -634,6 +730,7 @@ export function WorkOrdersView({
                   className="ov-btn"
                   onClick={() => {
                     setShowCheckIn(false);
+                    setCiArrival(EMPTY_ARRIVAL_CONDITION);
                     onClearInitialCheckIn();
                   }}
                 >
@@ -690,6 +787,11 @@ export function WorkOrdersView({
                         <span className={`ov-chip ${wo.qc_passed ? "ok" : ""}`}>
                           {wo.qc_passed ? "QC Lulus" : "Belum QC"}
                         </span>
+                        {logisticsLabels(wo).map((label) => (
+                          <span key={label} className="ov-chip">
+                            {label}
+                          </span>
+                        ))}
                       </div>
                     </button>
                   </li>
@@ -774,12 +876,42 @@ export function WorkOrdersView({
                         : "Belum ditetapkan"}
                     </strong>
                   </div>
+                  {logisticsLabels(detail.workOrder).length > 0 && (
+                    <div>
+                      <small>Antar/Jemput</small>
+                      <strong>
+                        {logisticsLabels(detail.workOrder).join(" · ")}
+                        {detail.pickupNotes ? ` — ${detail.pickupNotes}` : ""}
+                      </strong>
+                    </div>
+                  )}
                 </div>
+
+                {detail.arrivalCondition && (
+                  <div className="ov-block">
+                    <h4>Kondisi Saat Datang</h4>
+                    {ARRIVAL_CONDITION_FIELDS.map(({ key, label }) => (
+                      <p key={key}>
+                        {label}:{" "}
+                        <strong>
+                          {detail.arrivalCondition?.[key] || "tidak dicatat"}
+                        </strong>
+                      </p>
+                    ))}
+                    <p className="ov-hint">
+                      Dicatat{" "}
+                      {formatWibDisplay(detail.arrivalCondition.recordedAt)}
+                      {detail.arrivalCondition.recordedByName
+                        ? ` oleh ${detail.arrivalCondition.recordedByName}`
+                        : ""}
+                    </p>
+                  </div>
+                )}
 
                 {/* 1. Simple Job Approval */}
                 <div className="ov-block">
                   <h4>1. Persetujuan Pekerjaan</h4>
-                  {detail.workOrder.job_approved ? (
+                  {detail.workOrder.job_approved && !editingApproval ? (
                     <div className="ov-ok-box">
                       <Icon name="check" size={18} />
                       <div>
@@ -794,11 +926,18 @@ export function WorkOrdersView({
                             ? ` · ${detail.workOrder.approval_note}`
                             : ""}
                         </small>
+                        {canEditApproval && (
+                          <button
+                            type="button"
+                            className="ov-link"
+                            onClick={() => setEditingApproval(true)}
+                          >
+                            Ubah Persetujuan
+                          </button>
+                        )}
                       </div>
                     </div>
-                  ) : canCheckIn &&
-                    detail.workOrder.status !== "cancelled" &&
-                    detail.workOrder.status !== "handed_over" ? (
+                  ) : canEditApproval ? (
                     <form onSubmit={handleApproveJob} className="ov-form-grid">
                       <label className="ov-field">
                         <span>Nama Penyetuju (Pelanggan / PIC) *</span>
@@ -826,8 +965,24 @@ export function WorkOrdersView({
                           disabled={savingAction}
                         >
                           <Icon name="check" size={16} />
-                          Catat Persetujuan Pekerjaan
+                          {editingApproval
+                            ? "Simpan Perubahan Persetujuan"
+                            : "Catat Persetujuan Pekerjaan"}
                         </button>
+                        {editingApproval && (
+                          <button
+                            type="button"
+                            className="ov-btn"
+                            onClick={() => {
+                              const saved = workOrderFormFrom(detail);
+                              setApprovedByName(saved.approvedByName);
+                              setApprovalNote(saved.approvalNote);
+                              setEditingApproval(false);
+                            }}
+                          >
+                            Batal
+                          </button>
+                        )}
                       </div>
                     </form>
                   ) : (
@@ -998,6 +1153,30 @@ export function WorkOrdersView({
                   </ul>
                   {canProgress && canSaveQc(detail.workOrder.status) && (
                     <div className="ov-qc-footer">
+                      {qcItems.length < QC_MAX_ITEMS && (
+                        <div className="ov-qc-add">
+                          <input
+                            type="text"
+                            className="ov-input"
+                            aria-label="Tambah item checklist QC"
+                            maxLength={200}
+                            value={qcNewItem}
+                            onChange={(e) => setQcNewItem(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") addQcItem();
+                            }}
+                            placeholder="Tambah item cek (mis. kaca depan bersih)"
+                          />
+                          <button
+                            type="button"
+                            className="ov-btn"
+                            disabled={qcNewItem.trim().length < 2}
+                            onClick={addQcItem}
+                          >
+                            Tambah Item
+                          </button>
+                        </div>
+                      )}
                       <input
                         type="text"
                         className="ov-input"
@@ -1027,6 +1206,21 @@ export function WorkOrdersView({
                     </div>
                   )}
                 </div>
+
+                {(detail.workOrder.status === "ready" ||
+                  detail.workOrder.status === "handed_over") && (
+                  <div className="ov-actions">
+                    <a
+                      className="ov-btn ov-btn-sm"
+                      href={`/api/os/work-orders/${encodeURIComponent(detail.workOrder.id)}/service-record`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Icon name="printer" size={15} />
+                      Cetak Ringkasan Servis
+                    </a>
+                  </div>
+                )}
 
                 {/* 4. Handover */}
                 {canHandover && (

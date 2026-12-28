@@ -118,6 +118,22 @@ const legacyRedirects = [
   ["/upcoming-events/", "/edukasi/"],
 ];
 
+test("the removed /os/ screen sends old bookmarks to the staff dashboard", async () => {
+  for (const oldPath of ["/os", "/os/", "/os/?section=bookings&booking=x"]) {
+    const res = await fetch(`${baseUrl}${oldPath}`, { redirect: "manual" });
+    assert.equal(res.status, 301, oldPath);
+    assert.equal(res.headers.get("location"), "/dashboard/overview/");
+  }
+  const vercel = JSON.parse(
+    readFileSync(path.join(capsule, "vercel.json"), "utf8"),
+  );
+  for (const source of ["/os", "/os/"]) {
+    const rule = vercel.redirects.find((entry) => entry.source === source);
+    assert.equal(rule?.destination, "/dashboard/overview/", source);
+    assert.equal(rule?.permanent, true, source);
+  }
+});
+
 for (const [oldPath, expectedLocation] of legacyRedirects) {
   test(`redirects legacy route ${oldPath} with 301 to ${expectedLocation}`, async () => {
     const res = await fetch(`${baseUrl}${oldPath}`, { redirect: "manual" });
@@ -450,8 +466,8 @@ test("Vercel serverless form handlers enforce POST and validate payloads", async
   assert.match(okRental.json.message, /belum tersimpan.*@properworks\.id/u);
 });
 
-test("internal OS and Overview routes enforce noindex, text-scale, and security headers", async () => {
-  for (const route of ["/dashboard/overview/", "/os/"]) {
+test("the staff dashboard route enforces noindex, text-scale, and security headers", async () => {
+  for (const route of ["/dashboard/overview/"]) {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200, `Expected 200 on ${route}`);
     assert.match(res.headers.get("content-type") || "", /^text\/html/u);

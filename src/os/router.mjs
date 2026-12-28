@@ -4,17 +4,20 @@ import {
   SESSION_COOKIE_NAME,
   authenticateSessionToken,
   buildSessionCookie,
+  changeOwnPassword,
   createUser,
   listUsers,
   loginWithPassword,
   logoutSessionToken,
   parseCookieHeader,
+  resetUserPassword,
   setUserActive,
 } from "./auth.mjs";
 import { createBackup, listBackups, restoreBackup } from "./backup.mjs";
 import {
   createWalkInBooking,
   getBookingById,
+  getPendingBookingCount,
   getStaffCalendar,
   listBookings,
   recordBookingContact,
@@ -32,6 +35,11 @@ import {
 import { getDashboardSummary } from "./dashboard.mjs";
 import { openDatabase, resolveDbPath } from "./db.mjs";
 import { OsError, formatOsError } from "./errors.mjs";
+import {
+  listCustomerContacts,
+  listFollowupCandidates,
+  recordCustomerContact,
+} from "./followups.mjs";
 import {
   finalizeInvoice,
   getInvoiceDetail,
@@ -52,6 +60,8 @@ import { logUnexpectedError } from "./log.mjs";
 import { getOperationsProfile } from "./operations-profile.mjs";
 import { renderInvoicePdfBuffer, renderInvoicePrintHtml } from "./pdf.mjs";
 import { getRolePermissions, requirePermission } from "./rbac.mjs";
+import { renderServiceRecordHtml } from "./service-record.mjs";
+import { listServices, updateService } from "./services.mjs";
 import {
   approveWorkOrderJob,
   checkInWorkOrder,
@@ -385,7 +395,7 @@ export function createOsContext(options = {}) {
   };
 }
 
-function buildPhase1Routes(loginRateLimiter) {
+function buildPhase1Routes(loginRateLimiter, passwordRateLimiter) {
   return [
     {
       method: "POST",
@@ -447,6 +457,37 @@ function buildPhase1Routes(loginRateLimiter) {
       },
     },
     {
+      method: "POST",
+      path: "/api/os/auth/password",
+      auth: "required",
+      csrf: true,
+      async handler({ req, res, user, rawToken, ctx }) {
+        const limit = passwordRateLimiter.consume(user.id);
+        if (!limit.allowed) {
+          ctx.sendJson(
+            res,
+            429,
+            {
+              error: {
+                code: "RATE_LIMITED",
+                message:
+                  "Terlalu banyak percobaan ganti kata sandi. Silakan coba beberapa menit lagi.",
+              },
+            },
+            { "Retry-After": String(limit.retryAfterSec) },
+          );
+          return;
+        }
+        const body = await ctx.readJsonBody(req);
+        const result = changeOwnPassword(ctx.getDb(), user, {
+          currentPassword: body.currentPassword,
+          newPassword: body.newPassword,
+          sessionToken: rawToken,
+        });
+        ctx.sendJson(res, 200, { ok: true, ...result });
+      },
+    },
+    {
       method: "GET",
       path: "/api/os/auth/me",
       auth: "required",
@@ -462,37 +503,25 @@ function buildPhase1Routes(loginRateLimiter) {
       path: "/api/os/services",
       auth: "required",
       async handler({ res, ctx }) {
-        const services = ctx
-          .getDb()
-          .prepare(`
-            SELECT
-              id,
-              code,
-              name,
-              category,
-              default_duration_min,
-              estimated_price_idr,
-              price_verified,
-              active,
-              created_at,
-              updated_at
-            FROM services
-            ORDER BY default_duration_min ASC, code ASC
-          `)
-          .all()
-          .map((row) => ({
-            id: row.id,
-            code: row.code,
-            name: row.name,
-            category: row.category,
-            default_duration_min: row.default_duration_min,
-            estimated_price_idr: row.estimated_price_idr,
-            price_verified: row.price_verified === 1,
-            active: row.active === 1,
-            created_at: row.created_at,
-            updated_at: row.updated_at,
-          }));
+        const services = listServices(ctx.getDb());
         ctx.sendJson(res, 200, { services });
+      },
+    },
+    {
+      method: "PATCH",
+      pattern: /^\/api\/os\/services\/([^/]+)$/u,
+      auth: "required",
+      permission: "services:manage",
+      csrf: true,
+      async handler({ req, res, user, params, ctx }) {
+        const serviceId = decodePathId(
+          params[0],
+          "INVALID_SERVICE_ID",
+          "ID layanan",
+        );
+        const body = await ctx.readJsonBody(req);
+        const service = updateService(ctx.getDb(), user, serviceId, body);
+        ctx.sendJson(res, 200, { service });
       },
     },
     {
@@ -533,6 +562,28 @@ function buildPhase1Routes(loginRateLimiter) {
         const body = await ctx.readJsonBody(req);
         const updated = setUserActive(ctx.getDb(), user, userId, body.active);
         ctx.sendJson(res, 200, { user: updated });
+      },
+    },
+    {
+      method: "POST",
+      pattern: /^\/api\/os\/users\/([^/]+)\/password$/u,
+      auth: "required",
+      permission: "users:manage",
+      csrf: true,
+      async handler({ req, res, user, params, ctx }) {
+        const userId = decodePathId(
+          params[0],
+          "INVALID_USER_ID",
+          "ID pengguna",
+        );
+        const body = await ctx.readJsonBody(req);
+        const result = resetUserPassword(
+          ctx.getDb(),
+          user,
+          userId,
+          body.newPassword,
+        );
+        ctx.sendJson(res, 200, { ok: true, ...result });
       },
     },
     {
@@ -679,6 +730,47 @@ function buildPhase2Routes() {
       },
     },
     {
+      method: "GET",
+      path: "/api/os/followups",
+      auth: "required",
+      permission: "customers:read",
+      async handler({ res, user, ctx }) {
+        ctx.sendJson(res, 200, listFollowupCandidates(ctx.getDb(), user));
+      },
+    },
+    {
+      method: "GET",
+      pattern: /^\/api\/os\/customers\/([^/]+)\/contacts$/u,
+      auth: "required",
+      permission: "customers:read",
+      async handler({ res, user, params, ctx }) {
+        const id = decodePathId(
+          params[0],
+          "INVALID_CUSTOMER_ID",
+          "ID pelanggan",
+        );
+        const contacts = listCustomerContacts(ctx.getDb(), user, id);
+        ctx.sendJson(res, 200, { contacts });
+      },
+    },
+    {
+      method: "POST",
+      pattern: /^\/api\/os\/customers\/([^/]+)\/contacts$/u,
+      auth: "required",
+      permission: "customers:write",
+      csrf: true,
+      async handler({ req, res, user, params, ctx }) {
+        const id = decodePathId(
+          params[0],
+          "INVALID_CUSTOMER_ID",
+          "ID pelanggan",
+        );
+        const body = await ctx.readJsonBody(req);
+        const contact = recordCustomerContact(ctx.getDb(), user, id, body);
+        ctx.sendJson(res, 201, { contact });
+      },
+    },
+    {
       method: "POST",
       pattern: /^\/api\/os\/customers\/([^/]+)\/vehicles$/u,
       auth: "required",
@@ -737,7 +829,17 @@ function buildPhase2Routes() {
     },
     {
       method: "GET",
-      pattern: /^\/api\/os\/bookings\/(?!walk-in$)([^/]+)$/u,
+      path: "/api/os/bookings/pending-count",
+      auth: "required",
+      permission: "bookings:write",
+      async handler({ res, user, ctx }) {
+        const pendingCount = getPendingBookingCount(ctx.getDb(), user);
+        ctx.sendJson(res, 200, { pendingCount });
+      },
+    },
+    {
+      method: "GET",
+      pattern: /^\/api\/os\/bookings\/(?!(?:walk-in|pending-count)$)([^/]+)$/u,
       auth: "required",
       permission: "bookings:read",
       async handler({ res, user, params, ctx }) {
@@ -840,6 +942,24 @@ function buildPhase3Routes() {
         );
         const detail = getWorkOrderById(ctx.getDb(), user, id);
         ctx.sendJson(res, 200, detail);
+      },
+    },
+    {
+      method: "GET",
+      pattern: /^\/api\/os\/work-orders\/([^/]+)\/service-record$/u,
+      auth: "required",
+      permission: "work_orders:read",
+      async handler({ res, user, params, ctx }) {
+        const id = decodePathId(
+          params[0],
+          "INVALID_WORK_ORDER_ID",
+          "ID Work Order",
+        );
+        const html = renderServiceRecordHtml(ctx.getDb(), user, id);
+        ctx.sendRaw(res, 200, html, "text/html; charset=utf-8", {
+          "Content-Security-Policy":
+            "default-src 'none'; style-src 'unsafe-inline'",
+        });
       },
     },
     {
@@ -1173,13 +1293,18 @@ export function createOsApiHandler(ctx, extraRoutes = []) {
     LOGIN_RATE_MAX_ATTEMPTS,
     LOGIN_RATE_MAX_BUCKETS,
   );
+  const passwordRateLimiter = createKeyedRateLimiter(
+    LOGIN_RATE_WINDOW_MS,
+    LOGIN_RATE_MAX_ATTEMPTS,
+    LOGIN_RATE_MAX_BUCKETS,
+  );
   const agentRateLimiter = createKeyedRateLimiter(
     AGENT_RATE_WINDOW_MS,
     AGENT_RATE_MAX_REQUESTS,
     AGENT_RATE_MAX_BUCKETS,
   );
   const baseRoutes = [
-    ...buildPhase1Routes(loginRateLimiter),
+    ...buildPhase1Routes(loginRateLimiter, passwordRateLimiter),
     ...buildPhase2Routes(),
     ...buildPhase3Routes(),
     ...buildPhase4Routes(agentRateLimiter),

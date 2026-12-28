@@ -152,10 +152,18 @@ function buildDeterministicSummary(toolResult) {
       data.excludedOptOutCount > 0
         ? ` ${data.excludedOptOutCount} pelanggan opt-out promo dikecualikan otomatis.`
         : "";
+    const noConsentNote =
+      data.excludedNoConsentCount > 0
+        ? ` ${data.excludedNoConsentCount} pelanggan belum memberi izin promo sehingga tidak disarankan.`
+        : "";
+    const excludedNote = `${optOutNote}${noConsentNote}`;
     if (data.eligibleCount === 0) {
-      return `Saat ini tidak ada kandidat follow-up yang memenuhi syarat.${optOutNote}`;
+      return `Saat ini tidak ada kandidat follow-up yang memenuhi syarat.${excludedNote}`;
     }
-    return `Ditemukan ${data.eligibleCount} kandidat follow-up dengan draft pesan WA manual (belum dikirim).${optOutNote} Staf wajib meninjau isi pesan dan mengirim manual bila sesuai kebijakan.`;
+    const shown = data.candidates.length;
+    const shownNote =
+      shown < data.eligibleCount ? ` ${shown} terlama ditampilkan.` : "";
+    return `Ditemukan ${data.eligibleCount} kandidat follow-up dengan draft pesan WA manual (belum dikirim).${shownNote}${excludedNote} Staf wajib meninjau isi pesan dan mengirim manual bila sesuai kebijakan.`;
   }
 
   if (tool === "get_workshop_status") {

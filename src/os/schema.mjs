@@ -279,6 +279,35 @@ export const MIGRATIONS = Object.freeze([
         ON agent_logs(created_at DESC);
     `,
   },
+  {
+    version: 6,
+    sql: `
+      CREATE TABLE IF NOT EXISTS customer_contact_logs (
+        id TEXT PRIMARY KEY,
+        customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        channel TEXT NOT NULL CHECK (channel IN ('whatsapp', 'phone', 'in_person')),
+        outcome TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        snooze_until TEXT,
+        actor_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        actor_role TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_customer_contact_logs_customer
+        ON customer_contact_logs(customer_id, created_at DESC);
+    `,
+  },
+  {
+    version: 7,
+    sql: `
+      ALTER TABLE work_orders ADD COLUMN arrival_scratches TEXT;
+      ALTER TABLE work_orders ADD COLUMN arrival_dents TEXT;
+      ALTER TABLE work_orders ADD COLUMN arrival_belongings TEXT;
+      ALTER TABLE work_orders ADD COLUMN arrival_recorded_by_user_id TEXT REFERENCES users(id);
+      ALTER TABLE work_orders ADD COLUMN arrival_recorded_at TEXT;
+    `,
+  },
 ]);
 
 export function migrateDatabase(db) {

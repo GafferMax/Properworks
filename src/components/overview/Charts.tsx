@@ -1,12 +1,4 @@
 import { useState } from "react";
-import {
-  type BookingItem,
-  type InvoiceItem,
-  type PaymentItem,
-  type WorkOrderItem,
-  formatIdr,
-  formatIdrCompact,
-} from "../os/api-client";
 import { Icon } from "./Icon";
 import {
   type FinanceBin,
@@ -14,6 +6,14 @@ import {
   groupPaymentsByMethod,
   groupWorkOrdersByStatus,
 } from "./analytics";
+import {
+  type BookingItem,
+  type InvoiceItem,
+  type PaymentItem,
+  type WorkOrderItem,
+  formatIdr,
+  formatIdrCompact,
+} from "./api-client";
 import { type Period, periods, type trend } from "./bookings";
 
 export function Caption({ title, info }: { title: string; info: string }) {

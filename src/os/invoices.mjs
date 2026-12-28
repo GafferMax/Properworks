@@ -190,24 +190,19 @@ function buildInvoiceDetailFromDb(db, invoiceId) {
   const lines = snapshot?.lines ? snapshot.lines : liveLines;
   const customer = snapshot?.customer ? snapshot.customer : customerRow;
   const vehicle = snapshot?.vehicle ? snapshot.vehicle : vehicleRow;
-  const workOrder = snapshot?.workOrder
+  // Only these fields: the job row also holds private notes.
+  const workOrder = workOrderRow
     ? {
-        ...workOrderRow,
-        ...snapshot.workOrder,
-        qc_passed: workOrderRow?.qc_passed === 1,
-        job_approved: workOrderRow?.job_approved === 1,
+        id: workOrderRow.id,
+        wo_number: workOrderRow.wo_number,
+        service_summary: workOrderRow.service_summary,
+        status: workOrderRow.status,
+        qc_at: workOrderRow.qc_at ?? null,
+        ...snapshot?.workOrder,
+        qc_passed: workOrderRow.qc_passed === 1,
+        job_approved: workOrderRow.job_approved === 1,
       }
-    : workOrderRow
-      ? {
-          id: workOrderRow.id,
-          wo_number: workOrderRow.wo_number,
-          service_summary: workOrderRow.service_summary,
-          status: workOrderRow.status,
-          qc_passed: workOrderRow.qc_passed === 1,
-          qc_at: workOrderRow.qc_at ?? null,
-          job_approved: workOrderRow.job_approved === 1,
-        }
-      : null;
+    : null;
 
   return {
     invoice: snapshot

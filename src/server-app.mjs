@@ -71,7 +71,6 @@ const PAGE_ROUTES = new Map([
   ["/paket", "paket/index.html"],
   ["/reservasi", "reservasi/index.html"],
   ["/edukasi", "edukasi/index.html"],
-  ["/os", "os/index.html"],
 ]);
 
 const LEGACY_REDIRECTS = new Map([
@@ -81,6 +80,7 @@ const LEGACY_REDIRECTS = new Map([
   ["/membership", "/paket/"],
   ["/rent-the-space", "/reservasi/"],
   ["/upcoming-events", "/edukasi/"],
+  ["/os", "/dashboard/overview/"],
 ]);
 
 const rateBuckets = new Map();
@@ -558,7 +558,7 @@ export function createRequestHandler(rootDir, options = {}) {
         return;
       }
       const pageHeaders =
-        pathname === "/os" || pathname === "/dashboard/overview"
+        pathname === "/dashboard/overview"
           ? {
               "Cache-Control": "no-store",
               "X-Robots-Tag": "noindex, nofollow",

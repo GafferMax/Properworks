@@ -118,6 +118,8 @@ function generateReferenceCode(db) {
 
 const BOOKING_SOURCES = new Set(["guest_web", "walk_in"]);
 
+// A name comes from the website form, which also lists services the owner has
+// switched off. Linking them keeps the right duration, price and QC list.
 function matchServiceByName(db, serviceName, serviceId) {
   if (typeof serviceId === "string" && serviceId.trim()) {
     const found = db
@@ -134,7 +136,7 @@ function matchServiceByName(db, serviceName, serviceId) {
     const trimmed = serviceName.trim();
     const byExact = db
       .prepare(
-        "SELECT id, name, default_duration_min FROM services WHERE LOWER(name) = LOWER(?) AND active = 1 LIMIT 1",
+        "SELECT id, name, default_duration_min FROM services WHERE LOWER(name) = LOWER(?) ORDER BY active DESC LIMIT 1",
       )
       .get(trimmed);
     if (byExact) return byExact;
@@ -143,7 +145,7 @@ function matchServiceByName(db, serviceName, serviceId) {
       return (
         db
           .prepare(
-            "SELECT id, name, default_duration_min FROM services WHERE code = ? AND active = 1 LIMIT 1",
+            "SELECT id, name, default_duration_min FROM services WHERE code = ? LIMIT 1",
           )
           .get(aliasCode) || null
       );
@@ -808,6 +810,15 @@ export function createWalkInBooking(db, actor, input = {}) {
 
     return mapBookingRow(selectBookingWithJoins(db, bookingId), true);
   });
+}
+
+/** Only people who can answer a request are told that one is waiting. */
+export function getPendingBookingCount(db, actor) {
+  requirePermission(actor, "bookings:write");
+  const row = db
+    .prepare("SELECT COUNT(*) AS total FROM bookings WHERE status = 'pending'")
+    .get();
+  return Number(row.total);
 }
 
 export function listBookings(db, actor, filter = {}) {

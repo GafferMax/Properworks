@@ -1275,18 +1275,18 @@ test("Final Review Fix #2: cancelling WO rejects active final invoice and WorkOr
         err.statusCode === 409 && err.code === "WORK_ORDER_HAS_FINAL_INVOICE",
     );
 
-    const woPanelSrc = readFileSync(
-      path.join(capsuleDir, "src/components/os/WorkOrdersPanel.tsx"),
+    const woViewSrc = readFileSync(
+      path.join(capsuleDir, "src/components/overview/WorkOrdersView.tsx"),
       "utf8",
     );
-    assert.match(woPanelSrc, /confirmCancelWo/u);
+    assert.match(woViewSrc, /confirmCancelWo/u);
   } finally {
     db.close();
   }
 });
 
-test("Final Review Fix #3: isDraftInvoiceDirty detects unsaved edits and InvoicesPanel guards finalize", async () => {
-  const apiClient = await import("../src/components/os/api-client.ts");
+test("Final Review Fix #3: isDraftInvoiceDirty detects unsaved edits and InvoicesView guards finalize", async () => {
+  const apiClient = await import("../src/components/overview/api-client.ts");
   assert.equal(typeof apiClient.isDraftInvoiceDirty, "function");
 
   const saved = {
@@ -1342,11 +1342,11 @@ test("Final Review Fix #3: isDraftInvoiceDirty detects unsaved edits and Invoice
     true,
   );
 
-  const invPanelSrc = readFileSync(
-    path.join(capsuleDir, "src/components/os/InvoicesPanel.tsx"),
+  const invViewSrc = readFileSync(
+    path.join(capsuleDir, "src/components/overview/InvoicesView.tsx"),
     "utf8",
   );
-  assert.match(invPanelSrc, /isDraftInvoiceDirty\(/u);
+  assert.match(invViewSrc, /isDraftInvoiceDirty\(/u);
 });
 
 test("Final Review Fix #4: checkInWorkOrder rejects idempotencyKey reused across different booking or walk-in customer/vehicle", () => {

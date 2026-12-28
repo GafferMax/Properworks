@@ -1,5 +1,7 @@
+import { resolveBinIndex } from "./analytics.ts";
 import {
   type BookingItem,
+  type BookingPrefillDraft,
   type BookingStatus,
   type InvoiceItem,
   type PaymentItem,
@@ -7,8 +9,7 @@ import {
   addDaysWibDateInput,
   isoToWibInputParts,
   osFetch,
-} from "../os/api-client.ts";
-import { resolveBinIndex } from "./analytics.ts";
+} from "./api-client.ts";
 
 export const periods = {
   day: "Harian",
@@ -102,24 +103,64 @@ export function trend(rows: BookingItem[], from: string, period: Period) {
   return bins;
 }
 
+/** The server answers with at most this many rows per list, newest first. */
+const LIST_CAP = 300;
+
+/** Adds rows the capped list left out, newest first, each row once. */
+function appendMissing<T extends { id: string }>(
+  newest: T[],
+  older: T[][],
+  dateOf: (row: T) => string,
+): T[] {
+  const seen = new Set(newest.map((row) => row.id));
+  const missing = older.flat().filter((row) => {
+    if (seen.has(row.id)) return false;
+    seen.add(row.id);
+    return true;
+  });
+  missing.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+  return [...newest, ...missing];
+}
+
+/** The newest work orders, plus every older one that is still open. */
 export async function loadWorkOrdersAll(
   signal?: AbortSignal,
 ): Promise<WorkOrderItem[]> {
-  const { workOrders } = await osFetch<{ workOrders: WorkOrderItem[] }>(
-    "/api/os/work-orders",
-    { signal, cache: "no-store" },
+  const load = async (query: string) => {
+    const { workOrders } = await osFetch<{ workOrders: WorkOrderItem[] }>(
+      `/api/os/work-orders${query}`,
+      { signal, cache: "no-store" },
+    );
+    return workOrders;
+  };
+  const newest = await load("");
+  if (newest.length < LIST_CAP) return newest;
+  const open = await Promise.all(
+    ["checked_in", "in_progress", "qc", "ready"].map((status) =>
+      load(`?status=${status}`),
+    ),
   );
-  return workOrders;
+  return appendMissing(newest, open, (row) => row.checked_in_at);
 }
 
+/** The newest invoices, plus every older one that is unpaid or a draft. */
 export async function loadInvoicesAll(
   signal?: AbortSignal,
 ): Promise<InvoiceItem[]> {
-  const { invoices } = await osFetch<{ invoices: InvoiceItem[] }>(
-    "/api/os/invoices",
-    { signal, cache: "no-store" },
-  );
-  return invoices;
+  const load = async (query: string) => {
+    const { invoices } = await osFetch<{ invoices: InvoiceItem[] }>(
+      `/api/os/invoices${query}`,
+      { signal, cache: "no-store" },
+    );
+    return invoices;
+  };
+  const newest = await load("");
+  if (newest.length < LIST_CAP) return newest;
+  const open = await Promise.all([
+    load("?unpaidOnly=1"),
+    load("?status=draft"),
+  ]);
+  return appendMissing(newest, open, (row) => row.created_at);
 }
 
 export async function loadPaymentsRange(
@@ -157,4 +198,45 @@ export async function loadPaymentsRange(
     return merged;
   }
   return payments;
+}
+
+/** Check-in must also list bookings outside the period shown on the overview. */
+export async function loadConfirmedBookings(
+  signal: AbortSignal,
+): Promise<BookingItem[]> {
+  const { bookings } = await osFetch<{ bookings: BookingItem[] }>(
+    "/api/os/bookings?status=confirmed",
+    { signal, cache: "no-store" },
+  );
+  return bookings;
+}
+
+export function matchesBookingSearch(row: BookingItem, search: string) {
+  const term = search.trim().toLowerCase();
+  if (!term) return true;
+  return [
+    row.reference_code,
+    row.service_name,
+    row.plate_number,
+    row.make_model,
+    row.customer_name,
+    row.guest_name,
+    row.customer_phone,
+    row.guest_phone,
+  ].some((value) => value?.toLowerCase().includes(term));
+}
+
+/** What the bookings screen opens first: one booking, or the form with a draft. */
+export interface BookingStart {
+  bookingId?: string;
+  form?: true;
+  draft?: BookingPrefillDraft;
+}
+
+export function parseBookingStart(search: string): BookingStart | null {
+  const params = new URLSearchParams(search);
+  if (params.get("view") !== "bookings") return null;
+  const bookingId = params.get("booking");
+  if (bookingId) return { bookingId };
+  return params.get("action") === "new" ? { form: true } : null;
 }

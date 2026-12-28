@@ -1,4 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AccountView } from "./AccountView";
+import { AgentView } from "./AgentView";
+import { BookingsView } from "./BookingsView";
+import { Charts } from "./Charts";
+import { CustomersView } from "./CustomersView";
+import { type Glyph, Icon } from "./Icon";
+import { InvoicesView } from "./InvoicesView";
+import { KnowledgeView } from "./KnowledgeView";
+import { LoginView } from "./LoginView";
+import { SettingsView } from "./SettingsView";
+import {
+  Transactions,
+  exportCsv,
+  exportInvoicesCsv,
+  exportWorkOrdersCsv,
+} from "./Transactions";
+import { WorkOrdersView } from "./WorkOrdersView";
+import {
+  type OverviewView,
+  VIEW_LABELS,
+  canOpenView,
+  parseInitialView,
+  resolveView,
+} from "./access";
+import { buildFinanceTrend, buildSevenBins, isInWibRange } from "./analytics";
 import {
   type AgentCitationItem,
   type AuthUser,
@@ -10,86 +35,39 @@ import {
   type WorkOrderItem,
   formatIdr,
   osFetch,
+  setUnauthorizedHandler,
   todayWibDateInput,
-} from "../os/api-client";
-import { AgentView } from "./AgentView";
-import { Charts } from "./Charts";
-import { type Glyph, Icon } from "./Icon";
-import { InvoicesView } from "./InvoicesView";
-import { KnowledgeView } from "./KnowledgeView";
+} from "./api-client";
 import {
-  Transactions,
-  exportCsv,
-  exportInvoicesCsv,
-  exportWorkOrdersCsv,
-} from "./Transactions";
-import { WorkOrdersView } from "./WorkOrdersView";
-import { buildFinanceTrend, buildSevenBins, isInWibRange } from "./analytics";
-import {
+  type BookingStart,
   type Period,
   loadBookings,
+  loadConfirmedBookings,
   loadInvoicesAll,
   loadPaymentsRange,
   loadWorkOrdersAll,
+  parseBookingStart,
   periods,
   scheduledAt,
   startDate,
   trend,
 } from "./bookings";
+import { ROLE_LABELS } from "./labels";
+import { signOut } from "./session";
+import { usePendingBookings } from "./use-pending-bookings";
 
 type Session = { user: AuthUser; permissions: string[] };
-type OverviewView =
-  | "overview"
-  | "work-orders"
-  | "invoices"
-  | "agent"
-  | "knowledge";
 
-const roles = { owner: "Owner", staff: "Staf", technician: "Teknisi" };
-
-const EXTERNAL_GROUPS: Record<string, [Glyph, string, string, string?][]> = {
-  Operasional: [
-    ["calendar", "Booking & kalender", "/os/?section=bookings"],
-    [
-      "customers",
-      "Pelanggan & mobil",
-      "/os/?section=customers",
-      "customers:read",
-    ],
-    [
-      "plus",
-      "Input booking",
-      "/os/?section=bookings&action=new",
-      "bookings:write",
-    ],
-  ],
-  Workshop: [
-    ["team", "Workspace Staf", "/os/"],
-    [
-      "settings",
-      "Pengaturan & backup",
-      "/os/?section=settings",
-      "users:manage",
-    ],
-    ["right", "Web publik", "/"],
-  ],
-};
-
-function readInitialView(): OverviewView {
-  const param = new URLSearchParams(window.location.search).get("view");
-  if (
-    param === "work-orders" ||
-    param === "invoices" ||
-    param === "agent" ||
-    param === "knowledge"
-  ) {
-    return param;
-  }
-  if (new URLSearchParams(window.location.search).get("checkinBooking")) {
-    return "work-orders";
-  }
-  return "overview";
-}
+const MENU: [Glyph, OverviewView][] = [
+  ["home", "overview"],
+  ["calendar", "bookings"],
+  ["wrench", "work-orders"],
+  ["customers", "customers"],
+  ["bill", "invoices"],
+  ["sparkle", "agent"],
+  ["book", "knowledge"],
+  ["settings", "settings"],
+];
 
 function Sidebar({
   session,
@@ -97,6 +75,7 @@ function Sidebar({
   setView,
   activeWoCount,
   unpaidInvoiceCount,
+  pendingBookings,
   close,
 }: {
   session: Session;
@@ -104,9 +83,14 @@ function Sidebar({
   setView: (v: OverviewView) => void;
   activeWoCount: number;
   unpaidInvoiceCount: number;
+  pendingBookings: number;
   close?: () => void;
 }) {
-  const canViewFinance = session.permissions.includes("invoices:read");
+  const badges: Partial<Record<OverviewView, [number, string]>> = {
+    bookings: [pendingBookings, "nav-badge nav-badge-accent"],
+    "work-orders": [activeWoCount, "nav-badge"],
+    invoices: [unpaidInvoiceCount, "nav-badge nav-badge-accent"],
+  };
 
   function navTo(next: OverviewView) {
     setView(next);
@@ -117,11 +101,11 @@ function Sidebar({
     <div className="rail">
       <div className="identity">
         <img src="/favicon.svg" alt="" />
-        <a href="/os/">
+        <button type="button" onClick={() => navTo("overview")}>
           <span>
             <small>Workshop</small>Properworks OS
           </span>
-        </a>
+        </button>
         {close ? (
           <button type="button" aria-label="Tutup menu" onClick={close}>
             <Icon name="close" />
@@ -133,86 +117,46 @@ function Sidebar({
       <nav>
         <div className="group">
           <div>Menu utama</div>
-          <button
-            type="button"
-            aria-current={view === "overview" ? "page" : undefined}
-            onClick={() => navTo("overview")}
-          >
-            <Icon name="home" />
-            <span>Ringkasan</span>
-          </button>
-          <button
-            type="button"
-            aria-current={view === "work-orders" ? "page" : undefined}
-            onClick={() => navTo("work-orders")}
-          >
-            <Icon name="wrench" />
-            <span>Work Order</span>
-            {activeWoCount > 0 && (
-              <span className="nav-badge">{activeWoCount}</span>
-            )}
-          </button>
-          {canViewFinance && (
-            <button
-              type="button"
-              aria-current={view === "invoices" ? "page" : undefined}
-              onClick={() => navTo("invoices")}
-            >
-              <Icon name="bill" />
-              <span>Invoice &amp; Bayar</span>
-              {unpaidInvoiceCount > 0 && (
-                <span className="nav-badge nav-badge-accent">
-                  {unpaidInvoiceCount}
-                </span>
-              )}
-            </button>
-          )}
-          {session.permissions.includes("agent:use") && (
-            <button
-              type="button"
-              aria-current={view === "agent" ? "page" : undefined}
-              onClick={() => navTo("agent")}
-            >
-              <Icon name="sparkle" />
-              <span>AI Agent</span>
-            </button>
-          )}
-          {session.permissions.includes("knowledge:read") && (
-            <button
-              type="button"
-              aria-current={view === "knowledge" ? "page" : undefined}
-              onClick={() => navTo("knowledge")}
-            >
-              <Icon name="book" />
-              <span>Knowledge &amp; SOP</span>
-            </button>
-          )}
+          {MENU.filter(([, item]) =>
+            canOpenView(item, session.permissions),
+          ).map(([icon, item]) => {
+            const [count, badgeClass] = badges[item] ?? [0, ""];
+            return (
+              <button
+                type="button"
+                key={item}
+                aria-current={view === item ? "page" : undefined}
+                onClick={() => navTo(item)}
+              >
+                <Icon name={icon} />
+                <span>{VIEW_LABELS[item]}</span>
+                {count > 0 && <span className={badgeClass}>{count}</span>}
+              </button>
+            );
+          })}
         </div>
-        {Object.entries(EXTERNAL_GROUPS).map(([title, items]) => (
-          <div className="group" key={title}>
-            <div>{title}</div>
-            {items
-              .filter(
-                ([, , , permission]) =>
-                  !permission || session.permissions.includes(permission),
-              )
-              .map(([icon, name, href]) => (
-                <a key={name} href={href} onClick={close}>
-                  <Icon name={icon} />
-                  {name}
-                </a>
-              ))}
-          </div>
-        ))}
+        <div className="group">
+          <div>Tautan</div>
+          <a href="/" onClick={close}>
+            <Icon name="right" />
+            Web publik
+          </a>
+        </div>
       </nav>
-      <a className="identity profile" href="/os/">
+      <button
+        type="button"
+        className="identity profile"
+        aria-label={`Akun saya, ${session.user.name}`}
+        aria-current={view === "account" ? "page" : undefined}
+        onClick={() => navTo("account")}
+      >
         <div className="avatar">{session.user.name[0]}</div>
         <span>
           {session.user.name}
-          <small>{roles[session.user.role]}</small>
+          <small>{ROLE_LABELS[session.user.role]}</small>
         </span>
         <Icon name="right" size={18} />
-      </a>
+      </button>
     </div>
   );
 }
@@ -338,6 +282,9 @@ function Metrics({
           (w) => w.status === "in_progress" || w.status === "qc",
         );
         const qcPassedWos = activeWos.filter((w) => w.qc_passed);
+        const deliveryCount = readyWos.filter(
+          (w) => w.delivery_requested,
+        ).length;
         const handedInPeriod = workOrders.filter(
           (w) =>
             w.status === "handed_over" &&
@@ -377,7 +324,9 @@ function Metrics({
               from,
               end,
             ),
-            detail: `${handedInPeriod.length} selesai periode ini`,
+            detail: deliveryCount
+              ? `${deliveryCount} minta diantar · ${handedInPeriod.length} selesai periode ini`
+              : `${handedInPeriod.length} selesai periode ini`,
             icon: "check",
           },
           {
@@ -427,16 +376,52 @@ function Metrics({
   );
 }
 
+/** Unmounting the dashboard on sign-out drops everything the last user loaded. */
 export default function Overview() {
+  const [signedOut, setSignedOut] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const endSession = useCallback((message: string | null) => {
+    setNotice(message);
+    setSignedOut(true);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => endSession(null));
+    return () => setUnauthorizedHandler(null);
+  }, [endSession]);
+
+  async function handleSignOut() {
+    const message = await signOut();
+    window.history.replaceState({}, "", window.location.pathname);
+    endSession(message);
+  }
+
+  return signedOut ? (
+    <LoginView notice={notice} onSignedIn={() => setSignedOut(false)} />
+  ) : (
+    <Dashboard onSignOut={handleSignOut} />
+  );
+}
+
+function Dashboard({ onSignOut }: { onSignOut: () => Promise<void> }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
 
-  const [view, setViewState] = useState<OverviewView>(readInitialView);
+  const [view, setViewState] = useState<OverviewView>(() =>
+    parseInitialView(window.location.search),
+  );
   const [selectedWoId, setSelectedWoId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("wo"),
   );
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
     () => new URLSearchParams(window.location.search).get("invoice"),
+  );
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(
+    null,
+  );
+  const [bookingStart, setBookingStart] = useState<BookingStart | null>(() =>
+    parseBookingStart(window.location.search),
   );
   const [checkInBookingId, setCheckInBookingId] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get("checkinBooking"),
@@ -451,6 +436,7 @@ export default function Overview() {
   const [data, setData] = useState<{
     session: Session;
     rows: BookingItem[];
+    confirmedBookings: BookingItem[];
     workOrders: WorkOrderItem[];
     invoices: InvoiceItem[];
     payments: PaymentItem[];
@@ -466,9 +452,42 @@ export default function Overview() {
   const from = startDate(end, period);
   const refresh = useCallback(() => setRevision((n) => n + 1), []);
 
+  const handleServiceSaved = useCallback((saved: ServiceItem) => {
+    setData(
+      (current) =>
+        current && {
+          ...current,
+          services: current.services.map((service) =>
+            service.id === saved.id ? saved : service,
+          ),
+        },
+    );
+  }, []);
+
+  /** A restored database may not know this session any more. */
+  const refreshSession = useCallback(async () => {
+    try {
+      await osFetch<Session>("/api/os/auth/me", { cache: "no-store" });
+    } catch (err) {
+      if (err instanceof OsApiError && err.status === 401) return false;
+      // Any other failure is shown by the reload below.
+    }
+    refresh();
+    return true;
+  }, [refresh]);
+
+  const clearSelectedCustomer = useCallback(
+    () => setSelectedCustomerId(null),
+    [],
+  );
+
+  const clearBookingStart = useCallback(() => setBookingStart(null), []);
+
   const setView = useCallback((next: OverviewView) => {
     setViewState(next);
     const url = new URL(window.location.href);
+    url.searchParams.delete("booking");
+    url.searchParams.delete("action");
     if (next === "overview") {
       url.searchParams.delete("view");
     } else {
@@ -476,6 +495,11 @@ export default function Overview() {
     }
     window.history.replaceState({}, "", url.toString());
   }, []);
+
+  const { count: pendingBookings, check: checkPendingBookings } =
+    usePendingBookings(
+      data?.session.permissions.includes("bookings:write") ?? false,
+    );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -500,26 +524,36 @@ export default function Overview() {
           session.permissions.includes("invoices:read") &&
           session.permissions.includes("payments:read");
 
-        const [rows, workOrders, svcRes, invoices, payments] =
-          await Promise.all([
-            loadBookings(from, end, signal),
-            loadWorkOrdersAll(signal),
-            osFetch<{ services: ServiceItem[] }>("/api/os/services", {
-              signal,
-              cache: "no-store",
-            }),
-            canViewFinance
-              ? loadInvoicesAll(signal)
-              : Promise.resolve<InvoiceItem[]>([]),
-            canViewFinance
-              ? loadPaymentsRange(from, end, signal)
-              : Promise.resolve<PaymentItem[]>([]),
-          ]);
+        const [
+          rows,
+          workOrders,
+          svcRes,
+          invoices,
+          payments,
+          confirmedBookings,
+        ] = await Promise.all([
+          loadBookings(from, end, signal),
+          loadWorkOrdersAll(signal),
+          osFetch<{ services: ServiceItem[] }>("/api/os/services", {
+            signal,
+            cache: "no-store",
+          }),
+          canViewFinance
+            ? loadInvoicesAll(signal)
+            : Promise.resolve<InvoiceItem[]>([]),
+          canViewFinance
+            ? loadPaymentsRange(from, end, signal)
+            : Promise.resolve<PaymentItem[]>([]),
+          session.permissions.includes("work_orders:checkin")
+            ? loadConfirmedBookings(signal)
+            : Promise.resolve<BookingItem[]>([]),
+        ]);
 
         if (!signal.aborted) {
           setData({
             session,
             rows,
+            confirmedBookings,
             workOrders,
             invoices,
             payments,
@@ -532,10 +566,7 @@ export default function Overview() {
         }
       } catch (err) {
         if (signal.aborted) return;
-        if (err instanceof OsApiError && err.status === 401) {
-          window.location.replace("/os/?next=overview");
-          return;
-        }
+        if (err instanceof OsApiError && err.status === 401) return;
         setError(
           err instanceof Error
             ? err.message
@@ -601,13 +632,20 @@ export default function Overview() {
             <button className="primary" type="button" onClick={refresh}>
               Coba lagi
             </button>
-            <a href="/os/">Workspace staf</a>
+            <button
+              className="ov-btn"
+              type="button"
+              onClick={() => void onSignOut()}
+            >
+              Keluar
+            </button>
           </>
         )}
       </main>
     );
 
   const { session, rows, workOrders, invoices, payments, services } = data;
+  const activeServices = services.filter((service) => service.active);
   const user = session.user;
   const hasCustomers = session.permissions.includes("customers:read");
   const canWriteBooking = session.permissions.includes("bookings:write");
@@ -616,8 +654,7 @@ export default function Overview() {
     session.permissions.includes("invoices:read") &&
     session.permissions.includes("payments:read");
 
-  const resolvedView: OverviewView =
-    !canViewFinance && view === "invoices" ? "overview" : view;
+  const resolvedView = resolveView(view, session.permissions);
 
   const activeWoCount = workOrders.filter(
     (w) => w.status !== "handed_over" && w.status !== "cancelled",
@@ -631,17 +668,6 @@ export default function Overview() {
       ? rows.filter((row) => row.status === "pending")
       : rows;
 
-  const breadcrumbLabel =
-    resolvedView === "work-orders"
-      ? "Work Order"
-      : resolvedView === "invoices"
-        ? "Invoice & Bayar"
-        : resolvedView === "agent"
-          ? "AI Agent"
-          : resolvedView === "knowledge"
-            ? "Knowledge & SOP"
-            : "Ringkasan";
-
   function openWorkOrder(woId: string) {
     setSelectedWoId(woId);
     setView("work-orders");
@@ -651,6 +677,11 @@ export default function Overview() {
     if (!canViewFinance) return;
     setSelectedInvoiceId(invoiceId);
     setView("invoices");
+  }
+
+  function openBookings(start: BookingStart | null) {
+    setBookingStart(start);
+    setView("bookings");
   }
 
   function startBookingCheckIn(bookingId: string) {
@@ -673,13 +704,12 @@ export default function Overview() {
       return;
     }
     if (citation.kind === "booking") {
-      window.location.assign(
-        `/os/?section=bookings&booking=${encodeURIComponent(citation.id)}`,
-      );
+      openBookings({ bookingId: citation.id });
       return;
     }
     if (citation.kind === "customer") {
-      window.location.assign("/os/?section=customers");
+      setSelectedCustomerId(citation.id);
+      setView("customers");
     }
   }
 
@@ -692,6 +722,7 @@ export default function Overview() {
           setView={setView}
           activeWoCount={activeWoCount}
           unpaidInvoiceCount={unpaidInvoiceCount}
+          pendingBookings={pendingBookings}
         />
       </aside>
       <dialog
@@ -710,6 +741,7 @@ export default function Overview() {
           setView={setView}
           activeWoCount={activeWoCount}
           unpaidInvoiceCount={unpaidInvoiceCount}
+          pendingBookings={pendingBookings}
           close={() => drawer.current?.close()}
         />
       </dialog>
@@ -728,7 +760,7 @@ export default function Overview() {
           </button>
           <div className="breadcrumb">
             Dashboard <Icon name="right" size={16} />
-            <span>{breadcrumbLabel}</span>
+            <span>{VIEW_LABELS[resolvedView]}</span>
           </div>
           <label className="search">
             <Icon name="search" />
@@ -741,7 +773,11 @@ export default function Overview() {
                   ? "Cari invoice, WO, pelanggan..."
                   : resolvedView === "work-orders"
                     ? "Cari Work Order, plat, layanan..."
-                    : "Cari transaksi, WO, booking..."
+                    : resolvedView === "customers"
+                      ? "Cari nama, nomor WA, atau plat nomor..."
+                      : resolvedView === "bookings"
+                        ? "Cari booking, nama, nomor WA, plat..."
+                        : "Cari transaksi, WO, booking..."
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -782,12 +818,17 @@ export default function Overview() {
           >
             <Icon name="refresh" />
           </button>
-          <a className="avatar" aria-label="Workspace staf" href="/os/">
+          <button
+            type="button"
+            className="avatar"
+            aria-label="Akun saya"
+            onClick={() => setView("account")}
+          >
             {user.name[0]}
-          </a>
+          </button>
         </div>
 
-        <div className="content">
+        <div className="content" key={user.id}>
           {error && (
             <div role="alert" className="ov-banner ov-banner-err">
               <span>{error}</span>
@@ -797,11 +838,26 @@ export default function Overview() {
             </div>
           )}
 
+          {pendingBookings > 0 && resolvedView !== "bookings" && (
+            <div className="ov-banner ov-banner-ok">
+              <output>
+                {pendingBookings} permintaan booking menunggu jawaban.
+              </output>
+              <button
+                type="button"
+                className="ov-link"
+                onClick={() => openBookings(null)}
+              >
+                Buka booking
+              </button>
+            </div>
+          )}
+
           {resolvedView === "work-orders" ? (
             <WorkOrdersView
               workOrders={workOrders}
-              bookings={rows}
-              services={services}
+              confirmedBookings={data.confirmedBookings}
+              services={activeServices}
               permissions={session.permissions}
               search={search}
               initialWoId={selectedWoId}
@@ -810,7 +866,27 @@ export default function Overview() {
               onOpenInvoice={openInvoice}
               onRefreshAll={refresh}
             />
-          ) : resolvedView === "invoices" && canViewFinance ? (
+          ) : resolvedView === "customers" ? (
+            <CustomersView
+              permissions={session.permissions}
+              search={search}
+              initialCustomerId={selectedCustomerId}
+              onClearInitialCustomer={clearSelectedCustomer}
+              refreshKey={data.revision}
+            />
+          ) : resolvedView === "bookings" ? (
+            <BookingsView
+              permissions={session.permissions}
+              services={activeServices}
+              search={search}
+              start={bookingStart}
+              onStartHandled={clearBookingStart}
+              onOpenCheckIn={startBookingCheckIn}
+              onListLoaded={checkPendingBookings}
+              refreshKey={data.revision}
+              onRefreshAll={refresh}
+            />
+          ) : resolvedView === "invoices" ? (
             <InvoicesView
               invoices={invoices}
               permissions={session.permissions}
@@ -823,9 +899,21 @@ export default function Overview() {
             <AgentView
               permissions={session.permissions}
               onNavigateCitation={handleAgentCitation}
+              onApplyBookingDraft={(draft) =>
+                openBookings({ form: true, draft })
+              }
             />
           ) : resolvedView === "knowledge" ? (
             <KnowledgeView permissions={session.permissions} search={search} />
+          ) : resolvedView === "settings" ? (
+            <SettingsView
+              currentUser={user}
+              services={services}
+              onServiceSaved={handleServiceSaved}
+              onSessionRefresh={refreshSession}
+            />
+          ) : resolvedView === "account" ? (
+            <AccountView user={user} onSignOut={onSignOut} />
           ) : (
             <>
               <div className="heading">
@@ -940,6 +1028,8 @@ export default function Overview() {
                 onOpenWorkOrder={openWorkOrder}
                 onOpenInvoice={openInvoice}
                 onStartCheckIn={startBookingCheckIn}
+                onNewBooking={() => openBookings({ form: true })}
+                onOpenBooking={(bookingId) => openBookings({ bookingId })}
               />
             </>
           )}

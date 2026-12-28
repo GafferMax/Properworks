@@ -14,7 +14,7 @@ import { DatabaseSync } from "node:sqlite";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { OsApiError } from "../src/components/os/api-client.ts";
+import { OsApiError } from "../src/components/overview/api-client.ts";
 import { listAuditLogs, recordAudit } from "../src/os/audit.mjs";
 import {
   authenticateSessionToken,
@@ -659,11 +659,11 @@ test("HTTP /api/os enforces auth cookies, CSRF headers/origin, RBAC, audit logs,
   });
   assert.equal(afterLogoutMe.status, 401);
 
-  // 8. robots.txt disallows /os/ and /api/os/
+  // 8. robots.txt disallows the staff dashboard and /api/os/
   const robotsRes = await fetch(`${baseUrl}/robots.txt`);
   assert.equal(robotsRes.status, 200);
   const robotsText = await robotsRes.text();
-  assert.match(robotsText, /^Disallow:\s*\/os\/$/mu);
+  assert.match(robotsText, /^Disallow:\s*\/dashboard\/overview\/$/mu);
   assert.match(robotsText, /^Disallow:\s*\/api\/os\/$/mu);
 });
 
@@ -702,8 +702,8 @@ test("POST /api/os/auth/login enforces bounded per-IP rate limiting (429)", asyn
   }
 });
 
-test("/os/ page builds with noindex, zero Swup/video leakage, dist/src/os/ runtime, and does not appear in sitemap.xml", async () => {
-  const osRes = await fetch(`${baseUrl}/os/`);
+test("staff dashboard page builds with noindex, zero Swup/video leakage, dist/src/os/ runtime, and does not appear in sitemap.xml", async () => {
+  const osRes = await fetch(`${baseUrl}/dashboard/overview/`);
   assert.equal(osRes.status, 200);
   assert.equal(osRes.headers.get("cache-control"), "no-store");
   assert.equal(osRes.headers.get("x-robots-tag"), "noindex, nofollow");
@@ -714,7 +714,7 @@ test("/os/ page builds with noindex, zero Swup/video leakage, dist/src/os/ runti
 
   const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
   const xml = await sitemapRes.text();
-  assert.doesNotMatch(xml, /\/os\//u);
+  assert.doesNotMatch(xml, /\/os\/|\/dashboard\/overview/u);
 
   assert.equal(existsSync(path.join(distDir, "src", "os", "router.mjs")), true);
   assert.equal(existsSync(path.join(distDir, "src", "os", "db.mjs")), true);
@@ -842,7 +842,7 @@ test("Review Fix #3: restoreBackup locks OsContext against concurrent getDb and 
   }
 });
 
-test("Review Fix #4 & #5: vercel.json protects /os/ + blocks dist runtime files and server.js closes OS DB on shutdown", () => {
+test("Review Fix #4 & #5: vercel.json protects the staff dashboard + blocks dist runtime files and server.js closes OS DB on shutdown", () => {
   const vercel = JSON.parse(
     readFileSync(path.join(capsuleDir, "vercel.json"), "utf8"),
   );
@@ -863,7 +863,9 @@ test("Review Fix #4 & #5: vercel.json protects /os/ + blocks dist runtime files 
   }
 
   const osHeaderRules = (vercel.headers || []).filter(
-    (rule) => rule.source === "/os" || rule.source === "/os/:path*",
+    (rule) =>
+      rule.source === "/dashboard/overview" ||
+      rule.source === "/dashboard/overview/:path*",
   );
   assert.equal(osHeaderRules.length, 2);
   for (const rule of osHeaderRules) {
@@ -998,7 +1000,7 @@ test("Review Fix #8: successful logins do not consume brute-force quota and fail
 });
 
 test("Review Fix #9 & #10: session bootstrap keeps user signed in on transient services error and restore skips admin reload after 401", async () => {
-  const apiClient = await import("../src/components/os/api-client.ts");
+  const apiClient = await import("../src/components/overview/api-client.ts");
   assert.equal(typeof apiClient.fetchSessionBootstrap, "function");
   assert.equal(typeof apiClient.runPostRestoreRefresh, "function");
   const fakeUser = {

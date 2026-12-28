@@ -103,6 +103,8 @@ export interface WorkOrderItem {
   plate_number: string | null;
   make_model: string | null;
   vehicle_color: string | null;
+  pickup_requested: boolean;
+  delivery_requested: boolean;
   customer_name?: string | null;
   customer_phone?: string | null;
 }
@@ -115,6 +117,17 @@ export interface InvoiceSummaryItem {
   total_idr: number;
   paid_idr: number;
   balance_idr: number;
+}
+
+export interface ArrivalConditionInput {
+  scratches: string;
+  dents: string;
+  belongings: string;
+}
+
+export interface ArrivalCondition extends ArrivalConditionInput {
+  recordedByName: string | null;
+  recordedAt: string;
 }
 
 export interface WorkOrderDetailResponse {
@@ -132,6 +145,8 @@ export interface WorkOrderDetailResponse {
     phone_display: string;
     email: string | null;
   } | null;
+  pickupNotes: string | null;
+  arrivalCondition: ArrivalCondition | null;
   invoiceSummary: InvoiceSummaryItem | null;
 }
 
@@ -300,6 +315,40 @@ export interface CustomerItem {
   vehicle_count?: number;
 }
 
+export type ContactChannel = "whatsapp" | "phone" | "in_person";
+export type ContactOutcome = "sent" | "replied" | "no_answer" | "postponed";
+
+export interface CustomerContact {
+  id: string;
+  customer_id: string;
+  channel: ContactChannel;
+  outcome: ContactOutcome;
+  notes: string;
+  snooze_until: string | null;
+  actor_name: string | null;
+  created_at: string;
+}
+
+export interface FollowupCandidate {
+  customerId: string;
+  fullName: string;
+  phoneDisplay: string;
+  lastServiceAt: string;
+  lastServiceSummary: string;
+  completedWoCount: number;
+  lastContactAt: string | null;
+  promoConsent: boolean;
+  whatsappUrl: string;
+  message: string;
+}
+
+export interface FollowupList {
+  candidates: FollowupCandidate[];
+  eligibleCount: number;
+  excludedOptOutCount: number;
+  excludedNoConsentCount: number;
+}
+
 export interface VehicleItem {
   id: string;
   customer_id?: string;
@@ -450,6 +499,8 @@ export interface DashboardWoRef {
   qc_passed: boolean;
   plate_number: string | null;
   make_model: string | null;
+  pickup_requested: boolean;
+  delivery_requested: boolean;
   customer_name?: string | null;
 }
 

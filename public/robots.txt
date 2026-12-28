@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard/overview/
-Disallow: /os/
 Disallow: /api/os/
 
 Sitemap: https://properworks.id/sitemap.xml
