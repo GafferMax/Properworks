@@ -100,58 +100,6 @@ async function hydrateDashboardSpotlight(signal: AbortSignal): Promise<void> {
   if (eventPanel) eventPanel.dataset.hide = "true";
 }
 
-function mountLogoHover(signal: AbortSignal): void {
-  const logoPanel = document.querySelector<HTMLElement>('[data-panel="logo"]');
-  const shapes =
-    logoPanel?.querySelectorAll<SVGPathElement>("[data-logo-shape]");
-  if (!logoPanel || !shapes?.length) return;
-
-  let tl: gsap.core.Timeline | null = null;
-  pageCleanups.push(() => {
-    tl?.kill();
-    tl = null;
-  });
-
-  logoPanel.addEventListener(
-    "mouseenter",
-    () => {
-      if (!isReducedMotion()) {
-        tl?.kill();
-        tl = gsap
-          .timeline()
-          .fromTo(
-            shapes,
-            { y: 0 },
-            { y: -10, duration: 0.22, stagger: 0.04, ease: "power3.in" },
-          )
-          .fromTo(
-            shapes,
-            { y: 10 },
-            { y: 0, duration: 0.25, stagger: 0.04, ease: "power3.out" },
-          );
-      }
-      gsap.to(shapes, {
-        fill: "#eaff00",
-        duration: isReducedMotion() ? 0.01 : 0.2,
-        overwrite: "auto",
-      });
-    },
-    { signal },
-  );
-
-  logoPanel.addEventListener(
-    "mouseleave",
-    () => {
-      gsap.to(shapes, {
-        fill: "#ffffff",
-        duration: isReducedMotion() ? 0.01 : 0.2,
-        overwrite: "auto",
-      });
-    },
-    { signal },
-  );
-}
-
 function mountServiceDemoControls(
   heroRoot: HTMLElement,
   signal: AbortSignal,
@@ -255,8 +203,6 @@ export function mountPageEffects(): void {
   const currentGeneration = mountGeneration;
   const controller = new AbortController();
   pageCleanups.push(() => controller.abort());
-
-  mountLogoHover(controller.signal);
 
   const dashboardRoot = document.querySelector<HTMLElement>(
     '[data-module="dashboard"]',

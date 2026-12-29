@@ -226,6 +226,13 @@ aside {
   scrollbar-width: thin;
 }
 
+.ov-logo {
+  width: 11rem;
+  height: auto;
+  flex-shrink: 0;
+  margin: 0 auto 1rem;
+}
+
 .identity {
   gap: 0.6875rem;
   padding: 0.625rem 0.6875rem 0.625rem 0.75rem;
@@ -1262,8 +1269,8 @@ button:disabled {
 }
 
 .ov-login img {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 11rem;
+  height: auto;
 }
 
 .ov-login .ov-hint {

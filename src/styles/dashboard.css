@@ -59,12 +59,23 @@ main:has([data-module="dashboard"]) > .pw-proto-badge {
   min-width: 0;
 }
 
+/* Shorten the location line before the header wraps to a second row */
+@media (min-width: 48em) {
+  .pw-dash-header__left {
+    flex: 1 1 23.5rem;
+  }
+}
+
+.pw-dash-header__left > [data-panel="logo"] {
+  flex-shrink: 0;
+}
+
 .pw-dash-logo-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
   height: 2.75rem;
+  padding: 0 0.625rem;
   border-radius: 0.3438rem;
   background: var(--color-panel);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -77,9 +88,8 @@ main:has([data-module="dashboard"]) > .pw-proto-badge {
   background: var(--color-elevated);
 }
 
-.pw-dash-logo-link svg {
-  width: 1.375rem;
-  height: 1.375rem;
+.pw-dash-logo-link .pw-brand-logo {
+  width: 7rem;
 }
 
 .pw-dash-brand-meta {

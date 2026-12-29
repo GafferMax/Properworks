@@ -113,7 +113,7 @@ for (const route of routes) {
       "Only the home page plays the background video, so only it may preload it",
     );
     assert.equal(
-      /\ssrc="\/videos\/background-video\.mp4"/u.test(html),
+      /\ssrc="\/videos\/background-video-v2\.mp4"/u.test(html),
       route === "/",
       "WebKit downloads the video despite preload=none, so inner pages must not name it as a source",
     );
@@ -232,7 +232,7 @@ test("serves GET /api/weather/, /api/events/, and /api/car-of-the-month/ as JSON
 });
 
 test("serves MP4 Range 206 requests and static studio media", async () => {
-  const videoRes = await fetch(`${baseUrl}/videos/background-video.mp4`, {
+  const videoRes = await fetch(`${baseUrl}/videos/background-video-v2.mp4`, {
     headers: { Range: "bytes=0-1023" },
   });
   assert.equal(videoRes.status, 206);
@@ -387,7 +387,7 @@ test("enforces HEAD, 405 on unsupported methods, and 416 on invalid Range", asyn
   assert.equal(putRes.status, 405);
   await putRes.text();
 
-  const badRangeRes = await fetch(`${baseUrl}/videos/background-video.mp4`, {
+  const badRangeRes = await fetch(`${baseUrl}/videos/background-video-v2.mp4`, {
     headers: { Range: "bytes=999999999-9999999999" },
   });
   assert.equal(badRangeRes.status, 416);
@@ -772,4 +772,19 @@ test("background video follows Back/Forward and cannot restart after it was paus
     source,
     /removeEventListener\("canplay", playWhenReady\);\s*video\.pause\(\);/u,
   );
+});
+
+test("public pages show the client logo and its files are served", async () => {
+  for (const route of ["/", "/tentang/", "/dashboard/"]) {
+    const html = await (await fetch(`${baseUrl}${route}`)).text();
+    const panel = html.match(/data-panel="logo"[\s\S]*?<\/a>/u)?.[0] ?? "";
+    assert.match(panel, /<img[^>]+pw-brand-logo/u, route);
+    const files = new Set(panel.match(/\/images\/[\w-]+\.webp/gu));
+    assert.equal(files.size, 2, `${route} offers two logo sizes`);
+    for (const file of files) {
+      const res = await fetch(`${baseUrl}${file}`);
+      assert.equal(res.status, 200, file);
+      assert.equal(res.headers.get("content-type"), "image/webp", file);
+    }
+  }
 });

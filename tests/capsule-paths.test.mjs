@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -64,7 +64,7 @@ const required = [
   "public/fonts/NeuePlak-Regular.woff2",
   "public/fonts/NeuePlak-SemiBold.woff2",
   "public/fonts/NeuePlak-Bold.woff2",
-  "public/videos/background-video.mp4",
+  "public/videos/background-video-v2.mp4",
 ];
 
 for (const relative of required) {
@@ -72,6 +72,16 @@ for (const relative of required) {
     assert.equal(existsSync(join(capsule, relative)), true, relative);
   });
 }
+
+test("background video stays light enough to play without freezing", () => {
+  const { size } = statSync(
+    join(capsule, "public/videos/background-video-v2.mp4"),
+  );
+  assert.ok(
+    size <= 2_000_000,
+    `14 s loop is ${size} bytes; above 2 MB it stops to buffer on slow mobile connections`,
+  );
+});
 
 test("legacy captured root _astro snapshot is purged", () => {
   assert.equal(existsSync(join(capsule, "_astro")), false);
