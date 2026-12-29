@@ -400,6 +400,13 @@ textarea:focus-visible {
 }
 
 /* Inner page scroll frame */
+/* Sized by width: the wordmark is 4.5 times wider than it is tall */
+.pw-brand-logo {
+  display: block;
+  width: clamp(6.5rem, 34vw, 11rem);
+  height: auto;
+}
+
 .pw-page-frame {
   width: calc(100% - (var(--viewport-gutter) * 2));
   margin: var(--viewport-gutter) auto 0;

@@ -1,0 +1,16 @@
+---
+import { SITE } from "../content/properworks";
+
+const { logo } = SITE;
+---
+
+<img
+  src={logo.small}
+  srcset={`${logo.small} 320w, ${logo.large} 768w`}
+  sizes="11rem"
+  width={logo.width}
+  height={logo.height}
+  alt=""
+  decoding="async"
+  class="pw-brand-logo"
+/>

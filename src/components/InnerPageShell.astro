@@ -1,5 +1,6 @@
 ---
 import { type MediaAsset, SITE } from "../content/properworks";
+import BrandLogo from "./BrandLogo.astro";
 import Icons from "./Icons.astro";
 
 interface Props {
@@ -14,11 +15,11 @@ interface Props {
 const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
 ---
 
-<div class="pw-page-frame relative">
-  <div class="mb-4 flex items-center gap-3 lg:absolute lg:top-0 lg:left-0 lg:z-30 lg:mb-0">
+<div class="pw-page-frame relative lg:flex lg:flex-col">
+  <div class="mb-4 flex items-center gap-3 lg:mb-3 lg:shrink-0">
     <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
-      <a href={SITE.routes.home} class="flex h-[4rem] w-[4rem] items-center justify-center lg:h-[5rem] lg:w-[5rem]">
-        <Icons name="logo" />
+      <a href={SITE.routes.home} class="flex h-[3.5rem] items-center px-4">
+        <BrandLogo />
         <span class="sr-only">Properworks Autodetailing Kediri</span>
       </a>
     </div>
@@ -26,14 +27,14 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
 
   <div
     data-module="panel"
-    class="pw-panel-surface relative h-full w-full overflow-hidden rounded-[var(--radius-md)]"
+    class="pw-panel-surface relative w-full overflow-hidden lg:min-h-0 lg:flex-1 rounded-[var(--radius-md)]"
   >
     <div
       data-scroll-wrapper=""
       data-scroll-use-window-events="true"
       class="scrollbar-thin w-full text-white lg:absolute lg:inset-0 lg:h-full lg:overflow-y-auto lg:overflow-x-hidden"
     >
-      <div data-scroll-content="" class="flex flex-col gap-12 p-6 md:p-10 lg:p-14 lg:pl-[6.875rem]">
+      <div data-scroll-content="" class="flex flex-col gap-12 p-6 md:p-10 lg:p-14">
         <section
           class="relative overflow-hidden rounded-[var(--radius-md)] border border-white/12 bg-black/50"
         >

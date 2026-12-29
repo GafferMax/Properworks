@@ -97,3 +97,15 @@
 - **Context:** An independent review found no way back in for someone who forgot a password. A disabled account keeps its email, so the owner could not recreate it, and a sole owner was locked out for good.
 - **Decision:** An owner sets a new password for any other account under Pengaturan → Akun Staf. The server refuses the owner's own account, so a borrowed owner session cannot skip the current-password check in one step. This is a speed bump, not a wall: that session could still create a second owner, which the activity log would show. An owner who forgot the password uses `create-owner.mjs --reset` on the server, which accepts active owner accounts only. Both end every session of that account and are written to the activity log without the password. No reset email is sent: the app has no email service.
 - **Consequences:** Whoever can run commands on the server can take over an owner account; they could already read the database file. The owner knows the new password until the person changes it, so the screen asks for that.
+
+## 2026-12-29 — Lighter home video under a new name
+
+- **Context:** The 2026-12-26 loop (CRF 15, 18.9 MB for 14.17 s) needs a steady 10.7 Mbps. On slower connections the home video stops to buffer.
+- **Decision:** Re-encode that file to `videos/background-video-v2.mp4`: `ffmpeg -i background-video.mp4 -an -c:v libx264 -preset slow -crf 30 -maxrate 1300k -bufsize 1300k -profile:v high -pix_fmt yuv420p -g 48 -movflags +faststart` (1.6 MB). It stays 1920x1080, because Gaffer rejected a softer video before. ffmpeg is not a dependency.
+- **Consequences:** The name changed because `/videos/*` is cached as immutable for a year; give every later version a new name too. A test keeps the file at or below 2 MB. The previous file stays in Git history.
+
+## 2026-12-30 — Client wordmark replaces the placeholder PW mark
+
+- **Context:** Gaffer supplied the original logo as a 2164x726 PNG. The visible logo is about 4.6 times wider than tall, so it does not fit the square boxes made for the PW mark.
+- **Decision:** Crop it to the visible logo, clear pixels with alpha below 8 (invisible coloured speckles), and export `images/properworks-logo-320.webp` and `-768.webp`. `SITE.logo` holds the paths. On inner pages at 64em and wider the logo has its own row above the panel, because a wide logo over the panel would cover scrolling text. The hover animation that recoloured the PW paths is removed.
+- **Consequences:** The inner-page panel is about 64 px shorter on desktop and its content is wider. The tab icon stays the PW mark until the client supplies a short mark. New logo versions need new file names (`/images/*` is cached as immutable).

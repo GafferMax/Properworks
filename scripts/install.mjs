@@ -32,7 +32,7 @@ const requiredSourceFiles = [
   "public/fonts/NeuePlak-Regular.woff2",
   "public/fonts/NeuePlak-SemiBold.woff2",
   "public/fonts/NeuePlak-Bold.woff2",
-  "public/videos/background-video.mp4",
+  "public/videos/background-video-v2.mp4",
   "api/weather",
   "api/events",
   "api/car-of-the-month",

@@ -1,5 +1,5 @@
 ---
-import Icons from "../components/Icons.astro";
+import BrandLogo from "../components/BrandLogo.astro";
 import KineticHero from "../components/KineticHero.astro";
 import WeatherDisplay from "../components/islands/WeatherDisplay";
 import { HOME_CONTENT, SITE } from "../content/properworks";
@@ -14,14 +14,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <div data-module="intro" class="flex min-h-[calc(100dvh-var(--action-buttons-height))] flex-col">
     <header class="mx-auto mt-[var(--viewport-gutter)] flex w-[calc(100%-(var(--viewport-gutter)*2))] items-stretch justify-between gap-2">
-      <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
-        <a href={SITE.routes.home} class="flex h-[4.5rem] w-[4.5rem] items-center justify-center lg:h-[5rem] lg:w-[5rem]">
-          <Icons name="logo" />
+      <div data-module="panel" data-panel="logo" class="pw-panel-surface shrink-0 overflow-hidden rounded-[var(--radius-md)]">
+        <a href={SITE.routes.home} class="flex h-[4.5rem] items-center px-3 lg:h-[5rem] lg:px-5">
+          <BrandLogo />
           <span class="sr-only">Properworks Autodetailing Kediri</span>
         </a>
       </div>
 
-      <div data-module="panel" data-panel="weather" class="w-full max-w-[17.5rem] lg:max-w-[20rem]">
+      <div data-module="panel" data-panel="weather" class="min-w-0 w-full max-w-[17.5rem] lg:max-w-[20rem]">
         <WeatherDisplay client:load />
       </div>
     </header>

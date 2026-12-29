@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SITE } from "../../content/properworks";
 import { AccountView } from "./AccountView";
 import { AgentView } from "./AgentView";
 import { BookingsView } from "./BookingsView";
@@ -99,8 +100,14 @@ function Sidebar({
 
   return (
     <div className="rail">
+      <img
+        className="ov-logo"
+        src={SITE.logo.large}
+        width={SITE.logo.width}
+        height={SITE.logo.height}
+        alt=""
+      />
       <div className="identity">
-        <img src="/favicon.svg" alt="" />
         <button type="button" onClick={() => navTo("overview")}>
           <span>
             <small>Workshop</small>Properworks OS

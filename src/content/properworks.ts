@@ -8,7 +8,6 @@
  */
 
 export type IconName =
-  | "logo"
   | "arrow-outward"
   | "arrow-inward"
   | "menu"
@@ -49,6 +48,13 @@ export const SITE = {
       "https://www.google.com/maps/search/?api=1&query=Properworks+Kediri",
     googleReviews:
       "https://www.google.com/maps/search/?api=1&query=Properworks+Kediri+reviews",
+  },
+  // Client wordmark. Give new versions a new file name: /images/* is cached for a year.
+  logo: {
+    small: "/images/properworks-logo-320.webp",
+    large: "/images/properworks-logo-768.webp",
+    width: 768,
+    height: 169,
   },
   prototypeBadge: {
     tag: "PROTOTYPE",

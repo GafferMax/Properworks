@@ -1,5 +1,6 @@
 import type React from "react";
 import { useState } from "react";
+import { SITE } from "../../content/properworks";
 import { osFetch } from "./api-client";
 import { loginErrorText } from "./session";
 
@@ -39,7 +40,12 @@ export function LoginView({
     <main className="ov-login">
       <section>
         <div className="surface">
-          <img src="/favicon.svg" alt="" />
+          <img
+            src={SITE.logo.large}
+            width={SITE.logo.width}
+            height={SITE.logo.height}
+            alt=""
+          />
           <h1>Properworks OS</h1>
           <p className="ov-hint">
             Masuk menggunakan akun staf terotorisasi untuk mengelola operasional
