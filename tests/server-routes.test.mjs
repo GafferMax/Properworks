@@ -105,6 +105,27 @@ for (const route of routes) {
       /-z-10[^>]*data-background-video-wrapper/u,
       "Background video wrapper must not use negative z-index behind opaque body background",
     );
+    const videoTag = html.match(/<video[^>]*data-background-video[^>]*>/u)?.[0];
+    assert.ok(videoTag);
+    assert.match(
+      videoTag,
+      route === "/" ? /preload="auto"/u : /preload="none"/u,
+      "Only the home page plays the background video, so only it may preload it",
+    );
+    assert.equal(
+      /\ssrc="\/videos\/background-video\.mp4"/u.test(html),
+      route === "/",
+      "WebKit downloads the video despite preload=none, so inner pages must not name it as a source",
+    );
+    const usesBold = route === "/reservasi/" || route === "/dashboard/";
+    assert.deepEqual(
+      [...html.matchAll(/<link rel="preload"[^>]*>/gu)].map(([tag]) => tag),
+      ["Regular", "SemiBold", ...(usesBold ? ["Bold"] : [])].map(
+        (weight) =>
+          `<link rel="preload" href="/fonts/NeuePlak-${weight}.woff2" as="font" type="font/woff2" crossorigin>`,
+      ),
+      "A font found late swaps in after the first paint and moves the text",
+    );
   });
 }
 
@@ -225,10 +246,17 @@ test("serves MP4 Range 206 requests and static studio media", async () => {
   assert.equal(imgWebpRes.headers.get("content-type"), "image/webp");
   await imgWebpRes.arrayBuffer();
 
-  const imgPngRes = await fetch(`${baseUrl}/images/pw-bmw-polisher.png`);
-  assert.equal(imgPngRes.status, 200);
-  assert.equal(imgPngRes.headers.get("content-type"), "image/png");
-  await imgPngRes.arrayBuffer();
+  for (const name of [
+    "pw-bmw-polisher",
+    "pw-hand-coating",
+    "pw-masked-fender",
+    "pw-tech-polishing",
+  ]) {
+    const photoRes = await fetch(`${baseUrl}/images/${name}.webp`);
+    assert.equal(photoRes.status, 200, name);
+    assert.equal(photoRes.headers.get("content-type"), "image/webp");
+    await photoRes.arrayBuffer();
+  }
 });
 
 test("POST /api/membership-signup-form/ validates fields, honeypot, and returns expected schema", async () => {
@@ -724,4 +752,24 @@ test("trend ignores bookings outside the drawn range", () => {
   assert.equal(total(trend([inside, later, earlier], "2026-12-01", "week")), 1);
   assert.equal(total(trend([inside, lastYear], "2026-12-01", "year")), 1);
   assert.equal(total(trend([inside], "2026-12-01", "day")), 0);
+});
+
+test("background video follows Back/Forward and cannot restart after it was paused", () => {
+  const source = readFileSync(
+    path.join(capsule, "src/scripts/main.ts"),
+    "utf8",
+  );
+  // Swup skips the page animation for Back/Forward, so animation:out:start never fires there.
+  const skipHook = source.match(
+    /hooks\.on\("animation:skip",[\s\S]*?\n {2}\}\);/u,
+  );
+  assert.ok(skipHook, "Back/Forward visits need their own video hook");
+  assert.match(skipHook[0], /syncBackgroundVideo\(/u);
+
+  // Every pause must also drop the waiting canplay listener, or it plays the video later.
+  assert.equal(source.match(/video\.pause\(\)/gu)?.length, 1);
+  assert.match(
+    source,
+    /removeEventListener\("canplay", playWhenReady\);\s*video\.pause\(\);/u,
+  );
 });

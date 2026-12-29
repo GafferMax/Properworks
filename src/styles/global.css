@@ -91,10 +91,6 @@ textarea:focus-visible {
     ease;
 }
 
-.pw-panel-interactive:hover {
-  box-shadow: inset 0 0 0 1px rgba(234, 255, 0, 0.5);
-}
-
 .pw-index {
   display: inline-flex;
   align-items: center;
@@ -114,13 +110,6 @@ textarea:focus-visible {
   box-shadow: 0 0 10px rgba(234, 255, 0, 0.75);
 }
 
-.pw-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2813rem;
-  margin-top: 0.5313rem;
-}
-
 .pw-tag {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -131,39 +120,6 @@ textarea:focus-visible {
   background: rgba(0, 0, 0, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: rgba(255, 255, 255, 0.9);
-}
-
-.pw-icon-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  border-radius: 0.2187rem;
-  background: var(--color-accent);
-  color: #111111;
-  flex-shrink: 0;
-}
-
-/* Inverted acid-lime primary booking CTA */
-.pw-cta-booking {
-  background: var(--color-accent);
-  color: #111111;
-  box-shadow: inset 0 0 0 1px rgba(234, 255, 0, 0.92);
-}
-
-.pw-cta-booking:hover {
-  background: #f3ff52;
-  color: #000000;
-}
-
-.pw-cta-booking .pw-index {
-  color: rgba(17, 17, 17, 0.72);
-}
-
-.pw-cta-booking .pw-icon-badge {
-  background: #141414;
-  color: var(--color-accent);
 }
 
 /* Buttons */
@@ -229,37 +185,6 @@ textarea:focus-visible {
 
 .group:hover .pw-arrow-swap svg:last-child {
   transform: translate(0, 0);
-}
-
-/* Gradient image masks */
-.mask-fade-l {
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.16) 0%,
-    rgba(0, 0, 0, 0.65) 45%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.16) 0%,
-    rgba(0, 0, 0, 0.65) 45%,
-    #000 100%
-  );
-}
-
-.mask-fade-t {
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    #000 42%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.2) 0%,
-    #000 42%,
-    #000 100%
-  );
 }
 
 /* Home 2026 Kinetic Sliding Hero */

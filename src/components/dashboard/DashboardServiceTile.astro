@@ -13,7 +13,6 @@ interface Props {
   objectPosition?: string;
   tags?: string[];
   sizes?: string;
-  transitionKey?: string;
   entryKey?: string;
 }
 
@@ -28,7 +27,6 @@ const {
   objectPosition = "50% 50%",
   tags = [],
   sizes = "(min-width: 64em) 38vw, (min-width: 48em) 48vw, 94vw",
-  transitionKey,
   entryKey = "tile",
 } = Astro.props;
 ---
@@ -56,7 +54,6 @@ const {
     <a
       href={href}
       class="pw-photo-tile__link"
-      data-shared-transition={transitionKey}
     >
       <div class="flex w-full items-start justify-between gap-3">
         <span class="pw-studio-meta text-white/80">{index}</span>

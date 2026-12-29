@@ -251,7 +251,6 @@ export function createOsContext(options = {}) {
     rootDir: options.rootDir,
   });
   const securityHeaders = options.securityHeaders || DEFAULT_SECURITY_HEADERS;
-  const routeModules = [];
   let db = null;
   let restoring = false;
 
@@ -377,10 +376,6 @@ export function createOsContext(options = {}) {
     return parsed;
   }
 
-  function registerRoutes(routes) {
-    routeModules.push(...routes);
-  }
-
   return {
     getDb,
     dbPath,
@@ -390,8 +385,6 @@ export function createOsContext(options = {}) {
     sendJson,
     sendRaw,
     readJsonBody,
-    registerRoutes,
-    getRegisteredRoutes: () => routeModules,
   };
 }
 
@@ -1287,7 +1280,7 @@ function buildPhase4Routes(agentRateLimiter) {
   ];
 }
 
-export function createOsApiHandler(ctx, extraRoutes = []) {
+export function createOsApiHandler(ctx) {
   const loginRateLimiter = createFailureRateLimiter(
     LOGIN_RATE_WINDOW_MS,
     LOGIN_RATE_MAX_ATTEMPTS,
@@ -1316,18 +1309,13 @@ export function createOsApiHandler(ctx, extraRoutes = []) {
     }
 
     const method = (req.method || "GET").toUpperCase();
-    const allRoutes = [
-      ...baseRoutes,
-      ...ctx.getRegisteredRoutes(),
-      ...extraRoutes,
-    ];
 
     try {
       const allowedMethods = new Set();
       let matchedRoute = null;
       let matchedParams = [];
 
-      for (const route of allRoutes) {
+      for (const route of baseRoutes) {
         const params = matchRoute(route, pathname);
         if (params !== null) {
           allowedMethods.add(route.method);

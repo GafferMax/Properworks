@@ -3,7 +3,6 @@
  * Character: smooth acceleration, controlled deceleration, minimal overshoot, precise stop.
  */
 export const MOTION_DURATION = {
-  micro: 0.18,
   hover: 0.36,
   panelReveal: 0.62,
   pageOut: 0.26,

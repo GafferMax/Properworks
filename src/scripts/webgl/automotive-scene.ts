@@ -9,7 +9,6 @@ import { createServiceStateController } from "./service-states";
 
 export interface AutomotiveSceneHandle {
   setServiceMode(mode: ServiceDemoKey): void;
-  triggerSweep(): void;
   dispose(): void;
 }
 
@@ -251,10 +250,6 @@ export function mountAutomotiveScene(
     setServiceMode(mode: ServiceDemoKey) {
       boostFrameRate(1800);
       services.setServiceState(mode, true);
-    },
-    triggerSweep() {
-      boostFrameRate(1800);
-      services.triggerInspectionSweep();
     },
     dispose() {
       stage.dataset.webglReady = "false";
