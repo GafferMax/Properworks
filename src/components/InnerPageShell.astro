@@ -17,8 +17,8 @@ const { eyebrow, heading, lead, heroImage, ctaLabel, ctaHref } = Astro.props;
 
 <div class="pw-page-frame relative lg:flex lg:flex-col">
   <div class="mb-4 flex items-center gap-3 lg:mb-3 lg:shrink-0">
-    <div data-module="panel" data-panel="logo" class="pw-panel-surface overflow-hidden rounded-[var(--radius-md)]">
-      <a href={SITE.routes.home} class="flex h-[3.5rem] items-center px-4">
+    <div data-module="panel" data-panel="logo">
+      <a href={SITE.routes.home} class="flex h-[3.5rem] items-center">
         <BrandLogo />
         <span class="sr-only">Properworks Autodetailing Kediri</span>
       </a>

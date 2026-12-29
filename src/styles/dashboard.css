@@ -75,17 +75,7 @@ main:has([data-module="dashboard"]) > .pw-proto-badge {
   align-items: center;
   justify-content: center;
   height: 2.75rem;
-  padding: 0 0.625rem;
-  border-radius: 0.3438rem;
-  background: var(--color-panel);
-  border: 1px solid rgba(255, 255, 255, 0.12);
   flex-shrink: 0;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.pw-dash-logo-link:hover {
-  border-color: rgba(234, 255, 0, 0.45);
-  background: var(--color-elevated);
 }
 
 .pw-dash-logo-link .pw-brand-logo {

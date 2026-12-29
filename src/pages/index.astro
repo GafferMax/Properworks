@@ -14,8 +14,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 >
   <div data-module="intro" class="flex min-h-[calc(100dvh-var(--action-buttons-height))] flex-col">
     <header class="mx-auto mt-[var(--viewport-gutter)] flex w-[calc(100%-(var(--viewport-gutter)*2))] items-stretch justify-between gap-2">
-      <div data-module="panel" data-panel="logo" class="pw-panel-surface shrink-0 overflow-hidden rounded-[var(--radius-md)]">
-        <a href={SITE.routes.home} class="flex h-[4.5rem] items-center px-3 lg:h-[5rem] lg:px-5">
+      <div data-module="panel" data-panel="logo" class="shrink-0">
+        <a href={SITE.routes.home} class="flex h-[4.5rem] items-center lg:h-[5rem]">
           <BrandLogo />
           <span class="sr-only">Properworks Autodetailing Kediri</span>
         </a>
