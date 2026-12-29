@@ -788,3 +788,21 @@ test("public pages show the client logo and its files are served", async () => {
     }
   }
 });
+
+test("the client logo sits directly on the page, without a box behind it", async () => {
+  for (const route of ["/", "/tentang/", "/dashboard/"]) {
+    const html = await (await fetch(`${baseUrl}${route}`)).text();
+    const tag = html.match(/<div[^>]*data-panel="logo"[^>]*>/u)?.[0] ?? "";
+    assert.notEqual(tag, "", route);
+    assert.doesNotMatch(tag, /pw-panel-surface/u, route);
+  }
+  const css = readFileSync(
+    path.join(capsule, "src/styles/dashboard.css"),
+    "utf8",
+  );
+  const rules = css.match(/\.pw-dash-logo-link[^{]*\{[^}]*\}/gu) ?? [];
+  assert.ok(rules.length > 0);
+  for (const rule of rules) {
+    assert.doesNotMatch(rule, /background|border|box-shadow/u);
+  }
+});

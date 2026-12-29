@@ -109,3 +109,9 @@
 - **Context:** Gaffer supplied the original logo as a 2164x726 PNG. The visible logo is about 4.6 times wider than tall, so it does not fit the square boxes made for the PW mark.
 - **Decision:** Crop it to the visible logo, clear pixels with alpha below 8 (invisible coloured speckles), and export `images/properworks-logo-320.webp` and `-768.webp`. `SITE.logo` holds the paths. On inner pages at 64em and wider the logo has its own row above the panel, because a wide logo over the panel would cover scrolling text. The hover animation that recoloured the PW paths is removed.
 - **Consequences:** The inner-page panel is about 64 px shorter on desktop and its content is wider. The tab icon stays the PW mark until the client supplies a short mark. New logo versions need new file names (`/images/*` is cached as immutable).
+
+## 2026-12-30 — No box behind the client logo
+
+- **Context:** The transparent wordmark stood in the dark panel made for the PW mark. Gaffer rejected it: it looks like a sticker.
+- **Decision:** The logo sits directly on the page on every surface, without a background, border or panel of its own. Remove the panel on the public pages and the `/dashboard/` header; a test keeps it out.
+- **Consequences:** The logo needs a dark enough page behind it. If a page is too light, change the page, not the logo.
