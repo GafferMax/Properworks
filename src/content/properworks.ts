@@ -32,18 +32,13 @@ export interface MediaAsset {
 
 export const SITE = {
   brand: "Properworks Autodetailing",
-  shortBrand: "Properworks",
   city: "Kota Kediri",
   province: "Jawa Timur",
   country: "ID",
-  tenure: "~4 tahun",
-  segment: "medium-high",
   canonicalOrigin: "https://properworks.id",
   defaultOgImage: "/images/12-bumper-1920.webp",
   coordinates: {
     label: "7°49′S 112°01′E",
-    lat: -7.8166,
-    lng: 112.0114,
   },
   social: {
     instagram: "https://www.instagram.com/properworks.id",
@@ -69,20 +64,6 @@ export const SITE = {
     booking: "/reservasi/",
     events: "/edukasi/",
   },
-  legacyRedirects: {
-    "/about": "/tentang/",
-    "/about/": "/tentang/",
-    "/vehicle-amenities": "/layanan/",
-    "/vehicle-amenities/": "/layanan/",
-    "/social-amenities": "/standar-proses/",
-    "/social-amenities/": "/standar-proses/",
-    "/membership": "/paket/",
-    "/membership/": "/paket/",
-    "/rent-the-space": "/reservasi/",
-    "/rent-the-space/": "/reservasi/",
-    "/upcoming-events": "/edukasi/",
-    "/upcoming-events/": "/edukasi/",
-  } as Record<string, string>,
 } as const;
 
 export const HOME_CONTENT = {
@@ -104,7 +85,6 @@ export type ServiceDemoKey = "wash" | "detailing" | "coating" | "ppf";
 
 export interface ServiceDemoOption {
   id: ServiceDemoKey;
-  label: string;
   shortLabel: string;
   caption: string;
 }
@@ -120,9 +100,6 @@ export const DASHBOARD_CONTENT = {
     supportingText:
       "Perawatan dan proteksi kendaraan dengan standar pengerjaan studio di Kediri.",
     ctaLabel: "Tentang Properworks",
-    heading: "Tentang Properworks",
-    summary:
-      "Workshop autodetailing premium di Kota Kediri, Jawa Timur. Sekitar 4 tahun mengutamakan ketelitian proses, transparansi layanan, dan hasil akhir yang terjaga.",
     href: SITE.routes.about,
     image: {
       src: "/images/10-door-1920.webp",
@@ -134,25 +111,21 @@ export const DASHBOARD_CONTENT = {
   serviceDemos: [
     {
       id: "detailing",
-      label: "Detailing",
       shortLabel: "Detailing",
       caption: "Ilustrasi lampu inspeksi & koreksi kejernihan permukaan cat.",
     },
     {
       id: "wash",
-      label: "Premium Wash",
       shortLabel: "Wash",
       caption: "Ilustrasi butiran air terkontrol & bilas aman pada clearcoat.",
     },
     {
       id: "coating",
-      label: "Nano Ceramic Coating",
       shortLabel: "Coating",
       caption: "Ilustrasi efek beading & kedalaman refleksi lapisan proteksi.",
     },
     {
       id: "ppf",
-      label: "PPF",
       shortLabel: "PPF",
       caption: "Ilustrasi tepi film transparan mengikuti kontur panel bodi.",
     },
@@ -204,27 +177,6 @@ export const DASHBOARD_CONTENT = {
       "Panduan perawatan berkala, aftercare clearcoat, dan jadwal sesi studio.",
     href: SITE.routes.events,
   },
-  quickTiles: [
-    {
-      index: "04",
-      label: "Paket & Konsultasi",
-      href: SITE.routes.packages,
-      icon: "membership" as const,
-    },
-    {
-      index: "05",
-      label: "Edukasi & Acara",
-      href: SITE.routes.events,
-      icon: "calendar" as const,
-    },
-    {
-      index: "06",
-      label: "Reservasi Jadwal",
-      href: SITE.routes.booking,
-      icon: "map-pointer" as const,
-      primary: true,
-    },
-  ],
   row2: {
     kediri: {
       index: "07 · Kediri",
@@ -285,7 +237,7 @@ export const ABOUT_CONTENT = {
         alt: "Detail kilap satin permukaan depan kendaraan di Properworks",
       },
       {
-        src: "/images/pw-hand-coating.png",
+        src: "/images/pw-hand-coating.webp",
         alt: "Aplikasi perawatan permukaan cat dengan spons aplikator halus",
       },
       {
@@ -311,7 +263,7 @@ export const ABOUT_CONTENT = {
     heading: "Standar Workshop",
     body: "Setiap kendaraan yang masuk ke Properworks diperlakukan melalui alur yang jelas: konsultasi kebutuhan, pengecekan kondisi permukaan cat dan interior, pengerjaan sesuai cakupan yang disepakati, serta pemeriksaan Quality Control sebelum serah terima kepada pemilik.",
     image: {
-      src: "/images/pw-tech-polishing.png",
+      src: "/images/pw-tech-polishing.webp",
       alt: "Teknisi Properworks mengerjakan poles panel bodi di bawah lampu studio",
     } satisfies MediaAsset,
   },
@@ -378,7 +330,7 @@ export const SERVICES_CONTENT = {
       title: "Detailing & Paint Correction",
       body: "Pembersihan mendalam pada eksterior, ruang kabin interior, velg, dan sela panel, dipadukan dekontaminasi serta paint correction terukur untuk membantu mengurangi swirl mark dan mengembalikan kejernihan warna cat.",
       image: {
-        src: "/images/pw-bmw-polisher.png",
+        src: "/images/pw-bmw-polisher.webp",
         alt: "Detailing dan paint correction presisi pada kap mesin BMW",
       } satisfies MediaAsset,
     },
@@ -435,7 +387,7 @@ export const PROCESS_CONTENT = {
   introGalleryHeading: "Alur pengerjaan terstruktur di setiap kendaraan",
   introGallery: [
     {
-      src: "/images/pw-masked-fender.png",
+      src: "/images/pw-masked-fender.webp",
       alt: "Masking presisi pada fender sebelum tahap paint correction",
     },
     {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -154,6 +154,20 @@ test("standalone contract owns complete lifecycle including real lint and typech
   assert.equal(contract.smoke.kind, "http");
   assert.equal(contract.smoke.host, "127.0.0.1");
   assert.equal(contract.smoke.port, 4174);
+});
+
+test("every test file runs through both package.json and the capsule contract", async () => {
+  const testFiles = (await readdir(path.join(capsule, "tests")))
+    .filter((name) => name.endsWith(".test.mjs"))
+    .map((name) => `tests/${name}`)
+    .sort();
+  const registered = (args) =>
+    args.filter((arg) => arg.endsWith(".test.mjs")).sort();
+
+  const packageJson = await readJson("package.json");
+  const contract = await readJson("project.contract.json");
+  assert.deepEqual(registered(packageJson.scripts.test.split(" ")), testFiles);
+  assert.deepEqual(registered(contract.commands.test.args), testFiles);
 });
 
 test("Docker deployment is pinned and uses exec-form lifecycle commands", async () => {

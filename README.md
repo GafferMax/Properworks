@@ -14,7 +14,7 @@
   <sub><b>Lifecycle:</b> MVP v2.5 implemented &amp; locally verified (Phases 1–4); live business launch gated on G2 client data sign-off and G3 staging provisioning.</sub><br />
   <sub><b>Boundary:</b> No fabricated pricing, address, WhatsApp number, warranty terms, or star ratings prior to G2; proprietary paid commercial license.</sub><br />
   <img src="https://img.shields.io/badge/NODE-24-5B8CFF?style=flat-square" alt="Node 24" />
-  <img src="https://img.shields.io/badge/TESTS-252%20PASSING-10B981?style=flat-square" alt="252 Passing Tests" />
+  <img src="https://img.shields.io/badge/TESTS-254%20PASSING-10B981?style=flat-square" alt="254 Passing Tests" />
   <img src="https://img.shields.io/badge/SAFRS%20CAPSULE-R1-14B8A6?style=flat-square" alt="SAFRS Capsule R1" />
   <img src="https://img.shields.io/badge/G2%20%2F%20G3-GATED-F59E0B?style=flat-square" alt="G2 and G3 Gated" />
   <img src="https://img.shields.io/badge/LICENSE-PROPRIETARY%20PAID-F59E0B?style=flat-square" alt="Proprietary Paid License" />
@@ -227,7 +227,7 @@ Open `http://127.0.0.1:4174/` for the public storefront, `http://127.0.0.1:4174/
 
 ### Verification
 
-All six capsule lifecycle commands are directly executable and verified locally (`252/252` tests passing across 9 suites, `124` files `biome check` 0 errors, `104` files `astro check` 0 errors, `130` deterministic files in `dist/`):
+All six capsule lifecycle commands are directly executable and verified locally (`254/254` tests passing across 9 suites, `124` files `biome check` 0 errors, `104` files `astro check` 0 errors, `130` deterministic files in `dist/`):
 
 ```bash
 node scripts/pnpm.mjs run lint

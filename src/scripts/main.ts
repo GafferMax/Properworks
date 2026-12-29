@@ -46,18 +46,29 @@ function syncActionButton(targetPath?: string): void {
   btn.href = state === "close" ? "/" : "/dashboard/";
 }
 
+function playWhenReady(event: Event): void {
+  void (event.currentTarget as HTMLVideoElement).play().catch(() => {});
+}
+
+function pauseVideo(video: HTMLVideoElement): void {
+  // A listener left waiting would start the video again after this pause.
+  video.removeEventListener("canplay", playWhenReady);
+  video.pause();
+}
+
 function playMutedVideo(video: HTMLVideoElement): void {
   video.muted = true;
   video.defaultMuted = true;
   video.playsInline = true;
-  const attempt = () => {
-    void video.play().catch(() => {});
-  };
-  if (video.readyState >= 2) {
-    attempt();
-  } else {
-    attempt();
-    video.addEventListener("canplay", attempt, { once: true });
+  // Inner pages ship the address in data-src only: WebKit downloads a named
+  // source even with preload="none".
+  if (video.dataset.src) {
+    video.src = video.dataset.src;
+    delete video.dataset.src;
+  }
+  void video.play().catch(() => {});
+  if (video.readyState < 2) {
+    video.addEventListener("canplay", playWhenReady, { once: true });
   }
 }
 
@@ -85,7 +96,7 @@ function syncBackgroundVideo(pathname: string): void {
       onStart: () => {
         video.style.filter = "none";
         if (reduced) {
-          video.pause();
+          pauseVideo(video);
         } else {
           playMutedVideo(video);
         }
@@ -107,7 +118,7 @@ function syncBackgroundVideo(pathname: string): void {
       overwrite: "auto",
       onStart: () => {
         video.style.filter = "none";
-        video.pause();
+        pauseVideo(video);
       },
     });
   }
@@ -189,6 +200,11 @@ function initApp(): void {
 
   swup.hooks.on("animation:out:start", (visit) => {
     syncActionButton(visit.to.url);
+    syncBackgroundVideo(new URL(visit.to.url, window.location.origin).pathname);
+  });
+
+  // Back/Forward visits skip the animation, so the hook above never fires.
+  swup.hooks.on("animation:skip", (visit) => {
     syncBackgroundVideo(new URL(visit.to.url, window.location.origin).pathname);
   });
 

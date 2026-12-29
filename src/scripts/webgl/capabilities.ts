@@ -7,7 +7,6 @@ export interface WebGLCapabilities {
   maxDpr: number;
   segmentsX: number;
   segmentsZ: number;
-  enableServiceEffects: boolean;
 }
 
 let cachedWebGLSupport: boolean | null = null;
@@ -41,7 +40,6 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
       maxDpr: 1,
       segmentsX: 0,
       segmentsZ: 0,
-      enableServiceEffects: false,
     };
   }
 
@@ -56,7 +54,6 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
       maxDpr: 1,
       segmentsX: 0,
       segmentsZ: 0,
-      enableServiceEffects: false,
     };
   }
 
@@ -66,7 +63,6 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
       maxDpr: 1,
       segmentsX: 0,
       segmentsZ: 0,
-      enableServiceEffects: false,
     };
   }
 
@@ -86,7 +82,6 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
       maxDpr: 1,
       segmentsX: 0,
       segmentsZ: 0,
-      enableServiceEffects: false,
     };
   }
 
@@ -96,7 +91,6 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
       maxDpr: 1,
       segmentsX: 40,
       segmentsZ: 30,
-      enableServiceEffects: true,
     };
   }
 
@@ -105,6 +99,5 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
     maxDpr: 1.25,
     segmentsX: 64,
     segmentsZ: 48,
-    enableServiceEffects: true,
   };
 }

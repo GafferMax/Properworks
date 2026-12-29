@@ -6,7 +6,7 @@ Run all 9 test suites from `projects/corporate/properworks`:
 node scripts/pnpm.mjs run test
 ```
 
-(Uses `node --test --test-concurrency=1` so `standalone-contract.test.mjs` does not race with `server-routes.test.mjs` while rebuilding `dist/`.)
+(Uses `node --test --test-concurrency=1`: `server-routes.test.mjs` and `standalone-contract.test.mjs` rebuild the shared `dist/` that four OS suites read. See "Why the suite runs one file at a time" in `docs/testing.md`.)
 
 - `capsule-paths.test.mjs` — Required SAFRS paths, standalone toolchain, and 50/50 unique studio image asset audit.
 - `server-routes.test.mjs` — Public & internal routes, `301` redirects, security headers, MP4 Range `206`, JSON/POST handlers, path-traversal guards, Vercel serverless handlers, and Modern Web Guidance typography guards.

@@ -26,6 +26,13 @@ const {
 const canonicalUrl = new URL(canonicalPath, SITE.canonicalOrigin).toString();
 const absoluteOgImage = new URL(ogImage, SITE.canonicalOrigin).toString();
 
+// Fonts found late, through the stylesheet, swap in after the first paint and
+// move the text. Only these two pages show bold text.
+const usesBold =
+  canonicalPath === SITE.routes.booking ||
+  canonicalPath === SITE.routes.dashboard;
+const preloadedFonts = ["Regular", "SemiBold", ...(usesBold ? ["Bold"] : [])];
+
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "AutoRepair",
@@ -58,6 +65,15 @@ const structuredData = {
 <html lang="id" class="scrollbar-thin">
   <head>
     <meta charset="utf-8" />
+    {preloadedFonts.map((weight) => (
+      <link
+        rel="preload"
+        href={`/fonts/NeuePlak-${weight}.woff2`}
+        as="font"
+        type="font/woff2"
+        crossorigin
+      />
+    ))}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -110,11 +126,14 @@ const structuredData = {
           loop
           muted
           playsinline
-          preload="auto"
+          preload={canonicalPath === "/" ? "auto" : "none"}
           poster="/images/pw-vid-finish-front3q.webp"
           data-background-video=""
+          data-src={canonicalPath === "/" ? undefined : "/videos/background-video.mp4"}
         >
-          <source src="/videos/background-video.mp4" type="video/mp4" />
+          {canonicalPath === "/" && (
+            <source src="/videos/background-video.mp4" type="video/mp4" />
+          )}
         </video>
       </div>
     </main>

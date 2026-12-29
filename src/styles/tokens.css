@@ -48,7 +48,6 @@
   --color-ink-muted: #909090;
   --color-accent: #eaff00;
   --color-accent-pressed: #bbcc03;
-  --color-surface: rgba(18, 18, 18, 0.82);
   --color-surface-border: rgba(255, 255, 255, 0.1);
   --viewport-gutter: clamp(1rem, 3.8vw, 3.25rem);
   --dash-gap: clamp(0.5rem, 0.75vw, 0.75rem);

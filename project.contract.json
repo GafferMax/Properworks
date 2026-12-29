@@ -40,7 +40,8 @@
         "tests/os-phase2-booking-crm.test.mjs",
         "tests/os-phase2b-client-alignment.test.mjs",
         "tests/os-phase3-wo-invoice-payment.test.mjs",
-        "tests/os-phase4-dashboard-agent.test.mjs"
+        "tests/os-phase4-dashboard-agent.test.mjs",
+        "tests/os-feature-ideas.test.mjs"
       ],
       "timeoutSeconds": 180
     },
